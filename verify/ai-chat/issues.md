@@ -116,7 +116,7 @@ issue 管理ツール(dispatcher MCP)が利用不可だったため本ファイ�
   (verify/results/fix-runtime-probe/results.json)。2026-12-01 に
   ユーザー承認で deploy(dev) へ切替え、実機QGIS PID 23784 で reload 後の
   実プラグインでも addServer→reload→getSettings の永続化と removeServer
-  cleanup を確認。Issueは修正のcommit/push前のため未close
+  cleanup を確認。Issue #23 は commit 9d0baa59 push 後に完了コメント付きで close 済み
 
 ## ISSUE-9: geo_userfunc `evalExpression` の feature_id 指定経路が TypeError
 
@@ -130,8 +130,8 @@ issue 管理ツール(dispatcher MCP)が利用不可だったため本ファイ�
   実機QGISへalias importし feature_id 指定で属性値取得を確認
   (verify/results/fix-runtime-probe/results.json)。2026-12-01 に
   ユーザー承認で deploy(dev) へ切替え、実機QGIS PID 23784 で reload 後の
-  実プラグインでも feature_id 指定で alpha を取得確認。Issueは修正の
-  commit/push前のため未close
+  実プラグインでも feature_id 指定で alpha を取得確認。Issue #24 は commit 9d0baa59 push 後に完了コメント付きで
+  close 済み
 
 ## ISSUE-10: geo_excel のパス正規化と run 失敗応答 → 対応済み
 
