@@ -1,0 +1,21 @@
+# Exported from QGIS geo_webview -> KASUGAI Canvas
+base: ベースマップなし | none
+base: 地理院タイル 標準地図 | https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png | 出典：国土地理院 | maxZoom=18
+base: 地理院タイル 淡色地図 | https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png | 出典：国土地理院 | maxZoom=18 | minZoom=2 | bbox=122,19,155,47
+base: 地理院タイル 全国最新写真 | https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg | 出典：国土地理院 | maxZoom=18 | minZoom=2 | bbox=122,19,155,47
+base: OpenStreetMap | https://tile.openstreetmap.org/{z}/{x}/{y}.png | (c) OpenStreetMap contributors | maxZoom=19
+cam:QGIS|35.681200|139.767100|h=1204|p=-90
+live: http://127.0.0.1:8089
+group: Canvas | expanded
+group: Imported Data | expanded
+group: Imported Data / Vector | expanded
+group: Imported Data / Vector / Points | expanded
+flatgeobuf: Canvas/__verify_live_add | canvas_data/verify_live_add.fgb | on | style=canvas_data/verify_live_add.qml | site=Canvas
+flatgeobuf: 市区町村界 | canvas_data/layer.fgb | on | style=canvas_data/layer.qml
+flatgeobuf: 筆 | canvas_data/layer_2.fgb | on | style=canvas_data/layer_2.qml
+flatgeobuf: 市区町村 | canvas_data/layer_3.fgb | on | style=canvas_data/layer_3.qml
+flatgeobuf: 道路 | canvas_data/layer_4.fgb | on | style=canvas_data/layer_4.qml
+flatgeobuf: Imported Data/Vector/Points/layer1 | canvas_data/layer1.fgb | on | style=canvas_data/layer1.qml | site=Imported Data/Vector/Points
+plugin: custom-layer | name=レイヤ | url=canvas_data/custom-layer.js | before=layers-panel
+theme: 検索前 | 市区町村界;style=canvas_data/layer__layer_5.qml | 筆;style=canvas_data/layer_2__layer_5.qml | 市区町村;style=canvas_data/layer_3__layer_5.qml | 道路;style=canvas_data/layer_4__layer_5.qml | Imported Data/Vector/Points/layer1;style=canvas_data/layer1__layer_5.qml
+theme: 概況図 | 市区町村界;style=canvas_data/layer__layer_6.qml | 筆;style=canvas_data/layer_2__layer_6.qml | 市区町村;style=canvas_data/layer_3__layer_6.qml | 道路;style=canvas_data/layer_4__layer_6.qml | Imported Data/Vector/Points/layer1;style=canvas_data/layer1__layer_6.qml

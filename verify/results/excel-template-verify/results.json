@@ -1,0 +1,643 @@
+{
+  "generated": "2026-12-01T13:06:40.222Z",
+  "results": [
+    {
+      "plugin": "geo_excel",
+      "method": "applyDefaults",
+      "status": "pass",
+      "args": [
+        "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        null
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        "layer": "FV_excel_templates",
+        "applied": {
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_excel_templates_list.xlsx",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_excel_templates_', $id, '.xlsx')"
+        },
+        "errors": [],
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_excel_templates_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_excel_templates_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "regenerateTemplates",
+      "status": "pass",
+      "args": [
+        "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b"
+      ],
+      "response": {
+        "ok": true,
+        "generated": [
+          "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+          "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+        ],
+        "skipped": [],
+        "applied": {},
+        "errors": [],
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_excel_templates_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_excel_templates_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "setLayerVariables",
+      "status": "pass",
+      "args": [
+        {
+          "xlsout_list_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list",
+          "xlsout_list_output_path_variable": "FV_excel_templates_list.xlsx"
+        },
+        "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b"
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        "layer": "FV_excel_templates",
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list",
+          "xlsout_list_output_path_variable": "FV_excel_templates_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_excel_templates_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "validateRun",
+      "status": "pass",
+      "args": [
+        "list",
+        "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        null
+      ],
+      "response": {
+        "ok": true,
+        "script": "list",
+        "ready": true,
+        "layer": {
+          "id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+          "name": "FV_excel_templates"
+        },
+        "selected": 0,
+        "auto_apply": true,
+        "checks": [
+          {
+            "check": "active_layer",
+            "ok": true,
+            "message": "FV_excel_templates"
+          },
+          {
+            "check": "win32com",
+            "ok": true
+          },
+          {
+            "check": "selection",
+            "ok": true,
+            "message": "all features are used",
+            "selected": 0
+          },
+          {
+            "check": "variable:xlsout_list_template_path",
+            "ok": true,
+            "variable": "xlsout_list_template_path",
+            "value": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+            "evaluated": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx"
+          },
+          {
+            "check": "variable:xlsout_list_output_path_fixed",
+            "ok": true,
+            "variable": "xlsout_list_output_path_fixed",
+            "value": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list",
+            "evaluated": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list"
+          },
+          {
+            "check": "variable:xlsout_list_output_path_variable",
+            "ok": true,
+            "variable": "xlsout_list_output_path_variable",
+            "value": "FV_excel_templates_list.xlsx",
+            "evaluated": "FV_excel_templates_list.xlsx"
+          },
+          {
+            "check": "template_exists",
+            "ok": true,
+            "message": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+            "path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx"
+          },
+          {
+            "check": "output_dir",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list"
+          },
+          {
+            "check": "output_writable",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list"
+          },
+          {
+            "check": "output_name",
+            "ok": true,
+            "message": "FV_excel_templates_list.xlsx",
+            "value": "FV_excel_templates_list.xlsx"
+          },
+          {
+            "check": "dpi",
+            "ok": true,
+            "message": "not set; default 200 is used",
+            "value": 200
+          }
+        ],
+        "errors": [],
+        "warnings": [],
+        "field_mapping": {
+          "template": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+          "layer_fields": [
+            "name"
+          ],
+          "placeholders": [
+            {
+              "kind": "ListInsert",
+              "value": "name",
+              "count": 1,
+              "field": "name",
+              "resolved": true,
+              "via": "field"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "run",
+      "status": "pass",
+      "args": [
+        "list",
+        null,
+        true
+      ],
+      "response": {
+        "ok": true,
+        "script": "list",
+        "layer": "FV_excel_templates",
+        "layer_id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        "results": [
+          {
+            "fid": null,
+            "ok": true,
+            "error": null,
+            "executed": false,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list\\FV_excel_templates_list.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "確認",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list\\FV_excel_templates_list.xlsx \nは既に存在しています。\n上書きしますか。"
+          },
+          {
+            "level": "critical",
+            "title": "ERROR",
+            "text": "同じ名前のブック FV_excel_templates_list.xlsx \n が既に開かれています。"
+          }
+        ]
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "artifact.list",
+      "status": "pass",
+      "files": [
+        "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list\\FV_excel_templates_list.xlsx"
+      ],
+      "exists": [
+        true
+      ],
+      "runResults": [
+        {
+          "fid": null,
+          "ok": true,
+          "error": null,
+          "executed": false,
+          "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list\\FV_excel_templates_list.xlsx"
+        }
+      ]
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "setLayerVariables",
+      "status": "pass",
+      "args": [
+        {
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single"
+        },
+        "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b"
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        "layer": "FV_excel_templates",
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list",
+          "xlsout_list_output_path_variable": "FV_excel_templates_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single",
+          "xlsout_output_path_variable": "concat('FV_excel_templates_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "validateRun",
+      "status": "pass",
+      "args": [
+        "single",
+        "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        1
+      ],
+      "response": {
+        "ok": true,
+        "script": "single",
+        "ready": true,
+        "layer": {
+          "id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+          "name": "FV_excel_templates"
+        },
+        "selected": 0,
+        "auto_apply": true,
+        "checks": [
+          {
+            "check": "active_layer",
+            "ok": true,
+            "message": "FV_excel_templates"
+          },
+          {
+            "check": "win32com",
+            "ok": true
+          },
+          {
+            "check": "feature_id",
+            "ok": true,
+            "message": "feature_id=1",
+            "feature_id": 1
+          },
+          {
+            "check": "selection",
+            "ok": true,
+            "selected": 0
+          },
+          {
+            "check": "variable:xlsout_template_path",
+            "ok": true,
+            "variable": "xlsout_template_path",
+            "value": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx",
+            "evaluated": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+          },
+          {
+            "check": "variable:xlsout_output_path_fixed",
+            "ok": true,
+            "variable": "xlsout_output_path_fixed",
+            "value": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single",
+            "evaluated": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single"
+          },
+          {
+            "check": "variable:xlsout_output_path_variable",
+            "ok": true,
+            "variable": "xlsout_output_path_variable",
+            "value": "concat('FV_excel_templates_', $id, '.xlsx')",
+            "evaluated": "FV_excel_templates_1.xlsx"
+          },
+          {
+            "check": "variable:dpi",
+            "ok": true,
+            "message": "not set (optional)",
+            "variable": "dpi"
+          },
+          {
+            "check": "template_exists",
+            "ok": true,
+            "message": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx",
+            "path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+          },
+          {
+            "check": "output_dir",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single"
+          },
+          {
+            "check": "output_writable",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single"
+          },
+          {
+            "check": "output_name",
+            "ok": true,
+            "message": "FV_excel_templates_1.xlsx",
+            "value": "FV_excel_templates_1.xlsx"
+          },
+          {
+            "check": "dpi",
+            "ok": true,
+            "message": "not set; default 200 is used",
+            "value": 200
+          }
+        ],
+        "errors": [],
+        "warnings": [],
+        "field_mapping": {
+          "template": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx",
+          "layer_fields": [
+            "name"
+          ],
+          "placeholders": [
+            {
+              "kind": "Attach",
+              "value": "name",
+              "count": 1,
+              "field": "name",
+              "resolved": true,
+              "via": "field"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "run",
+      "status": "pass",
+      "args": [
+        "single",
+        1,
+        true
+      ],
+      "response": {
+        "ok": true,
+        "script": "single",
+        "layer": "FV_excel_templates",
+        "layer_id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        "results": [
+          {
+            "fid": 1,
+            "ok": true,
+            "error": null,
+            "executed": true,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single\\FV_excel_templates_1.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "確認",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single\\FV_excel_templates_1.xlsx \nは既に存在しています。\n上書きしますか。"
+          },
+          {
+            "title": "情報",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single\\FV_excel_templates_1.xlsx を出力しました。"
+          }
+        ]
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "artifact.single",
+      "status": "pass",
+      "files": [
+        "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single\\FV_excel_templates_1.xlsx"
+      ],
+      "exists": [
+        true
+      ],
+      "runResults": [
+        {
+          "fid": 1,
+          "ok": true,
+          "error": null,
+          "executed": true,
+          "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\single\\FV_excel_templates_1.xlsx"
+        }
+      ]
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "setLayerVariables",
+      "status": "pass",
+      "args": [
+        {
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk"
+        },
+        "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b"
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        "layer": "FV_excel_templates",
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\list",
+          "xlsout_list_output_path_variable": "FV_excel_templates_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk",
+          "xlsout_output_path_variable": "concat('FV_excel_templates_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "validateRun",
+      "status": "pass",
+      "args": [
+        "bulk",
+        "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        null
+      ],
+      "response": {
+        "ok": true,
+        "script": "bulk",
+        "ready": true,
+        "layer": {
+          "id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+          "name": "FV_excel_templates"
+        },
+        "selected": 0,
+        "auto_apply": true,
+        "checks": [
+          {
+            "check": "active_layer",
+            "ok": true,
+            "message": "FV_excel_templates"
+          },
+          {
+            "check": "win32com",
+            "ok": true
+          },
+          {
+            "check": "selection",
+            "ok": true,
+            "message": "all features are used",
+            "selected": 0
+          },
+          {
+            "check": "variable:xlsout_template_path",
+            "ok": true,
+            "variable": "xlsout_template_path",
+            "value": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx",
+            "evaluated": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+          },
+          {
+            "check": "variable:xlsout_output_path_fixed",
+            "ok": true,
+            "variable": "xlsout_output_path_fixed",
+            "value": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk",
+            "evaluated": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk"
+          },
+          {
+            "check": "variable:xlsout_output_path_variable",
+            "ok": true,
+            "variable": "xlsout_output_path_variable",
+            "value": "concat('FV_excel_templates_', $id, '.xlsx')",
+            "evaluated": "FV_excel_templates_1.xlsx"
+          },
+          {
+            "check": "variable:dpi",
+            "ok": true,
+            "message": "not set (optional)",
+            "variable": "dpi"
+          },
+          {
+            "check": "template_exists",
+            "ok": true,
+            "message": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx",
+            "path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx"
+          },
+          {
+            "check": "output_dir",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk"
+          },
+          {
+            "check": "output_writable",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk"
+          },
+          {
+            "check": "output_name",
+            "ok": true,
+            "message": "FV_excel_templates_1.xlsx",
+            "value": "FV_excel_templates_1.xlsx"
+          },
+          {
+            "check": "dpi",
+            "ok": true,
+            "message": "not set; default 200 is used",
+            "value": 200
+          }
+        ],
+        "errors": [],
+        "warnings": [],
+        "field_mapping": {
+          "template": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_templates_single_template.xlsx",
+          "layer_fields": [
+            "name"
+          ],
+          "placeholders": [
+            {
+              "kind": "Attach",
+              "value": "name",
+              "count": 1,
+              "field": "name",
+              "resolved": true,
+              "via": "field"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "run",
+      "status": "pass",
+      "args": [
+        "bulk",
+        null,
+        true
+      ],
+      "response": {
+        "ok": true,
+        "script": "bulk",
+        "layer": "FV_excel_templates",
+        "layer_id": "FV_excel_templates_f14b2392_f491_49aa_b510_b377c52ffd7b",
+        "results": [
+          {
+            "fid": null,
+            "ok": true,
+            "error": null,
+            "executed": true,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk\\FV_excel_templates_2.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "確認",
+            "text": "2 件の帳票出力を開始します。\n時間がかかりますが処理を続行しますか。"
+          },
+          {
+            "title": "情報",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk に出力しました。"
+          }
+        ]
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "artifact.bulk",
+      "status": "pass",
+      "files": [
+        "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk\\FV_excel_templates_1.xlsx",
+        "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk\\FV_excel_templates_2.xlsx"
+      ],
+      "exists": [
+        true,
+        true
+      ],
+      "runResults": [
+        {
+          "fid": null,
+          "ok": true,
+          "error": null,
+          "executed": true,
+          "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\bulk\\FV_excel_templates_2.xlsx"
+        }
+      ]
+    }
+  ]
+}

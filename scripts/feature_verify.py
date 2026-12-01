@@ -687,8 +687,11 @@ def verify_static(pid, vdir):
     rc, out = sh(f'python -m compileall -q "{pdir}"')
     res["compileall"] = {"rc": rc, "out": out[-2000:]}
     if os.path.isfile(os.path.join(pdir, ".flake8")):
-        rc, out = sh(f'python -m flake8 --config "{pdir}/.flake8" "{pdir}"',
-                     timeout=180)
+        # per-file-ignores は相対パスで解釈されるため、プラグイン dir を
+        # cwd にして "." を対象にする(絶対パス指定だと vendored/seed の
+        # ignore パターンが効かず false positive になる)
+        rc, out = sh('python -m flake8 --config .flake8 .',
+                     timeout=180, cwd=pdir)
         res["flake8"] = {"rc": rc, "out": out[-2000:]}
     if os.path.isfile(os.path.join(pdir, ".bandit")):
         rc, out = sh(f'python -m bandit -r "{pdir}" --ini "{pdir}/.bandit" -q',

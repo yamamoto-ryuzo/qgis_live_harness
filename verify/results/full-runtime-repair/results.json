@@ -1,0 +1,469 @@
+{
+  "generated": "2026-12-01T12:44:13.375Z",
+  "results": [
+    {
+      "plugin": "geo_excel",
+      "method": "setSettings",
+      "status": "pass",
+      "args": [
+        {
+          "output_dir": "C:Users\ryu.RYU-NOTEDocumentsgeo_excel",
+          "dpi": "",
+          "template_list": "",
+          "template_single": "",
+          "auto_apply": true
+        }
+      ],
+      "response": {
+        "ok": true,
+        "applied": {
+          "output_dir": "C:Users\ryu.RYU-NOTEDocumentsgeo_excel",
+          "dpi": "",
+          "template_list": "",
+          "template_single": "",
+          "auto_apply": true
+        },
+        "settings": {
+          "output_dir": "C:Users\ryu.RYU-NOTEDocumentsgeo_excel",
+          "output_dir_configured": true,
+          "dpi": "",
+          "template_list": "",
+          "template_single": "",
+          "auto_apply": true
+        }
+      }
+    },
+    {
+      "plugin": "geo_import",
+      "method": "setSettings",
+      "status": "pass",
+      "args": [
+        {
+          "ckan_url": "https://catalog.data.metro.tokyo.lg.jp/api/3/",
+          "cache_dir": "C:Users\ryu.RYU-NOTE.geo_import_cache",
+          "results_limit": 50,
+          "request_timeout": 15,
+          "use_local_cache_all": false,
+          "local_cache_sites": [],
+          "debug": false,
+          "authcfg": "",
+          "auth_propagate": false,
+          "boxdrive_support": true,
+          "long_path_support": true
+        }
+      ],
+      "response": {
+        "ok": true,
+        "applied": {
+          "ckan_url": "https://catalog.data.metro.tokyo.lg.jp/api/3/",
+          "cache_dir": "C:Users\ryu.RYU-NOTE.geo_import_cache",
+          "results_limit": 50,
+          "request_timeout": 15,
+          "use_local_cache_all": false,
+          "local_cache_sites": [],
+          "debug": false,
+          "authcfg": "",
+          "auth_propagate": false,
+          "boxdrive_support": true,
+          "long_path_support": true
+        }
+      }
+    },
+    {
+      "plugin": "geo_launcher",
+      "method": "setSettings",
+      "status": "pass",
+      "args": [
+        {
+          "exe_path": "",
+          "silent_install": true
+        }
+      ],
+      "response": {
+        "ok": true,
+        "settings": {
+          "exe_path_setting": "",
+          "exe_detected": "C:\\kasugai\\kasugai_qgis\\qgis_launcher.exe",
+          "silent_install": true,
+          "setup_url": "https://yamamoto-ryuzo.github.io/kasugai_qgis/public/kasugai_qgis-setup.exe",
+          "docs_url": "https://yamamoto-ryuzo.github.io/kasugai_qgis/"
+        }
+      }
+    },
+    {
+      "plugin": "geo_webview",
+      "method": "setSettings",
+      "status": "pass",
+      "args": [
+        {
+          "kasugai_output_path": "",
+          "kasugai_install_path": "C:kasugaikasugai_canvas",
+          "kasugai_port": 8510,
+          "kasugai_hosted_channel": "custom",
+          "kasugai_engine": "cesium",
+          "mac_auth_enabled": "false",
+          "mac_auth_allowed": "",
+          "port": 8089
+        }
+      ],
+      "response": {
+        "ok": true,
+        "applied": {
+          "kasugai_engine": "cesium",
+          "kasugai_output_path": "",
+          "kasugai_install_path": "C:kasugaikasugai_canvas",
+          "kasugai_hosted_channel": "custom",
+          "mac_auth_allowed": "",
+          "mac_auth_enabled": true,
+          "kasugai_port": 8510,
+          "port": 8089,
+          "server_restarted": true
+        }
+      }
+    },
+    {
+      "plugin": "geo_webview",
+      "method": "cmsSettings",
+      "status": "pass",
+      "args": [
+        {
+          "workspace": "wstest",
+          "project": "pjtest",
+          "model": "mdtest"
+        }
+      ],
+      "response": {
+        "ok": true,
+        "applied": {
+          "workspace": "wstest",
+          "project": "pjtest",
+          "model": "mdtest"
+        },
+        "settings": {
+          "base_url": "https://api.cms.reearth.io/api",
+          "workspace": "wstest",
+          "project": "pjtest",
+          "model": "mdtest",
+          "has_token": false,
+          "token_source": "none"
+        }
+      }
+    },
+    {
+      "plugin": "geo_report",
+      "method": "openPanel",
+      "status": "pass",
+      "args": [],
+      "response": {
+        "ok": true,
+        "panelVisible": true
+      }
+    },
+    {
+      "plugin": "geo_report",
+      "method": "listLayouts",
+      "status": "pass",
+      "args": [],
+      "response": {
+        "ok": true,
+        "layouts": []
+      }
+    },
+    {
+      "plugin": "geo_report",
+      "method": "listLayouts",
+      "status": "pass",
+      "args": [],
+      "response": {
+        "ok": true,
+        "layouts": []
+      }
+    },
+    {
+      "plugin": "geo_report",
+      "method": "addStandardLayout",
+      "status": "pass",
+      "args": [
+        "A4縦"
+      ],
+      "response": {
+        "ok": true,
+        "added": "A4縦",
+        "template": "A4縦"
+      }
+    },
+    {
+      "plugin": "geo_report",
+      "method": "selectLayout",
+      "status": "pass",
+      "args": [
+        "A4縦"
+      ],
+      "response": {
+        "ok": true,
+        "selected": 0,
+        "layout": "A4縦"
+      }
+    },
+    {
+      "plugin": "geo_report",
+      "method": "saveLayoutProperties",
+      "status": "fail",
+      "args": [
+        "verify/results/full-runtime-repair/report/props.json"
+      ],
+      "error": "Traceback (most recent call last):\n  File \"C:\\Users/ryu.RYU-NOTE/AppData/Roaming/QGIS/QGIS4\\profiles\\geo_custom/python/plugins\\geo_driver\\live_driver.py\", line 957, in _bridge_call\n    res = fn(*b_args, **b_kwargs)\n          ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users/ryu.RYU-NOTE/AppData/Roaming/QGIS/QGIS4\\profiles\\geo_custom/python/plugins\\geo_report\\bridge.py\", line 474, in saveLayoutProperties\n    with open(path, \"w\", encoding=\"utf-8\") as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'verify/results/full-runtime-repair/report/props.json'\n"
+    },
+    {
+      "plugin": "geo_report",
+      "method": "loadLayoutProperties",
+      "status": "fail",
+      "args": [
+        "verify/results/full-runtime-repair/report/props.json"
+      ],
+      "error": "Traceback (most recent call last):\n  File \"C:\\Users/ryu.RYU-NOTE/AppData/Roaming/QGIS/QGIS4\\profiles\\geo_custom/python/plugins\\geo_driver\\live_driver.py\", line 957, in _bridge_call\n    res = fn(*b_args, **b_kwargs)\n          ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users/ryu.RYU-NOTE/AppData/Roaming/QGIS/QGIS4\\profiles\\geo_custom/python/plugins\\geo_report\\bridge.py\", line 486, in loadLayoutProperties\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'verify/results/full-runtime-repair/report/props.json'\n"
+    },
+    {
+      "plugin": "geo_import",
+      "method": "openDialog",
+      "status": "pass",
+      "args": [],
+      "response": {
+        "ok": true,
+        "opened": true,
+        "already": false
+      }
+    },
+    {
+      "plugin": "geo_import",
+      "method": "addServer",
+      "status": "pass",
+      "args": [
+        "verifyTemp",
+        "https://catalog.data.metro.tokyo.lg.jp/api/3/"
+      ],
+      "response": {
+        "ok": true,
+        "added": "verifyTemp",
+        "url": "https://catalog.data.metro.tokyo.lg.jp/api/3/",
+        "selected": [
+          "verifyTokyo",
+          "verifyTemp"
+        ]
+      }
+    },
+    {
+      "plugin": "geo_import",
+      "method": "removeServer",
+      "status": "pass",
+      "args": [
+        "verifyTemp"
+      ],
+      "response": {
+        "ok": true,
+        "removed": "verifyTemp",
+        "selected": [
+          "verifyTokyo"
+        ]
+      }
+    },
+    {
+      "plugin": "geo_import",
+      "method": "addServer",
+      "status": "pass",
+      "args": [
+        "verifyTemp2",
+        "https://catalog.data.metro.tokyo.lg.jp/api/3/"
+      ],
+      "response": {
+        "ok": true,
+        "added": "verifyTemp2",
+        "url": "https://catalog.data.metro.tokyo.lg.jp/api/3/",
+        "selected": [
+          "verifyTokyo",
+          "verifyTemp2"
+        ]
+      }
+    },
+    {
+      "plugin": "geo_import",
+      "method": "reload",
+      "status": "pass",
+      "args": [],
+      "response": {
+        "ok": true,
+        "result_count": 9780,
+        "messages": null
+      }
+    },
+    {
+      "plugin": "geo_import",
+      "method": "getSettings",
+      "status": "pass",
+      "args": [],
+      "response": {
+        "ok": true,
+        "ckan_url": "https://catalog.data.metro.tokyo.lg.jp/api/3/",
+        "cache_dir": "C:\\Users\\ryu.RYU-NOTE\\Catalog_Integration_Cache",
+        "results_limit": 50,
+        "request_timeout": 15,
+        "use_local_cache_all": false,
+        "local_cache_sites": [],
+        "selected_ckan_servers": "verifyTokyo|verifyTemp2",
+        "selected_ckan_urls": [
+          "https://catalog.data.metro.tokyo.lg.jp/api/3/"
+        ],
+        "custom_servers": {},
+        "debug": false,
+        "authcfg": "",
+        "auth_propagate": false,
+        "boxdrive_support": true,
+        "long_path_support": true,
+        "server_errors": {
+          "https://opendata.pref.aomori.lg.jp/api/3/": {
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-10-19T21:42:32"
+          },
+          "http://search.geothermaldata.org/api/3/": {
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-12-01T21:42:01"
+          },
+          "https://catalog.data.gov/api/3/": {
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-12-01T21:42:12"
+          },
+          "https://data.gv.at/katalog/api/3/": {
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-12-01T21:42:59"
+          },
+          "https://data.opendataportal.at/api/3/": {
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-12-01T21:43:07"
+          }
+        },
+        "server_checks": {
+          "http://search.geothermaldata.org/api/3/": {
+            "status": "down",
+            "latency_ms": 57139,
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-12-01T21:42:01"
+          },
+          "https://catalog-data.city.kanazawa.ishikawa.jp/api/3/": {
+            "status": "ok",
+            "latency_ms": 454,
+            "error": "",
+            "time": "2026-12-01T21:42:01"
+          },
+          "https://catalog.city.utsunomiya.tochigi.jp/api/3/": {
+            "status": "ok",
+            "latency_ms": 5202,
+            "error": "",
+            "time": "2026-12-01T21:42:06"
+          },
+          "https://catalog.data.gov/api/3/": {
+            "status": "down",
+            "latency_ms": 5937,
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-12-01T21:42:12"
+          },
+          "https://catalog.data.metro.tokyo.lg.jp/api/3/": {
+            "status": "ok",
+            "latency_ms": 4780,
+            "error": "",
+            "time": "2026-12-01T21:42:17"
+          },
+          "https://catalog.opendata.pref.kanagawa.jp/api/3/": {
+            "status": "ok",
+            "latency_ms": 5188,
+            "error": "",
+            "time": "2026-12-01T21:42:22"
+          },
+          "https://city.himeji.gkan.jp/gkan/api/3/": {
+            "status": "ok",
+            "latency_ms": 5202,
+            "error": "",
+            "time": "2026-12-01T21:42:27"
+          },
+          "https://data.bodik.jp/api/3/": {
+            "status": "ok",
+            "latency_ms": 5531,
+            "error": "",
+            "time": "2026-12-01T21:42:33"
+          },
+          "https://data.city.yokohama.lg.jp/api/3/": {
+            "status": "ok",
+            "latency_ms": 5047,
+            "error": "",
+            "time": "2026-12-01T21:42:38"
+          },
+          "https://data.e-gov.go.jp/data/api/3/": {
+            "status": "ok",
+            "latency_ms": 5141,
+            "error": "",
+            "time": "2026-12-01T21:42:43"
+          },
+          "https://data.gsj.jp/gkan/api/3/": {
+            "status": "ok",
+            "latency_ms": 5108,
+            "error": "",
+            "time": "2026-12-01T21:42:48"
+          },
+          "https://data.gv.at/katalog/api/3/": {
+            "status": "down",
+            "latency_ms": 10218,
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-12-01T21:42:59"
+          },
+          "https://data.nsw.gov.au/data/api/3/": {
+            "status": "ok",
+            "latency_ms": 3297,
+            "error": "",
+            "time": "2026-12-01T21:43:02"
+          },
+          "https://data.opendataportal.at/api/3/": {
+            "status": "down",
+            "latency_ms": 4889,
+            "error": "CKAN APIにアクセスできません",
+            "time": "2026-12-01T21:43:07"
+          },
+          "https://gifu-opendata.pref.gifu.lg.jp/api/3/": {
+            "status": "ok",
+            "latency_ms": 5219,
+            "error": "",
+            "time": "2026-12-01T21:43:12"
+          }
+        }
+      }
+    },
+    {
+      "plugin": "geo_import",
+      "method": "addServer.persistenceAfterReload",
+      "status": "fail",
+      "response": {
+        "custom_servers": {}
+      },
+      "error": "custom server lost after reload"
+    },
+    {
+      "plugin": "geo_import",
+      "method": "closeDialog",
+      "status": "pass",
+      "args": [],
+      "response": {
+        "ok": true,
+        "closed": true
+      }
+    },
+    {
+      "plugin": "geo_webview",
+      "method": "openKasugaiAdmin",
+      "status": "pass",
+      "args": [],
+      "response": {
+        "ok": true,
+        "url": "http://127.0.0.1:8510/admin/ui-config-admin.html",
+        "opened": true
+      }
+    }
+  ]
+}

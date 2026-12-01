@@ -1,0 +1,59 @@
+{
+  "layout_name": "A4縦",
+  "save_timestamp": "2026-12-01T21:44:34.331740",
+  "page_count": 1,
+  "items": [
+    {
+      "item_type": "QgsLayoutItemMap",
+      "timestamp": "Saved at",
+      "properties": {
+        "uuid": "{0bda81a2-e412-4f8f-a81b-62b3db8c2ae7}",
+        "display_name": "地図 1",
+        "id": "地図 1",
+        "visible": true,
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "units": 0
+        },
+        "size": {
+          "width": 210.0,
+          "height": 297.0,
+          "units": 0
+        },
+        "rotation": 0.0,
+        "scale": 0.9999999914050238
+      },
+      "layout_order": 0
+    },
+    {
+      "item_type": "QgsLayoutItemPage",
+      "timestamp": "Saved at",
+      "properties": {
+        "uuid": "{dcd7b6f6-0743-449d-a20f-1906ba9a37dc}",
+        "display_name": "ページ",
+        "id": "",
+        "visible": true,
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "units": 0
+        },
+        "size": {
+          "width": 210.0,
+          "height": 297.0,
+          "units": 0
+        },
+        "rotation": 0.0
+      },
+      "layout_order": 1
+    }
+  ],
+  "pages": [
+    {
+      "page_number": 1,
+      "width": 210.0,
+      "height": 297.0
+    }
+  ]
+}

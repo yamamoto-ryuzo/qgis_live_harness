@@ -1,0 +1,583 @@
+{
+  "generated": "2026-12-01T13:08:57.466Z",
+  "results": [
+    {
+      "method": "applyDefaults",
+      "status": "pass",
+      "args": [
+        "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        null
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        "layer": "FV_excel_fitimage",
+        "applied": {
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_fitimage_list_template.xlsx",
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_excel_fitimage_list.xlsx",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_fitimage_single_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_excel_fitimage_', $id, '.xlsx')"
+        },
+        "errors": [],
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_excel_fitimage_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_fitimage_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_excel_fitimage_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_fitimage_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "method": "setLayerVariables",
+      "status": "pass",
+      "args": [
+        {
+          "xlsout_template_path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single",
+          "xlsout_output_path_variable": "concat('FV_excel_fitimage_', $id, '.xlsx')"
+        },
+        "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c"
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        "layer": "FV_excel_fitimage",
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_excel_fitimage_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_fitimage_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single",
+          "xlsout_output_path_variable": "concat('FV_excel_fitimage_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx"
+        }
+      }
+    },
+    {
+      "method": "fieldMapping",
+      "status": "pass",
+      "args": [
+        "single",
+        "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c"
+      ],
+      "response": {
+        "ok": true,
+        "template": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+        "layer_fields": [
+          "name"
+        ],
+        "placeholders": [
+          {
+            "kind": "Attach",
+            "value": "name",
+            "count": 1,
+            "field": "name",
+            "resolved": true,
+            "via": "field"
+          },
+          {
+            "kind": "Attach",
+            "value": "concat('fv_',\"name\")",
+            "count": 1,
+            "field": "concat('fv_',\"name\")",
+            "via": "expression",
+            "resolved": true
+          },
+          {
+            "kind": "AttachFitImage",
+            "value": "::5000",
+            "count": 1,
+            "theme": "",
+            "resolved": false,
+            "reason": "map theme not found: "
+          }
+        ],
+        "unresolved": [
+          {
+            "kind": "AttachFitImage",
+            "value": "::5000",
+            "count": 1,
+            "theme": "",
+            "resolved": false,
+            "reason": "map theme not found: "
+          }
+        ],
+        "script": "single",
+        "layer": "FV_excel_fitimage",
+        "layer_id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        "template_variable": "xlsout_template_path"
+      }
+    },
+    {
+      "method": "validateRun",
+      "status": "pass",
+      "args": [
+        "single",
+        "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        1
+      ],
+      "response": {
+        "ok": true,
+        "script": "single",
+        "ready": true,
+        "layer": {
+          "id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+          "name": "FV_excel_fitimage"
+        },
+        "selected": 0,
+        "auto_apply": true,
+        "checks": [
+          {
+            "check": "active_layer",
+            "ok": true,
+            "message": "FV_excel_fitimage"
+          },
+          {
+            "check": "win32com",
+            "ok": true
+          },
+          {
+            "check": "feature_id",
+            "ok": true,
+            "message": "feature_id=1",
+            "feature_id": 1
+          },
+          {
+            "check": "selection",
+            "ok": true,
+            "selected": 0
+          },
+          {
+            "check": "variable:xlsout_template_path",
+            "ok": true,
+            "variable": "xlsout_template_path",
+            "value": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+            "evaluated": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx"
+          },
+          {
+            "check": "variable:xlsout_output_path_fixed",
+            "ok": true,
+            "variable": "xlsout_output_path_fixed",
+            "value": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single",
+            "evaluated": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single"
+          },
+          {
+            "check": "variable:xlsout_output_path_variable",
+            "ok": true,
+            "variable": "xlsout_output_path_variable",
+            "value": "concat('FV_excel_fitimage_', $id, '.xlsx')",
+            "evaluated": "FV_excel_fitimage_1.xlsx"
+          },
+          {
+            "check": "variable:dpi",
+            "ok": true,
+            "message": "not set (optional)",
+            "variable": "dpi"
+          },
+          {
+            "check": "template_exists",
+            "ok": true,
+            "message": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx"
+          },
+          {
+            "check": "output_dir",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single"
+          },
+          {
+            "check": "output_writable",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single"
+          },
+          {
+            "check": "output_name",
+            "ok": true,
+            "message": "FV_excel_fitimage_1.xlsx",
+            "value": "FV_excel_fitimage_1.xlsx"
+          },
+          {
+            "check": "dpi",
+            "ok": true,
+            "message": "not set; default 200 is used",
+            "value": 200
+          }
+        ],
+        "errors": [],
+        "warnings": [
+          "placeholder AttachFitImage::::5000 is unresolved: map theme not found: "
+        ],
+        "field_mapping": {
+          "template": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+          "layer_fields": [
+            "name"
+          ],
+          "placeholders": [
+            {
+              "kind": "Attach",
+              "value": "name",
+              "count": 1,
+              "field": "name",
+              "resolved": true,
+              "via": "field"
+            },
+            {
+              "kind": "Attach",
+              "value": "concat('fv_',\"name\")",
+              "count": 1,
+              "field": "concat('fv_',\"name\")",
+              "via": "expression",
+              "resolved": true
+            },
+            {
+              "kind": "AttachFitImage",
+              "value": "::5000",
+              "count": 1,
+              "theme": "",
+              "resolved": false,
+              "reason": "map theme not found: "
+            }
+          ],
+          "unresolved": [
+            {
+              "kind": "AttachFitImage",
+              "value": "::5000",
+              "count": 1,
+              "theme": "",
+              "resolved": false,
+              "reason": "map theme not found: "
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "run",
+      "status": "pass",
+      "args": [
+        "single",
+        1,
+        true
+      ],
+      "response": {
+        "ok": true,
+        "script": "single",
+        "layer": "FV_excel_fitimage",
+        "layer_id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        "results": [
+          {
+            "fid": 1,
+            "ok": true,
+            "error": null,
+            "executed": true,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single\\FV_excel_fitimage_1.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "情報",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single\\FV_excel_fitimage_1.xlsx を出力しました。"
+          }
+        ]
+      }
+    },
+    {
+      "method": "artifact.single",
+      "status": "pass",
+      "files": [
+        "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single\\FV_excel_fitimage_1.xlsx"
+      ],
+      "exists": [
+        true
+      ],
+      "runResults": [
+        {
+          "fid": 1,
+          "ok": true,
+          "error": null,
+          "executed": true,
+          "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\single\\FV_excel_fitimage_1.xlsx"
+        }
+      ]
+    },
+    {
+      "method": "setLayerVariables",
+      "status": "pass",
+      "args": [
+        {
+          "xlsout_template_path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk",
+          "xlsout_output_path_variable": "concat('FV_excel_fitimage_', $id, '.xlsx')"
+        },
+        "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c"
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        "layer": "FV_excel_fitimage",
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_excel_fitimage_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_excel_fitimage_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk",
+          "xlsout_output_path_variable": "concat('FV_excel_fitimage_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx"
+        }
+      }
+    },
+    {
+      "method": "fieldMapping",
+      "status": "pass",
+      "args": [
+        "bulk",
+        "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c"
+      ],
+      "response": {
+        "ok": true,
+        "template": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+        "layer_fields": [
+          "name"
+        ],
+        "placeholders": [
+          {
+            "kind": "Attach",
+            "value": "name",
+            "count": 1,
+            "field": "name",
+            "resolved": true,
+            "via": "field"
+          },
+          {
+            "kind": "Attach",
+            "value": "concat('fv_',\"name\")",
+            "count": 1,
+            "field": "concat('fv_',\"name\")",
+            "via": "expression",
+            "resolved": true
+          },
+          {
+            "kind": "AttachFitImage",
+            "value": "::5000",
+            "count": 1,
+            "theme": "",
+            "resolved": false,
+            "reason": "map theme not found: "
+          }
+        ],
+        "unresolved": [
+          {
+            "kind": "AttachFitImage",
+            "value": "::5000",
+            "count": 1,
+            "theme": "",
+            "resolved": false,
+            "reason": "map theme not found: "
+          }
+        ],
+        "script": "bulk",
+        "layer": "FV_excel_fitimage",
+        "layer_id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        "template_variable": "xlsout_template_path"
+      }
+    },
+    {
+      "method": "validateRun",
+      "status": "pass",
+      "args": [
+        "bulk",
+        "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        null
+      ],
+      "response": {
+        "ok": true,
+        "script": "bulk",
+        "ready": true,
+        "layer": {
+          "id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+          "name": "FV_excel_fitimage"
+        },
+        "selected": 0,
+        "auto_apply": true,
+        "checks": [
+          {
+            "check": "active_layer",
+            "ok": true,
+            "message": "FV_excel_fitimage"
+          },
+          {
+            "check": "win32com",
+            "ok": true
+          },
+          {
+            "check": "selection",
+            "ok": true,
+            "message": "all features are used",
+            "selected": 0
+          },
+          {
+            "check": "variable:xlsout_template_path",
+            "ok": true,
+            "variable": "xlsout_template_path",
+            "value": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+            "evaluated": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx"
+          },
+          {
+            "check": "variable:xlsout_output_path_fixed",
+            "ok": true,
+            "variable": "xlsout_output_path_fixed",
+            "value": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk",
+            "evaluated": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk"
+          },
+          {
+            "check": "variable:xlsout_output_path_variable",
+            "ok": true,
+            "variable": "xlsout_output_path_variable",
+            "value": "concat('FV_excel_fitimage_', $id, '.xlsx')",
+            "evaluated": "FV_excel_fitimage_1.xlsx"
+          },
+          {
+            "check": "variable:dpi",
+            "ok": true,
+            "message": "not set (optional)",
+            "variable": "dpi"
+          },
+          {
+            "check": "template_exists",
+            "ok": true,
+            "message": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx"
+          },
+          {
+            "check": "output_dir",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk"
+          },
+          {
+            "check": "output_writable",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk"
+          },
+          {
+            "check": "output_name",
+            "ok": true,
+            "message": "FV_excel_fitimage_1.xlsx",
+            "value": "FV_excel_fitimage_1.xlsx"
+          },
+          {
+            "check": "dpi",
+            "ok": true,
+            "message": "not set; default 200 is used",
+            "value": 200
+          }
+        ],
+        "errors": [],
+        "warnings": [
+          "placeholder AttachFitImage::::5000 is unresolved: map theme not found: "
+        ],
+        "field_mapping": {
+          "template": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-template-verify\\fit-image-template.xlsx",
+          "layer_fields": [
+            "name"
+          ],
+          "placeholders": [
+            {
+              "kind": "Attach",
+              "value": "name",
+              "count": 1,
+              "field": "name",
+              "resolved": true,
+              "via": "field"
+            },
+            {
+              "kind": "Attach",
+              "value": "concat('fv_',\"name\")",
+              "count": 1,
+              "field": "concat('fv_',\"name\")",
+              "via": "expression",
+              "resolved": true
+            },
+            {
+              "kind": "AttachFitImage",
+              "value": "::5000",
+              "count": 1,
+              "theme": "",
+              "resolved": false,
+              "reason": "map theme not found: "
+            }
+          ],
+          "unresolved": [
+            {
+              "kind": "AttachFitImage",
+              "value": "::5000",
+              "count": 1,
+              "theme": "",
+              "resolved": false,
+              "reason": "map theme not found: "
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "run",
+      "status": "pass",
+      "args": [
+        "bulk",
+        null,
+        true
+      ],
+      "response": {
+        "ok": true,
+        "script": "bulk",
+        "layer": "FV_excel_fitimage",
+        "layer_id": "FV_excel_fitimage_d2825595_9075_4940_a415_711b5d9e718c",
+        "results": [
+          {
+            "fid": null,
+            "ok": true,
+            "error": null,
+            "executed": true,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk\\FV_excel_fitimage_2.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "確認",
+            "text": "2 件の帳票出力を開始します。\n時間がかかりますが処理を続行しますか。"
+          },
+          {
+            "title": "情報",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk に出力しました。"
+          }
+        ]
+      }
+    },
+    {
+      "method": "artifact.bulk",
+      "status": "pass",
+      "files": [
+        "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk\\FV_excel_fitimage_1.xlsx",
+        "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk\\FV_excel_fitimage_2.xlsx"
+      ],
+      "exists": [
+        true,
+        true
+      ],
+      "runResults": [
+        {
+          "fid": null,
+          "ok": true,
+          "error": null,
+          "executed": true,
+          "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-fitimage-verify\\bulk\\FV_excel_fitimage_2.xlsx"
+        }
+      ]
+    }
+  ]
+}

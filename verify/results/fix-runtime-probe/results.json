@@ -1,0 +1,174 @@
+{
+  "geo_import": {
+    "remote_response": {
+      "ok": true,
+      "added": "FV_remote",
+      "url": "https://example.com/api/3/",
+      "type": "CKAN",
+      "selected": [
+        "TokyoOD",
+        "FV_remote"
+      ]
+    },
+    "local_response": {
+      "ok": true,
+      "added": "FV_local",
+      "url": "C:\\Users\\ryu.RYU-NOTE\\AppData\\Local\\Temp\\geo_import_fix_8wagsnpx",
+      "type": "LOCAL",
+      "selected": [
+        "TokyoOD",
+        "FV_remote",
+        "FV_local"
+      ]
+    },
+    "persisted": {
+      "FV_remote": {
+        "url": "https://example.com/api/3/",
+        "type": "CKAN"
+      },
+      "FV_local": {
+        "url": "C:\\Users\\ryu.RYU-NOTE\\AppData\\Local\\Temp\\geo_import_fix_8wagsnpx",
+        "type": "LOCAL"
+      }
+    },
+    "pass": true
+  },
+  "geo_userfunc": {
+    "response": {
+      "ok": true,
+      "value": "alpha",
+      "expression": "\"name\""
+    },
+    "feature_id": 1,
+    "pass": true
+  },
+  "geo_excel": {
+    "runs": {
+      "list": {
+        "ok": true,
+        "script": "list",
+        "layer": "FV_fix_excel",
+        "layer_id": "FV_fix_excel_9725c8a0_b11e_474b_be7c_df187014b31d",
+        "results": [
+          {
+            "fid": null,
+            "ok": true,
+            "script_ok": true,
+            "error": null,
+            "executed": true,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\list\\fix_list.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "情報",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\list\\fix_list.xlsx を出力しました。"
+          }
+        ],
+        "executed": true,
+        "executed_count": 1,
+        "failed_count": 0
+      },
+      "single": {
+        "ok": true,
+        "script": "single",
+        "layer": "FV_fix_excel",
+        "layer_id": "FV_fix_excel_9725c8a0_b11e_474b_be7c_df187014b31d",
+        "results": [
+          {
+            "fid": 1,
+            "ok": true,
+            "script_ok": true,
+            "error": null,
+            "executed": true,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\single\\fix_single_1.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "情報",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\single\\fix_single_1.xlsx を出力しました。"
+          }
+        ],
+        "executed": true,
+        "executed_count": 1,
+        "failed_count": 0
+      },
+      "bulk": {
+        "ok": true,
+        "script": "bulk",
+        "layer": "FV_fix_excel",
+        "layer_id": "FV_fix_excel_9725c8a0_b11e_474b_be7c_df187014b31d",
+        "results": [
+          {
+            "fid": null,
+            "ok": true,
+            "script_ok": true,
+            "error": null,
+            "executed": true,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\bulk\\fix_bulk_2.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "確認",
+            "text": "2 件の帳票出力を開始します。\n時間がかかりますが処理を続行しますか。"
+          },
+          {
+            "title": "情報",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\bulk に出力しました。"
+          }
+        ],
+        "executed": true,
+        "executed_count": 1,
+        "failed_count": 0
+      }
+    },
+    "artifacts": [
+      [
+        "list",
+        "C:/devin/qgis_live_harness/verify/results/fix-runtime-probe\\list\\fix_list.xlsx",
+        true
+      ],
+      [
+        "single",
+        "C:/devin/qgis_live_harness/verify/results/fix-runtime-probe\\single\\fix_single_1.xlsx",
+        true
+      ],
+      [
+        "bulk",
+        "C:/devin/qgis_live_harness/verify/results/fix-runtime-probe\\bulk\\fix_bulk_1.xlsx",
+        true
+      ]
+    ],
+    "failure_response": {
+      "ok": false,
+      "script": "list",
+      "layer": "FV_fix_excel",
+      "layer_id": "FV_fix_excel_9725c8a0_b11e_474b_be7c_df187014b31d",
+      "results": [
+        {
+          "fid": null,
+          "ok": false,
+          "script_ok": true,
+          "error": null,
+          "executed": false,
+          "output": "C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\missing-dir"
+        }
+      ],
+      "messages": [
+        {
+          "level": "critical",
+          "title": "ERROR",
+          "text": "出力先フォルダ\n C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\missing-dir \nは存在していません。"
+        }
+      ],
+      "executed": false,
+      "executed_count": 0,
+      "failed_count": 1,
+      "error": "出力先フォルダ\n C:\\devin\\qgis_live_harness\\verify\\results\\fix-runtime-probe\\missing-dir \nは存在していません。"
+    },
+    "pass": true
+  },
+  "pass": true
+}

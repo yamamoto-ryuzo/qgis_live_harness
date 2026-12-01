@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "version": 1,
+    "qgis_version": "",
+    "timestamp": "2026-12-01T12:41:32.160430Z",
+    "project": ""
+  },
+  "entries": [
+    {
+      "order": 0,
+      "id": "______2eb79498_9d5b_424c_9e09_dba9f141f668",
+      "name": "市区町村界",
+      "style": "デフォルト",
+      "legend_items": [
+        {
+          "label": "市区町村界",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "id": "__c3025b65_8852_4428_9732_6aae5a12a453",
+      "name": "筆",
+      "style": "デフォルト",
+      "legend_items": [
+        {
+          "label": "筆",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "id": "_____96e1939b_5662_462b_9daa_88ca78615d49",
+      "name": "市区町村",
+      "style": "デフォルト",
+      "legend_items": [
+        {
+          "label": "市区町村",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "id": "___431a3cc4_2d27_4491_b621_e5dcad69890a",
+      "name": "道路",
+      "style": "デフォルト",
+      "legend_items": [
+        {
+          "label": "道路",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "id": "layer1_79708dfe_1410_4b65_9ab6_8e2e97e9926f",
+      "name": "layer1",
+      "style": "デフォルト",
+      "legend_items": [
+        {
+          "label": "layer1",
+          "visible": true
+        }
+      ]
+    }
+  ]
+}

@@ -101,3 +101,50 @@ issue 管理ツール(dispatcher MCP)が利用不可だったため本ファイ�
   `cmsStatus()` は tool-plane で ok 応答確認済み。
 - 起票: https://github.com/yamamoto-ryuzo/qgis_live_harness/issues/22
 - 検出: 2026-11-18 geo_webview スコープ tool-plane 検証時
+
+## ISSUE-8: geo_import bridge `addServer` のカスタムサーバーが reload 後に失われる
+
+- 対象: `qgis-plugin/geo_import/verify/features.json#bridge.addServer`
+- 症状: `addServer` → `reload` → `getSettings` で `custom_servers` が空になり、`removeServer` も `not a custom server` になる。
+- 判定: 実装不具合。bridge が `{"url": url}` だけを保存する一方、settings load 側は `url`+`type` 必須の dict として解釈するため永続化形式が不一致と考えられる。
+- 起票: https://github.com/yamamoto-ryuzo/qgis_live_harness/issues/23
+- 検出: 2026-12-01 実機完全検証(full-runtime + persistence probe)
+- 対応(2026-12-01): geo_import 2.10.19。bridge addServer が CKAN/LOCAL
+  type を付与し、local/file パスを正規化して保存するよう修正。settings load
+  側も type 欠損の既存データを推定復元するようにした。repo コードを実機
+  QGISへalias importし addServer→save→fresh load の永続化を確認
+  (verify/results/fix-runtime-probe/results.json)。2026-12-01 に
+  ユーザー承認で deploy(dev) へ切替え、実機QGIS PID 23784 で reload 後の
+  実プラグインでも addServer→reload→getSettings の永続化と removeServer
+  cleanup を確認。Issueは修正のcommit/push前のため未close
+
+## ISSUE-9: geo_userfunc `evalExpression` の feature_id 指定経路が TypeError
+
+- 対象: `qgis-plugin/geo_userfunc/verify/features.json#bridge.evalExpression`
+- 症状: `evalExpression("1+1", layer_id, 1)` が `QgsVectorLayer.getFeature(): argument 1 has unexpected type 'QgsFeatureRequest'` で失敗する。
+- 判定: 実装不具合。`_eval_expression` が `layer.getFeature(QgsFeatureRequest(...))` を呼んでいるが、現行 QGIS 4 の binding では feature id を直接渡す必要がある。
+- 起票: https://github.com/yamamoto-ryuzo/qgis_live_harness/issues/24
+- 検出: 2026-12-01 実機完全検証(full-runtime)
+- 対応(2026-12-01): geo_userfunc 1.0.12。QGIS 4 binding に合わせ
+  feature id を直接 `layer.getFeature()` へ渡すよう修正。repo コードを
+  実機QGISへalias importし feature_id 指定で属性値取得を確認
+  (verify/results/fix-runtime-probe/results.json)。2026-12-01 に
+  ユーザー承認で deploy(dev) へ切替え、実機QGIS PID 23784 で reload 後の
+  実プラグインでも feature_id 指定で alpha を取得確認。Issueは修正の
+  commit/push前のため未close
+
+## ISSUE-10: geo_excel のパス正規化と run 失敗応答 → 対応済み
+
+- 症状1: 出力先を `C:/...` 形式で指定すると Excel COM が
+  「ファイルにアクセスできません」で失敗し、`C:\...` 形式では成功する。
+- 症状2: 同名ブックが開かれている等で出力未達でも bridge `run()` の
+  上位応答が `ok:true` になり、AI/自動制御が失敗を見落とす可能性がある。
+- 対応(2026-12-01): geo_excel 1.10.2。exportList/exportSingle/
+  exportSingleBulk と bridge.validateRun のパス解釈を `os.path.normpath`
+  で正規化。run() は出力未達時に `ok:false`・`executed_count`・
+  `failed_count`・`results`・`messages` を返すようにした。repo コードを
+  実機QGISへalias importし、`C:/...` 指定で list/single/bulk xlsx 実生成、
+  出力先不存在時の `ok:false` を確認
+  (verify/results/fix-runtime-probe/results.json)。2026-12-01 にユーザー承認で
+  deploy(dev) へ切替え、実機QGIS PID 23784 の geo_excel も junction 経由の
+  修正版へ reload 済み

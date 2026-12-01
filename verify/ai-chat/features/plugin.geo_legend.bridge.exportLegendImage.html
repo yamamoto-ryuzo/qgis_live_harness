@@ -10,9 +10,9 @@ code{background:#f4f4f4;padding:1px 4px}pre{background:#f8f8f8;padding:.7em;over
 <h1>exportLegendImage</h1>
 <p><b>id</b> <code>plugin.geo_legend.bridge.exportLegendImage</code> <b>kind</b> bridge_method
 <b>scope</b> cap</p>
-<p><b>source</b> bridge.py:969
+<p><b>source</b> bridge.py:1026
 <b>signature</b> exportLegendImage(path=…, layers=…, title=…, dpi=…)</p>
-<p>凡例だけの画像(PNG)を出力する。</p>
+<p>凡例だけの画像(PNG)を出力する(exportLegend(format=&#x27;png&#x27;)相当)。</p>
 <p>ref: qgis-plugin/geo_legend/verify/features.json#bridge.exportLegendImage</p>
 <h2>ロジック</h2>
 <pre class="mermaid">flowchart LR
@@ -29,6 +29,6 @@ code{background:#f4f4f4;padding:1px 4px}pre{background:#f8f8f8;padding:.7em;over
 <li>cleanup: <code>-</code></li>
 </ul>
 <h2>最新結果</h2>
-<p class="pass">tool: pass / ai: no_llm / 判定: pass (2026-11-14T11:29:48+09:00)</p>
+<p class="pass">tool: pass / ai: no_llm / 判定: pass (2026-12-01T21:51:21+09:00)</p>
 <p>v2.7.0新規・REST /api/cmd bridge_call 実測pass / ai-plane pass(devin_acp): 凡例PNG出力成功(228x409・小/大ラベル表示確認)。初回gpt-4oではpyeval自力化で失敗→明示指示でpass | ai: 対象外(破壊的/内部/コンテキスト依存) | ai: 対象外(破壊的/内部/コンテキスト依存) | ai: 対象外(破壊的/内部/コンテキスト依存) | ai: 対象外(破壊的/内部/コンテキスト依存) | ai: 対象外(破壊的/内部/コンテキスト依存)</p>
 <p><a href="../index.html">index</a></p><script>mermaid.initialize({startOnLoad:true});</script></body></html>

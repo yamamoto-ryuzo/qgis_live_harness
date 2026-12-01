@@ -1,0 +1,262 @@
+{
+  "generated": "2026-12-01T13:03:06.617Z",
+  "results": [
+    {
+      "plugin": "geo_excel",
+      "method": "applyDefaults",
+      "status": "pass",
+      "args": [
+        "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850",
+        "bulk"
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850",
+        "layer": "FV_bulk_excel",
+        "applied": {
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_bulk_excel_', $id, '.xlsx')"
+        },
+        "errors": [],
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": null,
+          "xlsout_list_output_path_variable": null,
+          "xlsout_list_template_path": null,
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_bulk_excel_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "regenerateTemplates",
+      "status": "pass",
+      "args": [
+        "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850"
+      ],
+      "response": {
+        "ok": true,
+        "generated": [
+          "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_list_template.xlsx",
+          "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx"
+        ],
+        "skipped": [],
+        "applied": {
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_list_template.xlsx",
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_bulk_excel_list.xlsx"
+        },
+        "errors": [],
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_bulk_excel_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_output_path_variable": "concat('FV_bulk_excel_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "setLayerVariables",
+      "status": "pass",
+      "args": [
+        {
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-bulk-probe"
+        },
+        "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850"
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850",
+        "layer": "FV_bulk_excel",
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_bulk_excel_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_list_template.xlsx",
+          "xlsout_output_path_fixed": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-bulk-probe",
+          "xlsout_output_path_variable": "concat('FV_bulk_excel_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx"
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "validateRun",
+      "status": "pass",
+      "args": [
+        "bulk",
+        "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850",
+        null
+      ],
+      "response": {
+        "ok": true,
+        "script": "bulk",
+        "ready": true,
+        "layer": {
+          "id": "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850",
+          "name": "FV_bulk_excel"
+        },
+        "selected": 0,
+        "auto_apply": true,
+        "checks": [
+          {
+            "check": "active_layer",
+            "ok": true,
+            "message": "FV_bulk_excel"
+          },
+          {
+            "check": "win32com",
+            "ok": true
+          },
+          {
+            "check": "selection",
+            "ok": true,
+            "message": "all features are used",
+            "selected": 0
+          },
+          {
+            "check": "variable:xlsout_template_path",
+            "ok": true,
+            "variable": "xlsout_template_path",
+            "value": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx",
+            "evaluated": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx"
+          },
+          {
+            "check": "variable:xlsout_output_path_fixed",
+            "ok": true,
+            "variable": "xlsout_output_path_fixed",
+            "value": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-bulk-probe",
+            "evaluated": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-bulk-probe"
+          },
+          {
+            "check": "variable:xlsout_output_path_variable",
+            "ok": true,
+            "variable": "xlsout_output_path_variable",
+            "value": "concat('FV_bulk_excel_', $id, '.xlsx')",
+            "evaluated": "FV_bulk_excel_1.xlsx"
+          },
+          {
+            "check": "variable:dpi",
+            "ok": true,
+            "message": "not set (optional)",
+            "variable": "dpi"
+          },
+          {
+            "check": "template_exists",
+            "ok": true,
+            "message": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx",
+            "path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx"
+          },
+          {
+            "check": "output_dir",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-bulk-probe"
+          },
+          {
+            "check": "output_writable",
+            "ok": true,
+            "path": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-bulk-probe"
+          },
+          {
+            "check": "output_name",
+            "ok": true,
+            "message": "FV_bulk_excel_1.xlsx",
+            "value": "FV_bulk_excel_1.xlsx"
+          },
+          {
+            "check": "dpi",
+            "ok": true,
+            "message": "not set; default 200 is used",
+            "value": 200
+          }
+        ],
+        "errors": [],
+        "warnings": [],
+        "field_mapping": {
+          "template": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx",
+          "layer_fields": [
+            "name"
+          ],
+          "placeholders": [
+            {
+              "kind": "Attach",
+              "value": "name",
+              "count": 1,
+              "field": "name",
+              "resolved": true,
+              "via": "field"
+            }
+          ],
+          "unresolved": []
+        }
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "run",
+      "status": "pass",
+      "args": [
+        "bulk",
+        null,
+        true
+      ],
+      "response": {
+        "ok": true,
+        "script": "bulk",
+        "layer": "FV_bulk_excel",
+        "layer_id": "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850",
+        "results": [
+          {
+            "fid": null,
+            "ok": true,
+            "error": null,
+            "executed": true,
+            "output": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-bulk-probe\\FV_bulk_excel_2.xlsx"
+          }
+        ],
+        "messages": [
+          {
+            "title": "確認",
+            "text": "2 件の帳票出力を開始します。\n時間がかかりますが処理を続行しますか。"
+          },
+          {
+            "title": "情報",
+            "text": "C:\\devin\\qgis_live_harness\\verify\\results\\excel-bulk-probe に出力しました。"
+          }
+        ]
+      }
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "setLayerVariables",
+      "status": "pass",
+      "args": [
+        {
+          "xlsout_output_path_fixed": null
+        },
+        "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850"
+      ],
+      "response": {
+        "ok": true,
+        "layer_id": "FV_bulk_excel_11839e0a_c0c7_47e9_8977_5ae00a10d850",
+        "layer": "FV_bulk_excel",
+        "variables": {
+          "dpi": null,
+          "xlsout_list_output_path_fixed": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel",
+          "xlsout_list_output_path_variable": "FV_bulk_excel_list.xlsx",
+          "xlsout_list_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_list_template.xlsx",
+          "xlsout_output_path_fixed": null,
+          "xlsout_output_path_variable": "concat('FV_bulk_excel_', $id, '.xlsx')",
+          "xlsout_template_path": "C:\\Users\\ryu.RYU-NOTE\\Documents\\geo_excel\\templates\\FV_bulk_excel_single_template.xlsx"
+        }
+      }
+    }
+  ]
+}

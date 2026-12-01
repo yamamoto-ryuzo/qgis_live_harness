@@ -10,9 +10,9 @@ code{background:#f4f4f4;padding:1px 4px}pre{background:#f8f8f8;padding:.7em;over
 <h1>on_vector_format_changed</h1>
 <p><b>id</b> <code>plugin.geo_webview.ui.GeoWebView.on_vector_format_changed</code> <b>kind</b> ui_control
 <b>scope</b> cap</p>
-<p><b>source</b> plugin.py:1550
+<p><b>source</b> plugin.py:2175
 <b>signature</b> on_vector_format_changed(index)</p>
-<p>パネルの Format: コンボ(comboBox_vector_format)の選択を kasugai_vector_format へ保存する。native/recommended を即切替する推奨形式スイッチのパネル側入口。設定ダイアログの Vector Export Format と同じ QSettings キーで双方向同期</p>
+<p>パネルのベクター出力形式コンボを kasugai_vector_format へ保存する。</p>
 <p>ref: qgis-plugin/geo_webview/verify/features.json#ui.GeoWebView.on_vector_format_changed</p>
 <h2>ロジック</h2>
 <pre class="mermaid">flowchart LR
@@ -28,6 +28,6 @@ code{background:#f4f4f4;padding:1px 4px}pre{background:#f8f8f8;padding:.7em;over
 <li>cleanup: <code>-</code></li>
 </ul>
 <h2>最新結果</h2>
-<p class="untested">tool: untested / ai: untested / 判定: untested (-)</p>
-<p></p>
+<p class="skip">tool: skip / ai: untested / 判定: skip (2026-12-01T21:50:43+09:00)</p>
+<p>UI内部スロット — 親dialog/action経由で検証</p>
 <p><a href="../index.html">index</a></p><script>mermaid.initialize({startOnLoad:true});</script></body></html>

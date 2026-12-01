@@ -1,0 +1,40 @@
+{
+  "generated": "2026-12-01T21:52:55+09:00",
+  "results": [
+    {
+      "plugin": "geo_excel",
+      "method": "regenerateTemplates",
+      "status": "pass",
+      "ts": "2026-12-01T21:52:55+09:00",
+      "note": "focused probe after restoring valid output_dir: memory layer template generation passed"
+    },
+    {
+      "plugin": "geo_excel",
+      "method": "fieldMapping",
+      "status": "pass",
+      "ts": "2026-12-01T21:52:55+09:00",
+      "note": "focused probe after template regeneration passed"
+    },
+    {
+      "plugin": "geo_legend",
+      "method": "addLayoutLegend",
+      "status": "pass",
+      "ts": "2026-12-01T21:52:55+09:00",
+      "note": "focused probe with explicitly created print layout passed"
+    },
+    {
+      "plugin": "geo_report",
+      "method": "saveLayoutProperties",
+      "status": "pass",
+      "ts": "2026-12-01T21:52:55+09:00",
+      "note": "focused probe with absolute existing output directory passed"
+    },
+    {
+      "plugin": "geo_report",
+      "method": "loadLayoutProperties",
+      "status": "pass",
+      "ts": "2026-12-01T21:52:55+09:00",
+      "note": "focused probe with absolute existing JSON path passed"
+    }
+  ]
+}
