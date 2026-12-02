@@ -1,5 +1,13 @@
 # CHANGELOG — geo_excel
 
+## 1.10.3
+
+- Qt6 スコープ列挙型へ移行(plugins.qgis.org Qt6 Check 対応): 
+  `QgsUnitTypes.DistanceXxx` → `QgsUnitTypes.DistanceUnit.DistanceXxx`、
+  `QgsFeatureRequest.NoGeometry` → `QgsFeatureRequest.Flag.NoGeometry`。
+  動作変更なし
+
+
 ## 1.10.2
 
 - 帳票テンプレート/出力パスを `os.path.normpath` で正規化し、

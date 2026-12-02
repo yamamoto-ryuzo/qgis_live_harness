@@ -404,7 +404,7 @@ def insert_list_values(ws, layer: QgsVectorLayer, list_insert_list: list, extent
     for row_tuple in cells_tuple:
         cells_list.append(list(row_tuple))
 
-    request = QgsFeatureRequest().setFlags(QgsFeatureRequest.NoGeometry)
+    request = QgsFeatureRequest().setFlags(QgsFeatureRequest.Flag.NoGeometry)
 
     # fidで並び変える
     fid_list = []
