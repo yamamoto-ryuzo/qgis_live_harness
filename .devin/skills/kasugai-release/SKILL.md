@@ -1,0 +1,91 @@
+---
+name: kasugai-release
+description: KASUGAI エコシステム(kasugai_canvas / geo_webview / kasugai_qgis / CDN)のバージョンアップ・リリース・公開手順。Canvas リリースビルド、CDN 同期、geo_webview の plugins.qgis.org トークンアップロードと承認フロー、kasugai_qgis プロファイル同梱更新を1連の手順として実行する
+---
+
+# KASUGAI エコシステム リリース手順
+
+プラグイン/Canvas の修正を「バージョンアップして公開」まで完了させる手順。
+対象リポジトリ: `C:\devin\kasugai_canvas`、`C:\devin\qgis_live_harness`、
+`C:\devin\kasugai_qgis`、`C:\devin\kasugai-canvas-web`。
+
+## 1. kasugai_canvas リリース (X.Y.Z)
+
+1. `server/Cargo.toml` を次のリリース番号へ（`Cargo.lock` も同期。latest.json より大きい番号必須）
+2. `CHANGELOG.md` に `## [X.Y.Z] - YYYY-MM-DD` を追記（リリースに含まれる全コミットを対象にすること — 前回リリース以降の `git log` を確認し、自分の修正以外の同梱変更も忘れず書く）
+3. `python run.py -B` — 以下を自動実行: ドキュメントバッジ/README/nav.js/nsis 同期、 cargo release ビルド、EXE/ZIP バージョン検証、bridge-hub 再生成、`download/kasugai_canvas.zip` + インストーラー作成、`latest.json` 更新
+   - **latest.json と ZIP は必ず同一コミット**（無限ループ事故防止。手編集禁止）
+   - ビルドは `kasugai_canvas.exe` を全終了する（dev サーバ 8520 も落ちる）
+4. コミット & `git push origin main`
+5. 確認: `curl https://raw.githubusercontent.com/yamamoto-ryuzo/kasugai_canvas/main/download/latest.json` が新版を返すこと
+
+## 2. CDN (kasugai-canvas-web) 同期
+
+```sh
+cd /c/devin/kasugai_canvas
+python tools/publish_cdn.py --channel unstable --commit --push
+python tools/publish_cdn.py --channel stable  --commit --push  # リリース版は stable も
+```
+
+- remote 競合時は `cd /c/devin/kasugai-canvas-web && git pull --rebase && git push` してから再実行
+- 確認: `https://yamamoto-ryuzo.github.io/kasugai-canvas-web/<channel>/version.json` と
+  修正した JS ファイルが Pages 配信されていること（反映に数分かかる）
+
+## 3. geo_webview プラグインZIP + plugins.qgis.org アップロード
+
+1. `qgis-plugin/geo_webview/metadata.txt` version 更新 + `CHANGELOG.md` 追記（修正=パッチ、新機能=マイナー）+ docs 更新。Harness master へコミット・push
+2. **ZIPビルド直前に必ずセキュリティスキャン再実行**（`qgis-plugin/geo_webview` dir で）:
+   - `python -m bandit -r . -lll` → rc=0（HIGH 0件）
+   - `python -m flake8 .` → findings 0
+   - detect-secrets は pre-commit hook で担保（コミット時 pass 確認）
+   - ツールは `python -m` 形式で使う（PATH に直接は無い）
+3. `python scripts/build-plugin-zip.py geo_webview` → `dist/geo_webview-<version>.zip`
+4. **アップロード（トークン方式）**: ユーザーに `https://plugins.qgis.org/geo_webview/tokens/` で
+   発行した Bearer トークンを入力してもらい:
+
+   ```sh
+   curl -X POST "https://plugins.qgis.org/plugins/api/geo_webview/version/add/" \
+     -H "Authorization: Bearer <TOKEN>" \
+     -F "package=@dist/geo_webview-<version>.zip"
+   ```
+
+   - 成功時 HTTP 201 `{"success":true,"validation_status":"validating"}`
+   - セキュリティスキャンは非同期（数分〜）。結果メールがユーザーに届く
+   - **version JSON API (`/plugins/api/<pkg>/version/<ver>/json`) は実際には 404 を返す**。
+     スキャン結果はブラウザで `https://plugins.qgis.org/plugins/geo_webview/version/<ver>/` の
+     Security Scan タブを開いて目視確認するしかない（要ログイン）
+
+## 4. 承認フロー（重要・作者は承認不可）
+
+- スキャン合格（Security Scan ✓・"All security checks passed!"）後も **Approved=no** のまま
+- 承認エンドポイント `POST /plugins/<pkg>/version/<ver>/approve/` は存在するが、
+  **plugin owner には権限がない**（"You do not have approval rights for this plugin"）。
+  スタッフ/承認者のレビュー待ちで、作者・自動化では完了できない。過去バージョンも同じ流れ
+- 承認後も XML 反映に最大15分程度の遅延あり
+- ユーザーのブラウザでの確認手順: Devin browser_tab で開き、ユーザーにログインしてもらい
+  Versions タブで緑✓になるのを確認する
+- **Qt6 Check ✗ は非ブロッキング**（Qt6 列挙型スタイルの指摘。例: `Enum error, add 'Type' before 'NoGeometry'`）。公開は妨げないが次バージョンで直すと ✓ になる
+
+## 5. kasugai_qgis プロファイル同梱更新
+
+geo_webview 等のバンドルプラグインを更新した場合:
+
+```sh
+cd /c/devin/kasugai_qgis
+python run.py --sync-plugins   # harness qgis-plugin/ → download/profiles へミラー
+# CHANGELOG.md に ## [X.Y.Z] 追記（full update である旨を書く）
+python run.py --bump X.Y.Z --full-update   # download/profiles 変更時は --full-update 必須
+# コミット後:
+python run.py --tag   # tag 作成 + push + Pages デプロイ + update.json 確認まで自動
+```
+
+- `--full-update` で update.json が `full=true` になり既存インストールは全体インストーラーを取得
+- 完了条件: `https://yamamoto-ryuzo.github.io/kasugai_qgis/update.json` が新版を返すこと
+  （run.py --tag が確認まで待つ）
+
+## 注意点
+
+- 3リポジトリ(kasugai_canvas / qgis_live_harness / kasugai_qgis) + CDN repo はそれぞれ個別にコミット&push
+- kasugai_canvas リリース後、dev 版 exe は latest より古くなるため、開発を続ける場合は
+  Cargo.toml を次番号へ上げて `cargo build` し直すか自動更新をオフにする
+- plugins.qgis.org の Edit ページ(`/version/<ver>/update/`)は Error 500 になることがある（サイト側の既知の不安定。承認には無関係）
