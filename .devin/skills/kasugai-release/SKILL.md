@@ -83,6 +83,25 @@ python run.py --tag   # tag 作成 + push + Pages デプロイ + update.json 確
 - 完了条件: `https://yamamoto-ryuzo.github.io/kasugai_qgis/update.json` が新版を返すこと
   （run.py --tag が確認まで待つ）
 
+## Qt6 Check ローカル事前検証(アップロード前に推奨)
+
+plugins.qgis.org の Qt6 Check は QGIS 本体リポジトリの `scripts/pyqt5_to_pyqt6/pyqt5_to_pyqt6.py`
+を dry-run で実行している。**アップロード前にローカルで同一チェックを実行できる**:
+
+```sh
+# セットアップ(初回のみ): tokenize_rt を QGIS python に入れる
+#   "C:\Program Files\QGIS 4.4.0\bin\python-qgis.bat" -m pip install --user tokenize_rt
+# C:\devin\pyqt5_to_pyqt6.py(スクリプト本体)と C:\devin\runqt6check.bat は設置済み
+cmd //c "C:\devin\runqt6check.bat C:\devin\qgis_live_harness\qgis-plugin\<plugin_id>"
+```
+
+- 出力が `Start Logs` のみなら 0 件合格。`Enum error, add 'X' before 'Y'` が出たら指摘箇所
+- 列挙型スコープ形式は QGIS 3.28+ と QGIS4 両対応。Qt5 形式への try/except フォールバックは
+  except 側が検出されるため残さないこと
+- `SyntaxWarning: invalid escape sequence` や compiled resources(resources_rc)の
+  WARNING も検出される(Qt6 では非対応。アイコン等はファイルパス直読みへ)
+- チェッカーは enum を実際に eval するため、0 件合格 = 実 QGIS で解決可能なことの証明にもなる
+
 ## 注意点
 
 - 3リポジトリ(kasugai_canvas / qgis_live_harness / kasugai_qgis) + CDN repo はそれぞれ個別にコミット&push
