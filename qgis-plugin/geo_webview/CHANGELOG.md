@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.36.2
+
+- **Qt6 スコープ列挙型へ移行(plugins.qgis.org Qt6 Check 対応)** — Qt5 形式の列挙型参照12箇所をスコープ形式へ修正: `QgsWkbTypes.NoGeometry`→`QgsWkbTypes.Type.NoGeometry`(live_kasc/kasugai_export)、`QgsLayerTreeNode.NodeGroup`→`QgsLayerTreeNode.NodeType.NodeGroup`(kasc_import)、`QgsVectorFileWriter.NoError`→`QgsVectorFileWriter.WriterError.NoError`、`QgsExpressionNode.nt*`→`QgsExpressionNode.NodeType.nt*`(7箇所)、`QgsMapLayer.VectorLayer`→`QgsMapLayer.LayerType.VectorLayer`(reearth_cms)。動作変更なし
+
 ## 4.36.1
 
 - **Live View の3Dカメラ位置セマンティクスを QGIS と Canvas で統一** — QGIS 側の `canvas.lon/lat` は従来通り「2D画面中央の地表点」、Canvas の正典 `latitude/longitude/height` は「カメラ空中位置」であることを明示し、Live 経路だけで相互変換を行うよう修正。Cesium/Navara の `Follow QGIS canvas` は QGIS 中心をカメラ位置へ直接置かず、現在 pitch/heading を保ったまま地表注視点からカメラ位置を逆算する。これにより傾斜表示時にブラウザ画面中央が数百km前方へ跳ぶ問題を解消。通常の静的 WebView/Export の `cam:` 解釈(カメラ位置)は変更しない

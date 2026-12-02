@@ -865,7 +865,7 @@ def _fetch_to_temp(url, tmp_files):
 
 def _is_group_node(node):
     from qgis.core import QgsLayerTreeNode
-    return node.nodeType() == QgsLayerTreeNode.NodeGroup
+    return node.nodeType() == QgsLayerTreeNode.NodeType.NodeGroup
 
 
 def _find_group(root, path_parts):

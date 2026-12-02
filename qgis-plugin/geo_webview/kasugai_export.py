@@ -2607,7 +2607,7 @@ def _export_vector(layer, path, fields=None, where=None, limit=None,
     else:
         err, msg = QgsVectorFileWriter.writeAsVectorFormatV2(
             src, path, QgsProject.instance().transformContext(), options)
-    if err != QgsVectorFileWriter.NoError:
+    if err != QgsVectorFileWriter.WriterError.NoError:
         raise RuntimeError('{0} export failed: {1} ({2})'.format(
             driver, err, msg))
     return int(src.featureCount())
@@ -2748,15 +2748,15 @@ def _expand_user_func_expr(src, expansions, _depth=0):
         nt = n.nodeType()
         kids = []
         try:
-            if nt == QgsExpressionNode.ntUnaryOperator:
+            if nt == QgsExpressionNode.NodeType.ntUnaryOperator:
                 kids = [n.operand()]
-            elif nt == QgsExpressionNode.ntBinaryOperator:
+            elif nt == QgsExpressionNode.NodeType.ntBinaryOperator:
                 kids = [n.opLeft(), n.opRight()]
-            elif nt == QgsExpressionNode.ntInOperator:
+            elif nt == QgsExpressionNode.NodeType.ntInOperator:
                 kids = [n.node()]
                 if n.list() is not None:
                     kids += n.list().list()
-            elif nt == QgsExpressionNode.ntCondition:
+            elif nt == QgsExpressionNode.NodeType.ntCondition:
                 for w in (n.conditions() or []):
                     for nm in ('whenExp', 'conditionExp', 'when'):
                         c = getattr(w, nm, None)
@@ -2775,9 +2775,9 @@ def _expand_user_func_expr(src, expansions, _depth=0):
                                 pass
                             break
                 kids.append(n.elseExp())
-            elif nt == QgsExpressionNode.ntIndexOperator:
+            elif nt == QgsExpressionNode.NodeType.ntIndexOperator:
                 kids = [n.container(), n.index()]
-            elif nt == QgsExpressionNode.ntBetweenOperator:
+            elif nt == QgsExpressionNode.NodeType.ntBetweenOperator:
                 kids = [n.node(), n.lowerBound(), n.higherBound()]
         except Exception:  # nosec B110  # 未知ノード型は子走査を諦めるだけ
             pass
@@ -2786,7 +2786,7 @@ def _expand_user_func_expr(src, expansions, _depth=0):
     repl = []  # (start, end, new_text) src 上の絶対位置
 
     def walk(n):
-        if n.nodeType() == QgsExpressionNode.ntFunction:
+        if n.nodeType() == QgsExpressionNode.NodeType.ntFunction:
             try:
                 name = funcs[n.fnIndex()].name()
             except Exception:  # nosec B110
@@ -4963,7 +4963,7 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
             # ジオメトリを持たない属性テーブルは Canvas で描画できない
             try:
                 from qgis.core import QgsWkbTypes
-                if layer.wkbType() == QgsWkbTypes.NoGeometry:
+                if layer.wkbType() == QgsWkbTypes.Type.NoGeometry:
                     skipped.append(
                         '{0} (属性テーブル)'.format(layer.name()))
                     continue
