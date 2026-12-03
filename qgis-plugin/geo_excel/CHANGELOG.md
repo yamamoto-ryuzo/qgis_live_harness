@@ -1,5 +1,10 @@
 # CHANGELOG — geo_excel
 
+## 1.10.4
+
+- exportList.py のドキュメント文字列内の無効エスケープ(W605)を修正
+  (\を → \\を。実行時の内容は不変。plugins.qgis.org スキャンの info 指摘対応)
+
 ## 1.10.3
 
 - Qt6 スコープ列挙型へ移行(plugins.qgis.org Qt6 Check 対応): 
