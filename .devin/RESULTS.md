@@ -205,3 +205,26 @@
 - 未完了・未検証・途中停止の作業: なし
 - 変更は未コミット(コミット可否はユーザー判断)
 - 停止可能
+
+## 2026-12-11 verify-completion 完了確認(geo_webview リリースセッション)
+
+### ユーザー指示の全項目と完了判定
+1. 「コミットして」→ **完了**(a2d58f5c, 274 files, pre-commit pass)
+2. 「WEBVIEWはバージョンアップ」→ **完了**(4.36.2→4.38.1 バンプ済みを確認のうえコミット)
+3. 「プッシュして」→ **完了**(e7b7a54f..a2d58f5c master push)
+4. 「プラグインも更新して」→ **完了**(bandit/flake8/Qt6 check 全合格・ZIP ビルド・feaaa9b6 push・POST version/add HTTP 201 version_id=40047)
+5. Bandit スキャン結果(B112×2)の貼り付け → **完了**(nosec ID誤り B110→B112 修正・4.38.2 バンプ・f62e4c6c push・再アップロード HTTP 201 version_id=40048)
+
+### 検証証跡(最終確認)
+- git status: クリーン(未コミット変更なし)
+- metadata.txt version=4.38.2 / CHANGELOG に 4.38.2 エントリ存在
+- bandit -lll rc=0 / flake8 rc=0 / Qt6 check 0件(リリース前実施)
+- dist/geo_webview-4.38.2.zip 存在(45 files, 844 KB)
+- plugins.qgis.org: 4.38.1 version_id=40047 / 4.38.2 version_id=40048 とも HTTP 201 validating
+- 承認はスタッフレビュー待ち(自動化不可・従来通りのフロー)
+
+### 状態
+- todo の pending/in_progress: なし
+- 未完了・未検証・途中停止の作業: なし
+- 残事項(ユーザー側/外部依存): スキャン結果メール確認・スタッフ承認待ち
+- 停止可能
