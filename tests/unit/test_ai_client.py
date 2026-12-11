@@ -322,6 +322,10 @@ def test_chat_completions_http_error(stub_server):
             pass
 
         def do_POST(self):
+            # レスポンス前に要求本体を読み切る。Windows では未読のまま
+            # 応答すると RST となり HTTPError 前に ConnectionResetError
+            # へ化けることがある。
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
             self.send_response(400)
             self.send_header("Content-Length", "2")
             self.end_headers()

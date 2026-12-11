@@ -302,6 +302,10 @@ class GeoWebViewBridge:
                 "opacity=・where=・attr=・bbox=(クリッピング)・"
                 "グループ構造・| off・cam:(中心/縮尺/回転)・"
                 "group:折りたたみ・theme:・bookmark:も復元する。"
+                "base: は「背景図」グループへ集約して排他選択化"
+                "(最初に開けた表示候補のみON)。3dtiles: は cesiumtiles "
+                "プロバイダで開き、remote は url=<percent-encoded>、"
+                "ローカルディレクトリは tileset.json へ解決する。"
                 "replace=True で同ソースの前回取込を除去する冪等モード。"
                 "kasugaiExport の逆方向。",
             "example": {"method": "kascImport",
@@ -1483,7 +1487,8 @@ class GeoWebViewBridge:
 
     def kascImport(self, source=None, add_to_project=True,
                    only_visible=False, apply_camera=True,
-                   group_prefix=None, replace=False):
+                   group_prefix=None, replace=False,
+                   register_dem=True):
         """.kasc+canvas_data/ を QGIS プロジェクトへ逆取り込みする。
 
         kasugaiExport の逆方向。レイヤ行を QGIS レイヤへ再構成し、
@@ -1495,6 +1500,8 @@ class GeoWebViewBridge:
         group_prefix 指定時は全レイヤをその名前のルートグループ配下へ。
         replace=True で同じ source の前回取込分を除去してから
         取り込む(再取込で重複しない)。
+        register_dem=True(既定)で Canvas の公開 DEM プリセットを
+        非表示 URL レイヤとして ``DEM`` グループへ登録する。
         """
         if not source:
             return self._err("source (.kasc path or URL) is required")
@@ -1506,7 +1513,8 @@ class GeoWebViewBridge:
                 only_visible=bool(only_visible),
                 apply_camera=bool(apply_camera),
                 group_prefix=group_prefix or None,
-                replace=bool(replace))
+                replace=bool(replace),
+                register_dem=bool(register_dem))
             return json.dumps(rep, ensure_ascii=False)
         except Exception as e:
             return self._err(f"kascImport failed: {e}")

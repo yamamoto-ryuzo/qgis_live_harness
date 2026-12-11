@@ -22,12 +22,15 @@ wms: オルソ | https://example.com/wms | on | layers=ortho | styles= | format=
 3dtiles: 建物 | https://example.com/tiles/tileset.json | on | minScale=5000
 fly_geojson: Atlas: A | canvas_data/atlas_a.geojson | speed=10
 theme: 概況図 | 道路 | 筆
+legendnode: grp/sub/道路 | order=1,0 | label0=規格 | title=道路凡例
 group: grp/sub | collapsed
 group: grp | expanded
 bookmark: bookmarks.xml
 cam:QGIS|35.685278|139.778045|h=3010|p=-90
+cam:QGIS3D view|35.0|139.0|h=100|p=-30|d=45|dist=500|crs=EPSG%3A3857
 title: サンプルプロジェクト
 live: http://localhost:8089 | follow
+plugin: custom-layer | name=レイヤ | url=canvas_data/custom-layer.js
 terrain: 地形 | exaggeration=1.5
 scene3d: 3D | skybox=on | shadows=on
 light: 光 | az=180 | el=45
@@ -83,6 +86,8 @@ def test_parse_meta_lines():
     doc = ki.parse_kasc(SAMPLE)
     assert doc["cams"][0]["latitude"] == 35.685278
     assert doc["cams"][0]["height"] == 3010.0
+    assert doc["cams"][1]["dist"] == 500.0
+    assert doc["cams"][1]["crs"] == "EPSG:3857"
     assert doc["title"] == "サンプルプロジェクト"
     assert doc["live"]["url"] == "http://localhost:8089"
     assert doc["live"]["follow"] is True
@@ -97,6 +102,12 @@ def test_parse_meta_lines():
     themes = doc["themes"]
     assert themes[0]["name"] == "概況図"
     assert "道路" in themes[0]["layers"]
+    assert doc["legendnodes"][0]["title"] == "grp/sub/道路"
+    assert doc["legendnodes"][0]["opts"]["order"] == "1,0"
+    assert doc["legendnodes"][0]["opts"]["label0"] == "規格"
+    assert doc["legendnodes"][0]["opts"]["title"] == "道路凡例"
+    assert doc["plugins"][0]["title"] == "custom-layer"
+    assert doc["plugins"][0]["opts"]["name"] == "レイヤ"
 
 
 def test_resolve_ref(tmp_path):
@@ -140,6 +151,38 @@ def test_norm_title():
     assert ki._norm_title("") == ""
 
 
+def test_tiledscene_source_uri(tmp_path):
+    # QGIS cesiumtiles は remote を url=<percent-encoded> で受ける
+    remote = ki._tiledscene_source_uri(
+        "https://example.com/tiles/tileset.json?key=a&x=1")
+    assert remote.startswith("url=")
+    assert "https%3A%2F%2Fexample.com" in remote
+    assert "%26" in remote  # query の & が URI パラメータを壊さない
+    # ローカル tileset.json は生パス、ディレクトリなら tileset.json へ解決
+    ts = tmp_path / "tiles" / "tileset.json"
+    ts.parent.mkdir()
+    ts.write_text("{}", encoding="utf-8")
+    assert ki._tiledscene_source_uri(str(ts)) == str(ts)
+    assert ki._tiledscene_source_uri(str(ts.parent)) == str(ts)
+    assert ki._tiledscene_source_uri("ion://?assetId=1") == "ion://?assetId=1"
+
+
+def test_decode_3d_list_and_prepare_qml(tmp_path):
+    assert ki._decode_3d_list(
+        "DEM%2Fgt,%E5%9C%B0%E5%BD%A2%2Fdem") == ["DEM/gt", "地形/dem"]
+    qml = tmp_path / "a.qml"
+    (tmp_path / "sym.svg").write_text("<svg/>", encoding="utf-8")
+    qml.write_text(
+        '<qgis><Option name="name" type="QString" value="sym.svg" /></qgis>',
+        encoding="utf-8")
+    tmp_files = []
+    fixed = ki._prepare_qml_for_load(str(qml), tmp_files)
+    assert fixed != str(qml)
+    assert str(tmp_path / "sym.svg").replace(os.sep, "/") in open(fixed, encoding="utf-8").read()
+    for x in tmp_files:
+        os.unlink(x)
+
+
 def test_source_key(tmp_path):
     p = tmp_path / "x.kasc"
     p.write_text("", encoding="utf-8")
@@ -148,3 +191,114 @@ def test_source_key(tmp_path):
         os.path.join(str(tmp_path), ".", "x.kasc"))
     # URL はそのまま
     assert ki._source_key("https://h/p.kasc") == "https://h/p.kasc"
+
+
+def test_stop_map_rendering_fake():
+    events = []
+
+    class Canvas:
+        def __init__(self, drawing):
+            self.drawing = drawing
+
+        def isDrawing(self):
+            return self.drawing
+
+        def stopRendering(self):
+            events.append("stop")
+            self.drawing = False
+
+    class Iface:
+        def __init__(self, canvases):
+            self._canvases = canvases
+
+        def mapCanvases(self):
+            return self._canvases
+
+    c1 = Canvas(True)
+    c2 = Canvas(False)
+    warnings = []
+    assert ki._stop_map_rendering(Iface([c1, c2]), warnings) == 1
+    assert events == ["stop"]
+    assert warnings == []
+    assert ki._stop_map_rendering(None, warnings) == 0
+
+
+def test_tiledscene_provider_quantizedmesh(tmp_path):
+    # layer.json は quantized-mesh、tileset.json は cesiumtiles と推定
+    assert ki._tiledscene_provider(
+        "https://example.com/terrain/layer.json") == "quantizedmesh"
+    assert ki._tiledscene_provider(
+        "https://example.com/tiles/tileset.json") == "cesiumtiles"
+    # 明示指定を最優先(layer.json 以外でも quantizedmesh にできる)
+    assert ki._tiledscene_provider(
+        "https://example.com/terrain/",
+        {"provider": "quantizedmesh"}) == "quantizedmesh"
+    assert ki._tiledscene_provider(
+        "https://example.com/tiles/tileset.json",
+        {"provider": "cesiumtiles"}) == "cesiumtiles"
+    # ローカル quantized-mesh ディレクトリは layer.json へ解決する
+    qdir = tmp_path / "qm"
+    qdir.mkdir()
+    (qdir / "layer.json").write_text("{}", encoding="utf-8")
+    assert ki._tiledscene_source_uri(
+        str(qdir), "quantizedmesh") == str(qdir / "layer.json")
+
+
+def test_terrain_generator_alias():
+    class Q3D:
+        class QgsQuantizedMeshTerrainSettings:
+            pass
+
+        class QgsFlatTerrainSettings:
+            pass
+
+        class QgsDemTerrainSettings:
+            pass
+
+        class QgsOnlineDemTerrainSettings:
+            pass
+
+        class QgsMeshTerrainSettings:
+            pass
+
+    ts = ki._terrain_settings_object(Q3D, "quantized-mesh")
+    assert isinstance(ts, Q3D.QgsQuantizedMeshTerrainSettings)
+
+
+def test_canvas_dem_preset_catalog():
+    specs = ki._DEM_PRESET_SPECS
+    keys = [s["key"] for s in specs]
+    assert keys[:2] == ["reearth-ellipsoid", "reearth"]
+    assert "gsi5m-dem5a" in keys and "gsi1m" in keys
+    qm = [s for s in specs if s["kind"] == "quantizedmesh"]
+    xyz = [s for s in specs if s["kind"] == "xyz"]
+    assert len(qm) == 2
+    assert len(xyz) == 5
+    assert all(s["terrain"] for s in qm)
+    assert all(not s["terrain"] for s in xyz)
+    assert any("dem5a_png" in s["url"] for s in xyz)
+    assert any("dem1a_png" in s["url"] for s in xyz)
+    # ASCII slash は .kasc のグループ区切りになるため、登録表示名は全角スラッシュ
+    assert all("/" not in s["title"] for s in specs)
+    assert all("/" not in s.get("group", "") for s in specs)
+
+
+def test_quantizedmesh_url_normalization():
+    endpoint = "https://terrain.reearth.land/cesium-mesh/ellipsoid"
+    index = endpoint + "/layer.json"
+    assert ki._quantizedmesh_index_ref(endpoint) == index
+    assert ki._quantizedmesh_index_ref(index) == index
+    assert ki._quantizedmesh_index_ref(
+        endpoint + "?token=abc") == index + "?token=abc"
+    assert ki._normalized_url_key(endpoint) == ki._normalized_url_key(index)
+    assert ki._normalized_url_key(
+        endpoint + "?token=abc") == ki._normalized_url_key(
+        index + "?token=abc")
+
+
+def test_terrain_generator_defaults_url_to_quantizedmesh():
+    assert ki._terrain_generator_name({}) == "flat"
+    assert ki._terrain_generator_name(
+        {"url": "https://example.com/terrain"}) == "quantizedmesh"
+    assert ki._terrain_generator_name(
+        {"generator": "dem", "url": "https://example.com/terrain"}) == "dem"
