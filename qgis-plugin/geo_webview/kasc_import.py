@@ -1270,7 +1270,7 @@ def _remove_layers_from_3d_references(proj, iface, layers, warnings=None):
         for layout in layouts:
             try:
                 items = list(layout.items())
-            except Exception:  # nosec B110  # 破損layoutを許容
+            except Exception:  # nosec B112  # 破損layoutを許容
                 continue
             for item in items:
                 try:
@@ -1290,7 +1290,7 @@ def _remove_layers_from_3d_references(proj, iface, layers, warnings=None):
                 try:
                     if layer is not None and layer.id() in doomed_ids:
                         continue
-                except Exception:  # nosec B110  # 参照破損は除去側へ
+                except Exception:  # nosec B112  # 参照破損は除去側へ
                     continue
                 keep.append(layer)
             if len(keep) != len(current):

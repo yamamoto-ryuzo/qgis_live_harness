@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.38.2
+
+- **plugins.qgis.org Bandit スキャン指摘の解消** — kasc_import.py の try/except/continue 2箇所で `# nosec` のテストID誤り(B110=pass用を continue に付記)によりサイト側スキャンで B112 指摘が出ていた問題を修正。`# nosec B112` へ正し、スキャン Issues 0 を目指す。動作変更なし
+
 ## 4.38.1
 
 - **quantized-mesh terrain 自動適用のクラッシュ対策** — QGIS 4.4.0 で `terrain:` 復元時に QGIS 本体が access violation で落ちる問題(`QgsQuantizedMeshTerrainGenerator::setTerrain` 経路)へ対応。(1) 標高レイヤを解決できない場合は空の terrain settings を絶対に適用せず警告のみ残す(layer 未設定の quantized-mesh generator は native crash し得る)。(2) `maxterrainerror` 未指定時は quantized-mesh に限り安全側既定値 50 を使い、短期間の大量タイル要求による terrain 生成スレッドの負荷を下げる(明示指定時はその値を尊重)。(3) 適用前に `equals` で現行 terrain と同一なら再設定をスキップし、QGIS 既知の terrain 再ロード中クラッシュ(PR #54328 系)のリスクを減らす。(4) `scene3d: globe=on` の EPSG:4978 変更は terrain 生成より先に行い、CRS 変更に伴う generator 再作成を避ける
