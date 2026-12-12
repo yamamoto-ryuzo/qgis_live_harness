@@ -70,3 +70,61 @@ def test_quantizedmesh_endpoint_ref_strips_layer_json():
     assert ke._quantizedmesh_endpoint_ref(
         "canvas_data/terrain/layer.json") == "canvas_data/terrain"
     assert ke._quantizedmesh_endpoint_ref(endpoint) == endpoint
+
+
+def test_dem_group_quantizedmesh_is_terrain_source():
+    lyr = _FakeTiledSceneLayer(
+        "https://example.com/terrain/layer.json", "quantizedmesh")
+    assert ke._is_dem_terrain_source(lyr, ["DEM"]) is True
+    assert ke._is_dem_terrain_source(lyr, ["group", "DEM"]) is False
+    assert ke._is_dem_terrain_source(lyr, ["3D"]) is False
+    cesium = _FakeTiledSceneLayer(
+        "https://example.com/tileset.json", "cesiumtiles")
+    assert ke._is_dem_terrain_source(cesium, ["DEM"]) is False
+
+
+def test_tiledscene_remote_ref_quantizedmesh_endpoint():
+    endpoint = "https://example.com/terrain/"
+    lyr = _FakeTiledSceneLayer(
+        "url=" + endpoint.replace(":", "%3A").replace("/", "%2F"),
+        "quantizedmesh")
+    assert ke._tiledscene_remote_ref(lyr) == endpoint
+    scene = _FakeTiledSceneLayer(
+        "https://example.com/SceneServer", "esrii3s")
+    assert ke._tiledscene_remote_ref(scene) is None
+
+
+def test_dem_terrain_fallback_line_outputs_terrain_not_3dtiles():
+    endpoint = "https://example.com/terrain"
+    lyr = _FakeTiledSceneLayer(
+        "url=" + (endpoint + "/layer.json").replace(":", "%3A").replace("/", "%2F"),
+        "quantizedmesh", name="Re:Earth Terrain")
+    line = ke._dem_terrain_fallback_line(
+        [(lyr, ["DEM"], False, None)], data_dir=None, warnings=[])
+
+    assert line is not None
+    assert line.startswith("terrain: qgis | generator=quantizedmesh")
+    assert "elevation=DEM%2FRe%3AEarth%20Terrain" in line
+    assert "url=" + endpoint in line
+    assert "layer.json" not in line
+    assert not line.startswith("3dtiles:")
+
+
+def test_dem_terrain_fallback_line_prefers_visible_candidate():
+    a = _FakeTiledSceneLayer(
+        "https://example.com/a/layer.json", "quantizedmesh", name="A")
+    b = _FakeTiledSceneLayer(
+        "https://example.com/b/layer.json", "quantizedmesh", name="B")
+    line = ke._dem_terrain_fallback_line(
+        [(a, ["DEM"], False, None), (b, ["DEM"], True, None)],
+        data_dir=None, warnings=[])
+
+    assert "elevation=DEM%2FB" in line
+    assert "url=https://example.com/b" in line
+
+
+def test_dem_terrain_fallback_line_ignores_non_dem_or_cesium():
+    cesium = _FakeTiledSceneLayer(
+        "https://example.com/tileset.json", "cesiumtiles", name="Buildings")
+    assert ke._dem_terrain_fallback_line(
+        [(cesium, ["DEM"], True, None)], data_dir=None, warnings=[]) is None

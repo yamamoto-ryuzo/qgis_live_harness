@@ -141,6 +141,7 @@ def test_title_helpers():
     assert ki._title_groups("a/b/c") == ["a", "b"]
     assert ki._exclusive_groups("a/b//c") == ["b"]
     assert ki._exclusive_groups("a/b/c") == []
+    assert ki._title_group_specs("a/b//c") == [("a", False), ("b", True)]
 
 
 def test_norm_title():
@@ -371,6 +372,9 @@ class _FakeTreeGroup:
     def setIsMutuallyExclusive(self, enabled):
         self.exclusive = bool(enabled)
 
+    def isMutuallyExclusive(self):
+        return self.exclusive
+
 
 class _FakeTreeLayer:
     def __init__(self, name):
@@ -406,7 +410,8 @@ def test_fixed_bottom_group_order_normalizes_existing(monkeypatch):
     root = _FakeTreeGroup("root")
     root.addGroup("DEM")
     root.addGroup("A")
-    root.addGroup("背景図")
+    basemap = root.addGroup("背景図")
+    basemap.setIsMutuallyExclusive(True)
     root._children.append(_FakeTreeLayer("B"))
 
     ki._normalize_fixed_bottom_groups(root)
@@ -419,7 +424,8 @@ def test_basemap_subgroup_uses_normalized_existing_base(monkeypatch):
         ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
     root = _FakeTreeGroup("root")
     root.addGroup("DEM")
-    root.addGroup("背景図")
+    basemap = root.addGroup("背景図")
+    basemap.setIsMutuallyExclusive(True)
 
     leaf = ki._ensure_basemap_group(root, ["GSI"], tag="import")
 
@@ -459,3 +465,159 @@ def test_existing_dem_skip_still_normalizes_bottom_order(monkeypatch):
     assert rep["reason"] == "dem_exists"
     assert rep["added"] == 0
     assert _fake_tree_names(root) == ["A", "背景図", "DEM"]
+
+
+def test_ensure_group_separates_same_named_regular_and_exclusive(monkeypatch):
+    monkeypatch.setattr(
+        ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
+    root = _FakeTreeGroup("root")
+
+    regular = ki._ensure_group(
+        root, ki._title_group_specs("A/B/通常レイヤ"), tag="import")
+    exclusive = ki._ensure_group(
+        root, ki._title_group_specs("A/B//排他レイヤ"), tag="import")
+
+    assert regular is not exclusive
+    parent = ki._direct_child_group(root, "A", False)
+    same_named = [
+        child for child in parent.children()
+        if isinstance(child, _FakeTreeGroup) and child.name() == "B"]
+    assert len(same_named) == 2
+    assert regular in same_named and exclusive in same_named
+    assert regular.isMutuallyExclusive() is False
+    assert exclusive.isMutuallyExclusive() is True
+    assert regular.customProperty(ki._GROUP_KIND) == "regular"
+    assert exclusive.customProperty(ki._GROUP_KIND) == "exclusive"
+
+
+def test_ensure_group_reuses_matching_kind_only(monkeypatch):
+    monkeypatch.setattr(
+        ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
+    root = _FakeTreeGroup("root")
+
+    first = ki._ensure_group(root, [("A", True)], tag="import")
+    again = ki._ensure_group(root, [("A", True)], tag="import")
+    regular = ki._ensure_group(root, [("A", False)], tag="import")
+
+    assert again is first
+    assert regular is not first
+    assert [child.name() for child in root.children()] == ["A", "A"]
+    assert first.isMutuallyExclusive() is True
+    assert regular.isMutuallyExclusive() is False
+
+
+def test_dem_group_quantizedmesh_rows_become_terrain_source():
+    doc = ki.parse_kasc(
+        "3dtiles: DEM/Re:Earth Terrain | "
+        "https://example.com/terrain/layer.json | on | "
+        "provider=quantizedmesh\n"
+        "3dtiles: DEM/Other Terrain | "
+        "https://example.com/other/layer.json | off | "
+        "provider=quantizedmesh\n"
+        "xyz: DEM/Reference | https://example.com/{z}/{x}/{y}.png | on\n")
+
+    count = ki._prepare_dem_terrain_rows(doc)
+
+    assert count == 2
+    qm_rows = [it for it in doc["layers"] if it["type"] == "3dtiles"]
+    assert all(it["visible"] is False for it in qm_rows)
+    assert doc["terrain"]["opts"]["generator"] == "quantizedmesh"
+    assert doc["terrain"]["opts"]["elevation"] == "DEM/Re:Earth Terrain"
+    assert doc["terrain"]["opts"]["url"] == \
+        "https://example.com/terrain/layer.json"
+    xyz = next(it for it in doc["layers"] if it["type"] == "xyz")
+    assert xyz["visible"] is True
+
+
+def test_dem_group_quantizedmesh_prefers_visible_candidate():
+    doc = ki.parse_kasc(
+        "3dtiles: DEM/Inactive | https://example.com/a/layer.json | off\n"
+        "3dtiles: DEM/Active | https://example.com/b/layer.json | on\n")
+
+    ki._prepare_dem_terrain_rows(doc)
+
+    assert doc["terrain"]["opts"]["elevation"] == "DEM/Active"
+    assert doc["terrain"]["opts"]["url"] == \
+        "https://example.com/b/layer.json"
+
+
+def test_dem_group_quantizedmesh_does_not_override_explicit_terrain():
+    doc = ki.parse_kasc(
+        "terrain: qgis | generator=flat\n"
+        "3dtiles: DEM/Re:Earth Terrain | "
+        "https://example.com/terrain/layer.json | on | "
+        "provider=quantizedmesh\n")
+
+    ki._prepare_dem_terrain_rows(doc)
+
+    assert doc["terrain"]["opts"]["generator"] == "flat"
+    assert "elevation" not in doc["terrain"]["opts"]
+
+
+def test_dem_terrain_detection_is_root_dem_group_only():
+    dem = ki.parse_kasc(
+        "3dtiles: DEM/Terrain | https://example.com/terrain/layer.json\n"
+    )["layers"][0]
+    nested = ki.parse_kasc(
+        "3dtiles: group/DEM/Terrain | "
+        "https://example.com/terrain/layer.json\n"
+    )["layers"][0]
+    cesium = ki.parse_kasc(
+        "3dtiles: DEM/Buildings | https://example.com/tileset.json\n"
+    )["layers"][0]
+
+    assert ki._is_dem_terrain_item(dem) is True
+    assert ki._is_dem_terrain_item(nested) is False
+    assert ki._is_dem_terrain_item(cesium) is False
+
+
+def test_register_dem_reuses_registered_terrain_url(monkeypatch):
+    endpoint = "https://example.com/terrain"
+    monkeypatch.setattr(ki, "_DEM_PRESET_SPECS", [])
+    monkeypatch.setattr(
+        ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
+    root = _FakeTreeGroup("root")
+
+    class _QmLayer:
+        def __init__(self, registered):
+            self._props = {
+                "kasc_dem_url": endpoint,
+                "kasc_dem_custom": "1" if registered else ""}
+            self._id = "qm-1"
+
+        def id(self):
+            return self._id
+
+        def providerType(self):
+            return "quantizedmesh"
+
+        def customProperty(self, key):
+            return self._props.get(key)
+
+        def source(self):
+            return "url=" + endpoint + "%2Flayer.json"
+
+    class _Project:
+        def __init__(self, layer):
+            self._layer = layer
+
+        def mapLayers(self):
+            return {self._layer.id(): self._layer}
+
+    warnings = []
+    report = {"added": []}
+    imported = []
+    layer = _QmLayer(registered=True)
+    ki._register_canvas_dem_layers(
+        _Project(layer), root, "import",
+        {"terrain": {"title": "qgis",
+                     "opts": {"url": endpoint, "generator": "quantizedmesh"}}},
+        "", warnings, report, imported, iface=None)
+
+    assert report["added"] == []
+    assert report["reused"][0]["layer_id"] == layer.id()
+    assert imported == [("qgis", layer, False)]
+
+    unregistered = _QmLayer(registered=False)
+    assert ki._find_registered_dem_terrain_by_url(
+        endpoint, [], _Project(unregistered), root, iface=None) is None

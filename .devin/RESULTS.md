@@ -19,6 +19,40 @@
 - ローカル harness には旧生成物 `dist/geo_webview-4.39.0.zip` / `dist/geo_webview-4.39.1.zip` が untracked のまま残っている(4.40.1 で superseded。削除はユーザー判断)
 
 
+
+## 完了課題(2026-12-13 KASC排他/通常グループ分離 + DEM terrain 往復)
+
+最終更新: 2026-12-13T08:55:00+09:00
+
+- [x] ユーザー指示「KASCを読み込んだときに、排他グループと通常グループが一緒になっていないか。別のグループとしてQGISに読み込んで」を実装・検証する
+  - 実装: `kasc_import.py` の `_split_title_parts()` が `//` を排他区切りとして保持し、`_title_group_specs()` が `(名前, 排他フラグ)` を返す。`_ensure_group()` は regular/exclusive 種別を `customProperty('kasc_group_kind')` で識別し、同名でも排他/通常を別 QGIS グループノードとして find-or-create する。`base:` 固定グループも同様に regular/exclusive を区別する
+  - export/live 側: `kasugai_export.py` に `_tree_node_parent_exclusive()` を追加し、実レイヤノードの親チェーンが排他ならタイトル区切りを `//` として出力。`live_kasc.py` / `live_sync.py` / `server_manager.py` の Live KASC/差分行でも同じタイトル規則を使う
+  - 実QGIS検証: `geojson: A/B/通常レイヤ` と `geojson: A/B//排他レイヤ` を Import し、同名 `A/B` が regular/exclusive 別ノードとして共存し、replace 再取込で重複しないことを確認済み
+
+- [x] ユーザー指示「QGISのDEMフォルダは特別で、テレイン専用としてKASCで読み込み時はテレインとして読み込んで。terrain:でよい」「terrain:指定で、すでにテレイン登録されている場合は除外でよい」「QGISのDEMフォルダは特殊で、terrain:指定で出力にして」を実装・検証する
+  - export/live: ルート `DEM` グループ配下の quantized-mesh は通常表示用 `3dtiles:` 行へ出さず、保存済み3Dビューの terrain 設定がある場合は `terrain: qgis | generator=quantizedmesh | elevation=<DEM/...> | url=<endpoint>` として出力。3Dビュー/terrain 設定が無い場合も `_dem_terrain_fallback_line()` が DEM グループから `terrain:` 行を合成する
+  - import: `terrain:` 行は実際に QGIS 3D View の terrain elevation へ適用する。`url=` quantized-mesh endpoint は `DEM` グループ内の既存 terrain ソースを `_find_registered_dem_terrain_by_url()` で正規化比較し、一致すれば重複追加せず既存レイヤを再利用して report を `reused` にする。`terrain:` が無い旧形式 `3dtiles: DEM/... provider=quantizedmesh` 行も表示レイヤではなく terrain ソースとして解釈し、不足時に terrain 行へ合成する
+  - 追加テスト: 同一 endpoint の trailing slash/query/fragment 差異を reuse する回帰テストを追加。`DEM` グループ外に同名タイトルがある場合でもルート `DEM` 配下だけを terrain ソースとして再利用する
+  - 実QGIS検証: export で `terrain: qgis | generator=quantizedmesh | elevation=DEM%2FRe%3AEarth%20Terrain... | url=https://terrain.reearth.land/cesium-mesh/elevation` が出力され、DEM quantized-mesh の `3dtiles:` 表示行は空。import では既存 terrain ソースを `reused` として再利用し、レイヤ数 before/after=7 で冪等。3D canvas は後始末で remaining=0 を確認済み
+
+### 4.42.0 配布前チェック
+
+- `python -m pytest tests/unit -q` → **198 passed in 27.07s**
+- `python -m flake8 .`(geo_webview) → rc=0 / findings 0
+- `python -m bandit -r . -lll`(geo_webview) → rc=0 / HIGH 0件・No issues identified(22014行)
+- `python -m pre_commit run detect-secrets --all-files` → Passed
+- Qt6 checker `runqt6check.bat qgis-plugin/geo_webview` → Start Logs のみ / 指摘0件
+- `python scripts/build-plugin-zip.py --check --skip-net geo_webview` → チェック通過
+- `python scripts/build-plugin-zip.py geo_webview` → `dist/geo_webview-4.42.0.zip` 生成(48 files, 887804 bytes)。sha256=`1361dc4c4da5cc798d686668b1203bb7e76a008e176e5e7e50e84c8f5ac4f762`
+- ZIP検査: metadata version=4.42.0、`.bandit`/`.flake8`/`.secrets.baseline` 非同梱、`kasc_import.py` に末尾固定順正規化と terrain reuse 実装、`kasugai_export.py` に DEM terrain skip と排他親判定実装を同梱
+- ドキュメント: geo_webview `CHANGELOG.md` / `metadata.txt` / `README.md` / `SPEC.md` / `docs/spec.html` / `docs/use/1-1-Webタブ.html` / `docs/use/1-2-Liveタブ.html` / `skills/webgis-import.md` / `skills/webgis-convert.md` を 4.42.0 仕様へ更新済み
+
+### 残り(公開作業)
+
+- Harness commit/push はこれから実施
+- plugins.qgis.org アップロードはトークン認証が必要。アップロード後の承認はスタッフレビュー外部待ち
+- kasugai_qgis 同梱更新を行う場合は `python run.py --sync-plugins` + `--bump X.Y.Z --full-update` が必要
+
 ## 完了課題(2026-12-13 DEM/背景図グループ順)
 
 最終更新: 2026-12-13T07:12:03+09:00
