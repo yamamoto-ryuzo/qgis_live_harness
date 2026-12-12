@@ -281,6 +281,31 @@ def test_canvas_dem_preset_catalog():
     # ASCII slash は .kasc のグループ区切りになるため、登録表示名は全角スラッシュ
     assert all("/" not in s["title"] for s in specs)
     assert all("/" not in s.get("group", "") for s in specs)
+    # 自動登録の冪等化キーは7プリセット全てで一意(DEM5A/B/Cの誤統合防止)
+    url_keys = [ki._normalized_url_key(s["url"]) for s in specs]
+    assert len(url_keys) == len(set(url_keys)) == len(specs)
+
+
+def test_dem_layer_matches_spec_by_key_and_url():
+    spec = next(s for s in ki._DEM_PRESET_SPECS if s["key"] == "gsi5m-dem5b")
+
+    class Layer:
+        def __init__(self, props=None, source=""):
+            self.props = props or {}
+            self._source = source
+
+        def customProperty(self, key):
+            return self.props.get(key)
+
+        def source(self):
+            return self._source
+
+    assert ki._dem_layer_matches_spec(
+        Layer({"kasc_dem_key": "gsi5m-dem5b"}), spec)
+    xyz_url = "url=" + spec["url"].replace(":", "%3A").replace("/", "%2F")
+    assert ki._dem_layer_matches_spec(Layer(source=xyz_url), spec)
+    other = next(s for s in ki._DEM_PRESET_SPECS if s["key"] == "gsi5m-dem5c")
+    assert not ki._dem_layer_matches_spec(Layer(source=xyz_url), other)
 
 
 def test_quantizedmesh_url_normalization():

@@ -1,5 +1,11 @@
 # 変更履歴(Changelog)
 
+## 4.40.0
+
+- **起動時 DEM プリセット自動補完** — QGIS 起動直後の初期プロジェクト、およびプロジェクト読込/新規作成後に、レイヤツリーへ `DEM` グループが無い(または空)場合は公開 DEM プリセット群を非表示レイヤとして自動追加する。追加内容は KASC Import の DEM 登録と同じで、QGIS 3D View の terrain elevation に使える Re:Earth Terrain(楕円体高/標高、quantizedmesh)と、参考用の地理院 DEM5A/DEM5B/DEM5C/DEM10B/DEM1A XYZ タイル群。`QSettings GeoWebView/geo_webview kasugai_auto_dem=false` で自動補完を無効化できる
+- **bridge `demPresets` を追加** — DEM グループの有無・レイヤ数・terrain 利用可能数を AI/外部制御から確認でき、`force=True` で不足時の補完を明示実行できる。DEM プリセット登録はカスタムプロパティ/ソース URL 照合で冪等化し、KASC Import と起動時補完が複数回走っても重複登録しない
+- **Canvas Main View 向けナビゲーション表示改善** — `panel=collapsed` で開く埋め込み/ライブビューでも、Canvas 側のナビゲーションツールバーを完全折りたたみせず `compass-only`(方位コンパス+最小化ボタン)に留める。QGIS のメインモニタとして使う間も現在方位を常時確認できる(対応する Canvas 側変更は KASUGAI Canvas 7.3.2)
+
 ## 4.39.1
 
 - **Open Canvas Main View のアイコンを専用化** — Live View と同じ `icon_live_view.png` を共用していて見分けがつかなかったため、モニターへ Cube が埋め込まれる専用アイコン `icon_main_view.png` を新規作成して切替
