@@ -172,6 +172,7 @@ def main():
             "var t=p.querySelector('#layer-panel-toggle,#panel-toggle');"
             "if(t){t.textContent='+';t.setAttribute('aria-label','Expand');"
             "t.title='Expand';}return true;})()")
+
         def done(result):
             report(panelCollapsed=bool(result))
 

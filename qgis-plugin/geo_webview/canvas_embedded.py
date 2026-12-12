@@ -18,7 +18,7 @@ import urllib.parse
 from ctypes import wintypes
 
 from qgis.PyQt.QtCore import QObject, QProcess, Qt, QTimer
-from qgis.PyQt.QtWidgets import QDockWidget, QVBoxLayout, QWidget
+from qgis.PyQt.QtWidgets import QDockWidget, QWidget
 
 
 _USER32 = None
