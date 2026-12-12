@@ -327,3 +327,135 @@ def test_terrain_generator_defaults_url_to_quantizedmesh():
         {"url": "https://example.com/terrain"}) == "quantizedmesh"
     assert ki._terrain_generator_name(
         {"generator": "dem", "url": "https://example.com/terrain"}) == "dem"
+
+
+class _FakeTreeGroup:
+    def __init__(self, name):
+        self._name = name
+        self._children = []
+        self._props = {}
+        self.exclusive = False
+
+    def name(self):
+        return self._name
+
+    def children(self):
+        return list(self._children)
+
+    def addGroup(self, name):
+        child = _FakeTreeGroup(name)
+        self._children.append(child)
+        return child
+
+    def insertChildNode(self, index, node):
+        if index < 0:
+            index = len(self._children)
+        self._children.insert(index, node)
+
+    def removeChildNode(self, node):
+        self._children.remove(node)
+
+    def clone(self):
+        copied = _FakeTreeGroup(self._name)
+        copied._children = list(self._children)
+        copied._props = dict(self._props)
+        copied.exclusive = self.exclusive
+        return copied
+
+    def setCustomProperty(self, key, value):
+        self._props[key] = value
+
+    def customProperty(self, key):
+        return self._props.get(key)
+
+    def setIsMutuallyExclusive(self, enabled):
+        self.exclusive = bool(enabled)
+
+
+class _FakeTreeLayer:
+    def __init__(self, name):
+        self._name = name
+
+    def name(self):
+        return self._name
+
+
+def _fake_tree_names(root):
+    return [child.name() for child in root.children()]
+
+
+def test_fixed_bottom_group_order_dem_created_before_basemap(monkeypatch):
+    monkeypatch.setattr(
+        ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
+    root = _FakeTreeGroup("root")
+    root.addGroup("通常レイヤ")
+
+    ki._ensure_fixed_bottom_group(root, ki._DEM_GROUP_NAME, tag="auto")
+    base = ki._ensure_basemap_group(root, tag="import")
+
+    assert _fake_tree_names(root) == ["通常レイヤ", "背景図", "DEM"]
+    assert base.name() == "背景図"
+    assert base.customProperty(ki._TAG) == "import"
+    dem = ki._direct_child_group(root, ki._DEM_GROUP_NAME)
+    assert dem.customProperty(ki._TAG) == "auto"
+
+
+def test_fixed_bottom_group_order_normalizes_existing(monkeypatch):
+    monkeypatch.setattr(
+        ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
+    root = _FakeTreeGroup("root")
+    root.addGroup("DEM")
+    root.addGroup("A")
+    root.addGroup("背景図")
+    root._children.append(_FakeTreeLayer("B"))
+
+    ki._normalize_fixed_bottom_groups(root)
+
+    assert _fake_tree_names(root) == ["A", "B", "背景図", "DEM"]
+
+
+def test_basemap_subgroup_uses_normalized_existing_base(monkeypatch):
+    monkeypatch.setattr(
+        ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
+    root = _FakeTreeGroup("root")
+    root.addGroup("DEM")
+    root.addGroup("背景図")
+
+    leaf = ki._ensure_basemap_group(root, ["GSI"], tag="import")
+
+    assert _fake_tree_names(root) == ["背景図", "DEM"]
+    base = ki._direct_child_group(root, ki._BASEMAP_GROUP_NAME)
+    assert leaf.name() == "GSI"
+    assert leaf in base.children()
+    assert base.exclusive is True
+    assert leaf.exclusive is True
+
+
+def test_existing_dem_skip_still_normalizes_bottom_order(monkeypatch):
+    monkeypatch.setattr(
+        ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
+    root = _FakeTreeGroup("root")
+    root.addGroup("DEM")
+    root.addGroup("A")
+    root.addGroup("背景図")
+
+    class _Project:
+        def layerTreeRoot(self):
+            return root
+
+    monkeypatch.setattr(
+        ki, "dem_preset_state",
+        lambda project: {"has_dem": True, "layer_count": 1})
+
+    def _unexpected_register(*args):
+        raise AssertionError("existing DEM must not be re-registered")
+
+    monkeypatch.setattr(
+        ki, "_register_canvas_dem_layers", _unexpected_register)
+
+    rep = ki.ensure_dem_preset_layers(project=_Project(), force=False)
+
+    assert rep["skipped"] is True
+    assert rep["reason"] == "dem_exists"
+    assert rep["added"] == 0
+    assert _fake_tree_names(root) == ["A", "背景図", "DEM"]

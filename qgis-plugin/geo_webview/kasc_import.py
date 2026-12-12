@@ -1056,6 +1056,11 @@ _BASEMAP_GROUP_NAME = "背景図"
 # quantized-mesh/Terrain-RGB ではなく地理院独自RGBのため、QGIS では
 # 参考用 XYZ ラスタとして登録する(terrain elevation には自動使用しない)。
 _DEM_GROUP_NAME = "DEM"
+
+# レイヤツリー末尾の固定順(上から見て 背景図 → DEM。
+# 末尾側から見ると DEM → 背景図)。DEM を通常レイヤより上へ置かない。
+_BOTTOM_GROUP_ORDER = (_BASEMAP_GROUP_NAME, _DEM_GROUP_NAME)
+
 _DEM_PRESET_REEARTH_ELLIPSOID = (
     "https://terrain.reearth.land/cesium-mesh/ellipsoid")
 _DEM_PRESET_REEARTH_ELEVATION = (
@@ -1156,6 +1161,94 @@ def _set_mutually_exclusive(node):
         pass
 
 
+def _direct_child_group(parent, name):
+    """parent 直下の同名グループノードを返す。"""
+    try:
+        children = list(parent.children())
+    except Exception:  # nosec B110  # 破棄途中ノードを許容
+        return None
+    for child in children:
+        try:
+            if _is_group_node(child) and child.name() == name:
+                return child
+        except Exception:  # nosec B112  # 個別ノード破損を許容
+            continue
+    return None
+
+
+def _move_direct_group_to_end(parent, name):
+    """parent 直下の指定グループを末尾へ移し、移動後ノードを返す。"""
+    try:
+        children = list(parent.children())
+    except Exception:  # nosec B110  # 破棄途中ノードを許容
+        return None
+    node = None
+    index = -1
+    for i, child in enumerate(children):
+        try:
+            if _is_group_node(child) and child.name() == name:
+                node = child
+                index = i
+                break
+        except Exception:  # nosec B112  # 個別ノード破損を許容
+            continue
+    if node is None:
+        return None
+    if index == len(children) - 1:
+        return node
+    try:
+        clone = node.clone()
+        parent.insertChildNode(-1, clone)
+        parent.removeChildNode(node)
+        return clone
+    except Exception:  # nosec B110  # QGIS版差異/破棄途中の許容
+        return node
+
+
+def _normalize_fixed_bottom_groups(parent):
+    """背景図/DEM を parent 末尾の固定順へ正規化する。
+
+    レイヤツリーは上から下へ描画の下位側へ進むため、通常レイヤより
+    下(末尾)へ ``背景図`` → ``DEM`` の順に置く。末尾側から見ると
+    ユーザー指定どおり ``DEM`` → ``背景図`` である。
+    """
+    try:
+        children = list(parent.children())
+    except Exception:  # nosec B110  # 破棄途中ノードを許容
+        return
+    present = [
+        name for name in _BOTTOM_GROUP_ORDER
+        if _direct_child_group(parent, name) is not None]
+    if not present:
+        return
+    tail = children[len(children) - len(present):]
+    tail_names = []
+    for child in tail:
+        try:
+            tail_names.append(
+                child.name() if _is_group_node(child) else None)
+        except Exception:  # nosec B112  # 個別ノード破損を許容
+            tail_names.append(None)
+    if tail_names == present:
+        return
+    for name in present:
+        _move_direct_group_to_end(parent, name)
+
+
+def _ensure_fixed_bottom_group(parent, name, tag=None):
+    """背景図/DEM グループを find-or-create し末尾固定順を維持する。"""
+    node = _direct_child_group(parent, name)
+    if node is None:
+        node = parent.addGroup(name)
+        if tag:
+            try:
+                node.setCustomProperty(_TAG, tag)
+            except Exception:  # nosec B110  # QGIS版差異の許容
+                pass
+    _normalize_fixed_bottom_groups(parent)
+    return _direct_child_group(parent, name) or node
+
+
 def _ensure_basemap_group(root, subgroups=None, tag=None):
     """base: 候補用の「背景図」グループを find-or-create する。
 
@@ -1165,7 +1258,7 @@ def _ensure_basemap_group(root, subgroups=None, tag=None):
     どの階層の候補同士でも同時に1枚だけが選ばれる状態を再現する。
     戻り値は base レイヤを入れる末端グループ。
     """
-    node = _ensure_group(root, [_BASEMAP_GROUP_NAME], tag=tag)
+    node = _ensure_fixed_bottom_group(root, _BASEMAP_GROUP_NAME, tag=tag)
     _set_mutually_exclusive(node)
     for name in subgroups or []:
         node = _ensure_group(node, [name], tag=tag)
@@ -1452,7 +1545,7 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
     terrain: url= の quantized-mesh 直接指定はプリセットに無い場合だけ
     追加登録し、terrain 標高レイヤの自動解決へ使えるようにする。
     """
-    dem_root = _ensure_group(root, [_DEM_GROUP_NAME], tag=tag)
+    dem_root = _ensure_fixed_bottom_group(root, _DEM_GROUP_NAME, tag=tag)
     registered = []
     new_layers = []
     url_keys = set()
@@ -1635,18 +1728,23 @@ def ensure_dem_preset_layers(project=None, force=False):
     """DEM が無いプロジェクトへ Canvas DEM プリセット群を追加する。
 
     起動時/プロジェクト読込時の自動補完用。``DEM`` グループ内に
-    既にレイヤがある場合は何もしない(``force=True`` でも既存レイヤの
-    削除・再配置は行わない)。追加は全て非表示レイヤで、QGIS 3D View の
-    terrain elevation へ使える Re:Earth quantized-mesh と、参考用の
-    地理院標高 XYZ タイル群からなる。
+    既にレイヤがある場合は追加しないが、``背景図``/``DEM`` の末尾固定順
+    だけは正規化する(``force=True`` でも既存レイヤの削除・再配置は
+    行わない)。追加は全て非表示レイヤで、QGIS 3D View の terrain elevation
+    へ使える Re:Earth quantized-mesh と、参考用の地理院標高 XYZ タイル群
+    からなる。
     """
-    from qgis.core import QgsProject
-    proj = project or QgsProject.instance()
+    if project is None:
+        from qgis.core import QgsProject
+        proj = QgsProject.instance()
+    else:
+        proj = project
     before = dem_preset_state(proj)
+    root = proj.layerTreeRoot()
+    _normalize_fixed_bottom_groups(root)
     if before.get("has_dem") and not force:
         return {"ok": True, "skipped": True, "reason": "dem_exists",
                 "state": before, "added": 0, "warnings": []}
-    root = proj.layerTreeRoot()
     warnings = []
     report = {"added": []}
     imported = []

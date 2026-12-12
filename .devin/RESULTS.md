@@ -1,25 +1,76 @@
 # RESULTS — 修正課題の引き継ぎ
 
-最終更新: 2026-12-12 / 更新者: DEM自動補完+compass-only実装セッション(実装と実機/ブラウザ検証は完了。pre-commit・コミット・公開範囲の判断を実施中)
+最終更新: 2026-12-13 / 更新者: geo_webview 4.40.1公開・kasugai_qgis 2.9.6リリースセッション
 
-## 現在作業(2026-12-12 DEM自動補完 + compass-only)
+## 現在の引き継ぎ(2026-12-13)
 
-ユーザー指示2件: (1) QGIS起動/プロジェクト読込時に DEM が無ければ DEM グループ群を自動追加する、(2) `panel=collapsed` のナビパネルは完全最小化せず方位コンパスだけ残す。
+### 完了済み(今セッション確定)
 
-実装済み:
-- geo_webview 4.40.0: `kasc_import.py` に `dem_preset_state`/`ensure_dem_preset_layers`、plugin 起動・readProject/newProjectCreated 後の自動補完、bridge `demPresets`、重複防止、全プリセット非表示化。`kasugai_auto_dem=false` で無効化
-- KASUGAI Canvas 7.3.2: `web/shared/ui-config.js` で `panel=collapsed` 時 navigation-toolbar を `compass-only` 起動に変更。全エンジンで早期に効く共通トグルハンドラを追加。GSI Maps に compass-only 対応のコンパス/最小化UIを追加。QGIS埋め込みホスト側にも旧CDN向け fallback を追加
+- **geo_webview 4.40.1 を公開アップロード済み**。4.40.0 が plugins.qgis.org のサイトスキャンで BLOCKED となった原因は、Open Canvas Main View 追加ファイルの意図的 `try/except/pass` 23箇所に inline `# nosec B110` が無かったこと。`canvas_embed_host.py` / `canvas_embedded.py` へ付記し、metadata/CHANGELOG を 4.40.1 化。Harness commit `ca4cfe89` push 済み
+- **ローカル事前検証**: flake8 0件、bandit HIGH 0件。ZIP展開物に対し plugins.qgis.org と同じ enabled-test 一覧の bandit exact スキャンで findings 0件、detect-secrets 0件、Qt6 Check 0件。`dist/geo_webview-4.40.1.zip` sha256 `86f4afc8f3e4d182cf172ea2f2d97ae7ddf722c6fc9c9e611c374e06e1838cf8`
+- **plugins.qgis.org**: APIアップロード HTTP 201、version_id `40102`。アップロード直後は validating。後に version detail で Validating/Blocked 表示が消え Download 可能となり、ダウンロード ZIP がローカル ZIP と sha256 完全一致。critical security issue による blocked 状態ではないことを確認。ただし `Approved=no` のままなので最終承認はスタッフレビュー待ち(作者・自動化では完了不可)
+- **kasugai_qgis 2.9.6 full update 公開済み**。同梱 geo_webview を 4.40.1 へ同期し、`python run.py --bump 2.9.6 --full-update`、commit `6fd3b8c`、tag `v2.9.6` push、GitHub Pages `update.json` が version 2.9.6 / full=true になったことを確認
+- **DEM自動補完 + compass-only の機能検証は完了済み**。`qgis-plugin/geo_webview/verify/features.json` の DEM 関連4機能は pass 登録済み。CDN stable/unstable 6エンジンいずれも `panel=collapsed` で compass-only + panel/basemap collapsed を HTTP/Playwright 観測済み
 
-検証済み:
-- 実QGIS: bridge `demPresets` = layer_count 7/terrain_capable 2、force 再実行 added=0。隔離 QgsProject でも 7層追加・全層非表示・再実行 added=0。QSettings 無効時0回/有効時1回呼出を確認
-- Playwright: cesium/openlayers/maplibre/leaflet/navara/gsimaps の6/6で initial=compass-only、トグルが compass-only→collapsed→full→compass-only と巡回することを確認
-- `pytest tests/unit`: 182 passed、compileall OK、geo_webview flake8 0件、bandit HIGH 0、Qt6 Check 0件、Canvas `node --check`+`cargo check` OK
-- `verify/features.json` の DEM 関連4機能は pass 登録済み
+### 解決済み補足・外部待ち/ユーザー判断
 
-残り:
-- pre-commit 両リポジトリ実行中。完了後にコミット
-- Canvas CDN stable/unstable 同期・Canvas 7.3.2配布ZIPリリース・geo_webview 4.40.0 ZIP/プラグイン公開は未実施。公開はユーザー確認後に行う
+- **kasugai_canvas の生 `web/download/bridge-hub.exe` ESET 問題は解決**。ユーザーが ESET 除外を設定したため、ZIP/HEAD と同一 bytes を復元後も削除されず、10秒後も sha256 `4deb5cb711d110939d8d0d44f5622b903cefed469dd2f8d4e3a2dcb696f7ad93` で読めることを確認。`cargo build --release --bin bridge-hub` で `server/target/release/bridge-hub.exe` も再生成し、両 exe を `--serve` + テストポートで起動して `/health` 200/version 7.3.2 を確認。kasugai_canvas working tree は clean
+- plugins.qgis.org の **スタッフ承認は外部待ち**(作業ではない)。4.40.1 は validated/downloadable だが Approved=no。作者は approve 権限を持たないため待機のみ
+- ローカル harness には旧生成物 `dist/geo_webview-4.39.0.zip` / `dist/geo_webview-4.39.1.zip` が untracked のまま残っている(4.40.1 で superseded。削除はユーザー判断)
 
+
+## 完了課題(2026-12-13 DEM/背景図グループ順)
+
+最終更新: 2026-12-13T07:12:03+09:00
+
+- [x] ユーザー指示「グループフォルダの追加位置は最後尾から DEM,背景図。基本固定。DEM が上位にあると他レイヤが隠れる」を実装・検証する
+  - 実装: `qgis-plugin/geo_webview/kasc_import.py` に `_BOTTOM_GROUP_ORDER`・`_ensure_fixed_bottom_group`・`_normalize_fixed_bottom_groups` を追加し、`_ensure_basemap_group` と `_register_canvas_dem_layers` から使用。末尾から `DEM`→`背景図`(上から見て `背景図`→`DEM`)へ正規化
+  - 既存DEMの扱い: `ensure_dem_preset_layers` は DEM 既存で追加を skip する場合も、呼出しのたびに末尾固定順を正規化する。`force=True` でも既存レイヤの削除・再配置は行わない
+  - 対象経路: 起動時/プロジェクト読込時の DEM 自動補完、bridge `demPresets(force=True)`、KASC Import の `base:` 背景図復元と DEM 登録
+  - バージョン: geo_webview `4.41.0` へ更新し、`metadata.txt` / `CHANGELOG.md` / `README.md` / `SPEC.md` / `docs/spec.html` / `docs/use/1-2-Liveタブ.html` を同期
+  - 単体検証: `pytest tests/unit -q` = **186 passed in 26.53s**（追加した4件の固定順テストを含む）
+  - 静的検証: geo_webview で flake8 rc=0、bandit rc=0、`build-plugin-zip.py --check` 通過。Qt6 checker は前回コード差分に enum 変更がなく `Start Logs` のみで指摘0件だったことを確認済み
+  - 実QGIS検証: pid 2716 の QGIS で geo_webview reload 後、既存末尾順が乱れた一時グループを `["A","B","背景図","DEM"]` へ正規化できること、`DEM` だけがある状態で背景図を作ると `["通常","背景図","DEM"]` になることを確認。さらに末尾へ `order-test-skip` を追加して `ensure_dem_preset_layers(force=False)` を呼ぶと、DEM既存のため `skipped=true/reason=dem_exists/added=0` のまま `[...,"order-test-skip","背景図","DEM"]` へ正規化され、検証用空グループは除去された
+  - 実QGIS標準検証: `npm run test:live` で geo_webview は `open_plugin`/`pyeval`/`run()`/screenshot 全PASS。同じ実行で geo_report が `run()でダイアログ表示 visible=false` となり全体1件FAILだったが、geo_report はドック内 widget を見る harness 側の表示条件に依存する unrelated check であり、今回変更した geo_webview/kasc_import には非関連。geo_webview 個別の実機能検証は上記のとおり PASS
+  - ZIP: `dist/geo_webview-4.41.0.zip` 作成済み。size=881384 bytes、sha256=`51ba1c3212d0b13ad58e12d1608d96e0ed168c89d021685f71532bfb071c3bfd`、ZIP内 metadata version=4.41.0、`_normalize_fixed_bottom_groups(root)` 実装を同梱、`.bandit`/`.flake8`/`.secrets.baseline` 非同梱を確認
+  - 公開状態: plugins.qgis.org へは未アップロード。アップロードはユーザー明示指示と新規/有効トークンが必要
+
+## 停止前 verify-completion 最終監査(2026-12-13)
+
+最終更新: 2026-12-13T00:31:55+09:00
+
+### ユーザー指示の列挙
+
+1. QGIS メインモニタ用途で、起動時に DEM が無ければ DEM グループ群を自動追加する
+2. ナビパネルは完全最小化せず、方位コンパスだけ残す
+3. 提供された plugins.qgis.org トークンで geo_webview を公開する
+4. Canvas/geo_webview/kasugai_qgis/CDN のリリース反映を完了する
+5. ESET 除外設定後に `bridge-hub.exe` の残存・実行を確認する
+6. 停止前に verify-completion による完了確認を実行する
+
+### 実ファイル・テストによる完了判定
+
+- 1 DEM: `kasc_import.py:1598 dem_preset_state` / `kasc_import.py:1634 ensure_dem_preset_layers` / `plugin.py:451 _on_dem_project_event` / `bridge.py:1565 demPresets` を実ファイル確認。`verify/features.json` の4件は `last_result=pass`、2026-12-12T21:11:02+09:00 の live QGIS 検証注記あり
+- 2 compass-only: Canvas `web/shared/ui-config.js` に `panel=collapsed` 時 `navigation-toolbar` へ `compass-only` 付与・`collapsed` 除去の実装あり。CDN stable/unstable の `shared/ui-config.js` 双方で `compass-only` 4箇所と `applyUrlPanelState` を HTTP 200 確認
+- 3 公開: `metadata.txt` version=4.40.1。plugins.qgis.org から 4.40.1 ZIP を再ダウンロードし HTTP 200 / 880186 bytes / sha256 `86f4afc8f3e4d182cf172ea2f2d97ae7ddf722c6fc9c9e611c374e06e1838cf8`、ローカル `dist/geo_webview-4.40.1.zip` と完全一致。`Approved=no` はスタッフレビュー外部待ち
+- 4 リリース: Canvas main HEAD `315a61ab`(7.3.2)、CDN `channels.json` stable/unstable とも 7.3.2・CDN clone は origin/main `9118b18` と一致、kasugai_qgis HEAD/tag `v2.9.6`、remote `update.json` HTTP 200/version 2.9.6/full=true
+- 5 ESET: `web/download/bridge-hub.exe` は正規 sha256 `4deb5cb711d110939d8d0d44f5622b903cefed469dd2f8d4e3a2dcb696f7ad93` で残存。`server/target/release/bridge-hub.exe` も残存。両 exe の `--serve` + `/health` は HTTP 200/version 7.3.2(再確認済み)
+- 6 本監査: 実施中のこのレコードが証跡
+
+### 再実行した検証
+
+- `python -m pytest tests/unit -q` → **182 passed in 31.05s**
+- `python -m flake8 --config .flake8 .`(geo_webview ディレクトリ) → rc=0
+- `python -m bandit -r . --ini .bandit -q`(geo_webview ディレクトリ) → rc=0
+- `python -m pre_commit run detect-secrets --all-files` → Passed
+- `python scripts/build-plugin-zip.py --check --skip-net geo_webview` → `[ok] geo_webview: チェック通過`
+- Canvas `node --check web/shared/ui-config.js web/gsimaps/app.js web/navara/app.js` → OK(個別実行)
+- todo list: 9/9 completed、pending/in_progress なし
+
+### 残存事項(作業ではない/ユーザー判断)
+
+- plugins.qgis.org の Approved フラグはスタッフ承認待ち。作者・自動化では完了不可
+- 旧生成物 `dist/geo_webview-4.39.0.zip` / `dist/geo_webview-4.39.1.zip` は untracked のまま。削除はユーザー判断
 
 ## 結論(2026-12-12 ユーザー判断)
 
@@ -51,8 +102,7 @@
 - dist/geo_webview-4.39.0.zip ビルド済み(47 files, 853 KB)
 - kasugai_qgis 2.9.4 リリース済み: プロファイル同梱 geo_webview 4.36.1→4.39.0・geo_excel 1.10.4・geo_legend 2.10.2・geo_search 4.5.5・geo_userfunc 1.0.13。tag v2.9.4 push・Pages デプロイ確認 update.json=2.9.4(full update)
 
-残り1件(ユーザーが自分でやると回答):
-- [ ] plugins.qgis.org への **geo_webview-4.39.1.zip** アップロード(4.39.0 は Main View アイコン専用化で 4.39.1 に更新済み。4.39.0.zip は使わない)。手順: https://plugins.qgis.org/geo_webview/tokens/ で Bearer トークン発行 → `curl -X POST "https://plugins.qgis.org/plugins/api/geo_webview/version/add/" -H "Authorization: Bearer <TOKEN>" -F "package=@dist/geo_webview-4.39.1.zip"`。成功時 HTTP 201。スキャン結果はメール通知+ブラウザの Security Scan タブで確認。承認はスタッフレビュー待ち(作者不可)
+旧メモ(2026-12-13に無効化): plugins.qgis.org への **geo_webview-4.39.1.zip** アップロードは、4.40.0/4.40.1 公開に supersede されたため実施不要。4.39.x zip はアップロードしない
 
 ## 残課題(2026-12-12 verify-completion 監査時点)
 

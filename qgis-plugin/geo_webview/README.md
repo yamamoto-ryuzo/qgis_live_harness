@@ -41,7 +41,7 @@ View.
 - KASC Import UI (Integration tab with Canvas Live controls) plus AI bridge (`kasugaiExport` /
   `kascInspect` / `kascImport` / `liveView`) for manual or remote control
   via the panel / `geo_driver`; imports 3D Tiles and quantized-mesh terrain,
-  with terrain-surface draping where supported by QGIS; imports also register the public Canvas DEM presets as hidden URL layers under a DEM group (register_dem=false disables this)
+  with terrain-surface draping where supported by QGIS; imports also register the public Canvas DEM presets as hidden URL layers under a DEM group. The DEM and 背景図 groups are normalized to the bottom of the layer tree in top-down order 背景図 → DEM (bottom-up DEM → 背景図) so DEM cannot cover ordinary layers (register_dem=false disables this)
 - Automatic DEM preset backfill at startup and after project load/new-project when the layer tree has no DEM group layers (Re:Earth quantized-mesh terrain plus GSI reference DEM XYZ tiles; `kasugai_auto_dem=false` disables it). The `demPresets` bridge reports DEM state and can force the backfill
 
 ## Detailed documentation (EN)
