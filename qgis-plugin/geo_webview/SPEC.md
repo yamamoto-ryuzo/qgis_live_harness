@@ -15,7 +15,7 @@ Purpose and scope
 1. **Serverless web distribution (export)** — writes the project layer tree as a `.kasc`+`canvas_data/` package playable on any static host or the Canvas app (§1 Web tab).
 2. **Canvas Live View (bidirectional sync)** — `GET /live/kasc` generates the .kasc on demand from the live project (no export needed), and edits/view/selection/visibility sync both ways (§2 Integration tab).
 
-Canvas is not merely a web player for QGIS — it also serves as the **fast main viewer for heavy content such as 3D Tiles** (QGIS = edit/generate, Canvas = display). Since QGIS4's embedded WebView cannot run WebGL, display is consolidated to an external browser (the embedded dock was removed in v4.31).
+Canvas is not merely a web player for QGIS — it also serves as the **fast main viewer for heavy content such as 3D Tiles** (QGIS = edit/generate, Canvas = display). Since QGIS4's in-process WebView cannot run WebGL, the normal Live View uses an external browser. The experimental **Open Canvas Main View** instead starts a separate Qt WebEngine process and embeds its native window over the QGIS 2D canvas (or into a dock). That embedded mode must not hide QGIS dock panels; it only opens Canvas itself with `panel=collapsed`, and pauses the covered 2D map-canvas rendering while the overlay is active.
 
 Both pillars share a single **embedded HTTP server** (default ports 8089-8099, bound to `0.0.0.0` for designed LAN sharing) that serves export files (`/export-data/`), the live API (`/live/*`), screen sharing (`/present`/`/screenshot`), permalink reception (`/qgis-map`) and the Canvas `web/` fallback (`/<engine>/`). See §8 for the endpoint list.
 

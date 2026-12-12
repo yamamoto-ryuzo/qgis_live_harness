@@ -100,6 +100,7 @@ QGIS ↔ Canvas の双方向連携と <code>.kasc</code> 逆取り込みを1か�
 編集・視点・選択が相互反映される（図7・図8）。CDN ホスト版を含む Canvas の
 AI チャットは <code>/live/mcp</code> リレー経由で Live Driver のツールを使える（図9）。
 POST は <code>/live/</code> 配下のみ受け付け、従来の CORS 許可リストが適用される。</p>
+<p><strong>Open Canvas Main View（QGISキャンバス埋め込み）</strong>: ツールバーまたは bridge <code>canvasMainView</code> で開く埋め込みビューは、QGIS 本体のドック・パネルを隠しません。表示領域を広げるため、埋め込んだ Canvas 本体のレイヤパネルだけを <code>panel=collapsed</code> 付きURLで最小化して開きます。overlay モードでは下にあるQGIS 2Dキャンバスの描画のみ一時停止し、閉じると元の描画状態へ戻します。</p>
 <p>色分け（この節）: <span style="background:#fff3e0;border:1px solid #e65100;padding:0 6px">橙 = live API（/live/*）</span></p>
 <p><strong>図6. Live View の起動とデータ供給</strong> — 起動はブラウザで <code>&lt;engine&gt;/?kasc=&lt;base&gt;/live/kasc</code> を開くだけ。生成される .kasc の各行はエクスポート済みファイルではなく live API の URL を指し、データ・スタイル・描画はすべて :8089 がオンデマンドで供給する。</p>
 <pre><code class="language-mermaid">flowchart TB
@@ -110,7 +111,7 @@ POST は <code>/live/</code> 配下のみ受け付け、従来の CORS 許可リ
     KASC --&gt;|"geojson: 行"| F["GET /live/features&lt;br/&gt;GeoJSON&lt;br/&gt;layer=/bbox= 範囲読み"]
     KASC --&gt;|"gpkg:/shp: 等&lt;br/&gt;ネイティブ参照行"| LF["GET /live/file/＜path＞&lt;br/&gt;原本ファイル配信"]
     KASC --&gt;|"style= 参照"| ST["GET /live/style&lt;br/&gt;.qml オンデマンド出力"]
-    KASC --&gt;|"image: 行&lt;br/&gt;（変換不可レイヤ）"| RN["GET /live/render&lt;br/&gt;QGIS 描画 PNG"]
+    KASC --&gt;|"image: 行&lt;br/&gt;（既存の画像レイヤ）"| RN["GET /live/render&lt;br/&gt;QGIS 描画 PNG"]
     classDef live fill:#fff3e0,stroke:#e65100,color:#bf360c;
     class BTN,ENG,KASC,F,LF,ST,RN live;</code></pre>
 <p><code>/live/style</code> が返す .qml 内のシンボル画像参照（svgmarker・rastermarker・svgfill 等）は、サーバ側で実ファイルへ解決したうえ <code>/live/file/&lt;encoded-abs-path&gt;</code> へ書き換えて出力される（エクスポート経路の canvas_data/ 複製に相当）。配信許可はレイヤソース原本に加え「QGIS SVG 検索パス・プロジェクト dir 配下」の実ファイルのみで、対象外パスは 403。</p>

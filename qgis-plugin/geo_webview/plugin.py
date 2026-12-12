@@ -165,6 +165,9 @@ class GeoWebView:
         # AI/外部制御用ブリッジ(initGuiで実体を設定)
         self.bridge = None
 
+        # 外部プロセス埋め込み Canvas ビューア(lazy import/init)
+        self._embedded_canvas = None
+
     def handle_request_origin_changed(self, origin):
         """サーバから受け取った完全URLをパネルのlineEdit_navigateにセットする
 
@@ -364,6 +367,15 @@ class GeoWebView:
             os.path.join(self.plugin_dir, 'icon_live_view.png'),
             text=self.tr(u'Open Canvas Live View'),
             callback=self.open_external_live_view,
+            parent=self.iface.mainWindow())
+
+        # QGIS の2Dメインキャンバス上へ、別プロセスで動かす Canvas live
+        # ビューを重ねる。別プロセス化により QGIS 内蔵 WebEngine の
+        # WebGL 制限を回避しつつ、見た目は QGIS のメイン画面に埋め込む。
+        self.add_action(
+            os.path.join(self.plugin_dir, 'icon_live_view.png'),
+            text=self.tr(u'Open Canvas Main View'),
+            callback=self.toggle_embedded_live_view,
             parent=self.iface.mainWindow())
 
         # HTTPサーバーを起動
@@ -1026,6 +1038,53 @@ class GeoWebView:
             if self.panel is not None:
                 self.panel.set_live_status(str(e))
 
+    def _embedded_canvas_controller(self):
+        """外部プロセス埋め込み Canvas コントローラを lazy 生成する。"""
+        if self._embedded_canvas is None:
+            from .canvas_embedded import EmbeddedCanvasController
+            self._embedded_canvas = EmbeddedCanvasController(self)
+        return self._embedded_canvas
+
+    def toggle_embedded_live_view(self, *args):
+        """Canvas Main View アクションの開閉トグル。"""
+        ctl = self._embedded_canvas_controller()
+        if ctl.state in ('starting', 'active'):
+            ctl.close()
+            return None
+        return self.open_embedded_live_view()
+
+    def open_embedded_live_view(self, engine='cesium', mode='overlay'):
+        """Canvas live ビューを QGIS メインキャンバスへ埋め込んで開く。
+
+        QGIS プロセス内の QWebEngineView では WebGL が使えないため、
+        別 Python プロセスで QWebEngineView を起動し、その native window
+        を QGIS の2Dキャンバス位置へ埋め込む。mode='dock' の場合は
+        右ドックへ埋め込む。戻り値は成功時の live URL。
+        """
+        try:
+            ctl = self._embedded_canvas_controller()
+            if ctl.open(engine or 'cesium', mode or 'overlay'):
+                return ctl.url
+            err = ctl.last_error or 'failed to open embedded Canvas view'
+        except Exception as e:
+            err = str(e)
+        self._push_message(
+            self.tr('Canvas Main View'),
+            self.tr('Embedded Canvas view failed: {0}').format(err),
+            level=1, duration=8)
+        return None
+
+    def close_embedded_live_view(self):
+        """埋め込み Canvas live ビューを閉じる。"""
+        if self._embedded_canvas is not None:
+            self._embedded_canvas.close()
+
+    def embedded_live_status(self):
+        """埋め込み Canvas live ビューの状態を返す。"""
+        if self._embedded_canvas is None:
+            return {'state': 'closed'}
+        return self._embedded_canvas.status()
+
     def open_external_live_view(self, engine='cesium'):
         """Canvas live ビューを外部ブラウザで開く(QGIS+Canvas の2画面運用)。
 
@@ -1222,6 +1281,12 @@ class GeoWebView:
 
     def unload(self):
         """プラグインのアンロード時の処理"""
+        # 埋め込み Canvas ビューアと外部プロセスを先に終了する
+        try:
+            self.close_embedded_live_view()
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
         # HTTPサーバーを停止
         self.server_manager.stop_http_server()
 

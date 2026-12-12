@@ -1,5 +1,10 @@
 # 変更履歴(Changelog)
 
+## 4.39.0
+
+- **Open Canvas Main View を追加** — KASUGAI Canvas live ビューを QGIS の2Dメインキャンバス上へ埋め込む。QGIS 内蔵 WebEngine では Software 描画強制で WebGL が使えないため、別プロセスの QtWebEngine を起動して native window を Windows ネイティブ親付け(SetParent)で埋め込み、WebGL 有効のままメイン画面化する。起動時に子ウィンドウが一時HWNDを報告する競合を安定化済み。overlay 表示中は QGIS 2Dキャンバスの描画フラグを落として無駄な再描画CPUを止め、終了時に復帰する
+- **Open Canvas Main View で QGIS パネルを隠さない** — overlay 開始時に QGIS 本体のドック/パネルを自動で非表示にする挙動は撤去。最小化するのは埋め込んだ Canvas 本体のレイヤパネルのみとし、`panel=collapsed` 付きURLで開く。埋め込みホスト側にもパネル collapse の互換適用を持たせ、CDN側が未更新でも同じ初期状態にする
+
 ## 4.38.2
 
 - **plugins.qgis.org Bandit スキャン指摘の解消** — kasc_import.py の try/except/continue 2箇所で `# nosec` のテストID誤り(B110=pass用を continue に付記)によりサイト側スキャンで B112 指摘が出ていた問題を修正。`# nosec B112` へ正し、スキャン Issues 0 を目指す。動作変更なし
