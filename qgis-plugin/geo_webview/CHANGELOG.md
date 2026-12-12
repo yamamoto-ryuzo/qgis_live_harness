@@ -1,6 +1,11 @@
 # 変更履歴(Changelog)
 
+## 4.39.1
+
+- **Open Canvas Main View のアイコンを専用化** — Live View と同じ `icon_live_view.png` を共用していて見分けがつかなかったため、モニターへ Cube が埋め込まれる専用アイコン `icon_main_view.png` を新規作成して切替
+
 ## 4.39.0
+
 
 - **Open Canvas Main View を追加** — KASUGAI Canvas live ビューを QGIS の2Dメインキャンバス上へ埋め込む。QGIS 内蔵 WebEngine では Software 描画強制で WebGL が使えないため、別プロセスの QtWebEngine を起動して native window を Windows ネイティブ親付け(SetParent)で埋め込み、WebGL 有効のままメイン画面化する。起動時に子ウィンドウが一時HWNDを報告する競合を安定化済み。overlay 表示中は QGIS 2Dキャンバスの描画フラグを落として無駄な再描画CPUを止め、終了時に復帰する
 - **Open Canvas Main View で QGIS パネルを隠さない** — overlay 開始時に QGIS 本体のドック/パネルを自動で非表示にする挙動は撤去。最小化するのは埋め込んだ Canvas 本体のレイヤパネルのみとし、`panel=collapsed` 付きURLで開く。埋め込みホスト側にもパネル collapse の互換適用を持たせ、CDN側が未更新でも同じ初期状態にする

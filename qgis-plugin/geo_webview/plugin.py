@@ -373,7 +373,7 @@ class GeoWebView:
         # ビューを重ねる。別プロセス化により QGIS 内蔵 WebEngine の
         # WebGL 制限を回避しつつ、見た目は QGIS のメイン画面に埋め込む。
         self.add_action(
-            os.path.join(self.plugin_dir, 'icon_live_view.png'),
+            os.path.join(self.plugin_dir, 'icon_main_view.png'),
             text=self.tr(u'Open Canvas Main View'),
             callback=self.toggle_embedded_live_view,
             parent=self.iface.mainWindow())
