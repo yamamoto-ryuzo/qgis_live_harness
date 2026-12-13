@@ -372,4 +372,50 @@
 - 停止前 verify-completion 監査: 完了。直前再検証は `pytest tests/unit -q` 205 passed、正規 flake8 rc=0、正規 bandit HIGH rc=0、detect-private-key/detect-secrets Passed、`build-plugin-zip.py --check --skip-net geo_webview` チェック通過
 - todo: 6/6 completed。pending/in_progress なし
 - 残存する外部待ち/任意作業のみ: plugins.qgis.org への geo_webview 4.42.1 公開はユーザー指示がないため未実施、ローカル commit は未 push。これらは未完成の実装ではなく、明示指示待ちの任意公開操作
+## verify-completion 最終監査(全指示・setup.exe追加対応 / 2026-12-13)
+
+最終更新: 2026-12-13T12:09:50+09:00
+
+### ユーザー指示の列挙と完了判定
+
+1. KASUGAI WebView を QGIS のメインモニタとして使い、DEM が無ければ起動時に DEM グループ群を追加 → 完了。4.40.0 changelog / `demPresets` / 自動補完実装あり
+2. ナビパネルは完全初期化せず方位だけ表示 → 完了。Canvas `web/shared/ui-config.js` に `compass-only` 実装、`panel=collapsed` 経路を確認
+3. plugins.qgis.org トークンで公開 → 完了。4.40.1 はアップロード・ダウンロード ZIP hash 一致まで確認済み。最終 Approved はスタッフレビュー待ちの外部待ち
+4. ESET 除外後の `bridge-hub.exe` 確認 → 完了。正規 SHA256 で70秒残存、`/health` 200/version 7.3.2、検出ログ非増加
+5. DEM/背景図グループは末尾固定順 → 完了。4.41.0 changelog と実装・単体テストで確認
+6. KASC 読込で排他グループと通常グループを分離 → 完了。4.42.0 changelog、export/import/live の実装、`test_kasc_import.py` の exclusive/terrain/DEM テストあり
+7. QGIS DEM グループは terrain 専用として `terrain:` で入出力し、既存 terrain は重複追加せず再利用 → 完了。4.42.0 changelog と `terrain:`/`quantizedmesh` 実装確認
+8. Open Canvas Main View が遅い原因として二重起動・無駄なロジックを調査し、機能喪失がないことを確認して最終実装 → 完了。commit `6096fcb3`、実機検証と計測済み
+9. 動作確認チェック方法をスキル化 → 完了。`.devin/skills/canvas-mainview-verify/SKILL.md`
+10. ESET 除外設定後に `download/kasugai_canvas_setup.exe` も対応 → 完了。正規 ZIP/HEAD 同一 bytes を復元し70秒残存、SHA256一致、git status clean
+11. 停止前 verify-completion → 本セクションで実施
+
+### 実施した最新検証
+
+- `python -m pytest tests/unit -q` → **205 passed in 28.04s**
+- geo_webview 正規 flake8(プラグイン dir で自動検出) → **rc=0**
+- geo_webview 正規 bandit HIGH(プラグイン dir で自動検出) → **rc=0**
+- `python scripts/build-plugin-zip.py --check --skip-net geo_webview` → **チェック通過**
+- pre-commit `detect-private-key --all-files` / `detect-secrets --all-files` → 両方 **Passed**
+- 実ファイル確認: `--parent-pid`、`webglRenderer`、live push daemon worker、`canvas-mainview-verify` スキル、KASC の `exclusive`/`terrain:`/`DEM`/`背景図`/`quantizedmesh` 実装あり
+- `web/shared/ui-config.js`: `compass-only` 4箇所、`node --check` rc=0
+- 実 QGIS status: `state=active` / `pid=1116` / `webgl=true` / `panelCollapsed=true` / renderer は AMD Radeon Direct3D11(SwiftShaderではない)
+- active 中の同一 open: **1ms / samePid=true**、host pythonw は **count=1**
+- Live flush: **4.92ms**
+- `web/download/bridge-hub.exe`: sha256 `4deb5cb711d110939d8d0d44f5622b903cefed469dd2f8d4e3a2dcb696f7ad93` で残存
+- `server/target/release/bridge-hub.exe`: sha256 `956cd92fab42dae25d9a83bd3e9dba2654034c9c20efe0f0a544ad6f7c7ca9a1` で残存
+- `download/kasugai_canvas_setup.exe`: sha256 `5bae2874bef37b495c2d20a048e2ce96459ef65a471ab21472776599dca5fc25` / 31464179 bytes、git HEAD 完全一致、70秒残存
+
+### todo / RESULTS / git 状態
+
+- todo: **2/2 completed**(本記録後)
+- 両 RESULTS の実際の未完了チェックボックス: **0件**、制御文字: **0件**
+- harness tracked files は clean。untracked は `dist/geo_webview-4.39.0.zip` / `4.39.1.zip` / `4.42.0.zip` のみ
+- kasugai_canvas には本監査対象外の既存差分 `.devin/events.jsonl` があるが、ESET で欠落していた `download/kasugai_canvas_setup.exe` と `web/download/bridge-hub.exe` は復元済みで該当パスは clean
+
+### 残存事項の性質
+
+- plugins.qgis.org への geo_webview 4.42.1 公開、harness commit の push はユーザー明示指示がないため未実施。未完成の実装ではなく任意公開操作
+- plugins.qgis.org の Approved はスタッフレビュー待ちの外部待ち
+- 以上を除き、ユーザー指示・引き継ぎ課題・検証未実施項目はない。停止可能
 
