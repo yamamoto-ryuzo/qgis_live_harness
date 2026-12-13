@@ -2380,7 +2380,8 @@ class GeoWebViewPanel(QDockWidget):
         rowcdn = QHBoxLayout()
         self.label_live_cdn = QLabel('CDN:')
         self.comboBox_live_cdn = QComboBox()
-        self.comboBox_live_cdn.setEditable(True)
+        # 非 editable: 選択は4モードのみで、custom の実値は下の値欄へ入れる。
+        # editable コンボはドロップダウン矢印が小さく選択ボタンに見えないため
         for _v in ('stable', 'unstable', 'canvas', 'custom'):
             self.comboBox_live_cdn.addItem(_v)
         self.comboBox_live_cdn.setToolTip(tr(

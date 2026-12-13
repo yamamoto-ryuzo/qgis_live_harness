@@ -734,7 +734,7 @@ class GeoWebView:
                                 'kasugai_hosted_channel', '') or ''
                                 ).strip() or 'stable'
                             _lc.blockSignals(True)
-                            _lc.setCurrentText(_sv)
+                            self._set_cdn_combo_text(_lc, _sv)
                             _lc.blockSignals(False)
                             _lc.currentTextChanged.connect(
                                 self.on_hosted_combo_changed)
@@ -2496,6 +2496,17 @@ class GeoWebView:
             self._qgis_log(
                 f'[DEBUG] hosted browse failed: {e}', 'WARNING')
 
+    @staticmethod
+    def _set_cdn_combo_text(combo, text):
+        """CDN コンボへ値を表示する。非標準の直書き値(旧形式URL/パス)は
+        一時アイテムとして追加して選択状態にする(非 editable 対応)。"""
+        text = str(text or '').strip() or 'stable'
+        idx = combo.findText(text)
+        if idx < 0:
+            combo.addItem(text)
+            idx = combo.findText(text)
+        combo.setCurrentIndex(idx)
+
     def on_hosted_combo_changed(self, text):
         """Web配信パネルのCDN(エンジン供給元モード)選択を QSettings に保存する。
 
@@ -2516,7 +2527,8 @@ class GeoWebView:
             if _combo is not None and str(_combo.currentText()) != str(text):
                 try:
                     _combo.blockSignals(True)
-                    _combo.setCurrentText(str(text or '').strip() or 'stable')
+                    self._set_cdn_combo_text(
+                        _combo, str(text or '').strip() or 'stable')
                     _combo.blockSignals(False)
                 except Exception:  # nosec B110  # 設計上の許容
                     pass
