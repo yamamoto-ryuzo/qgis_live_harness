@@ -63,7 +63,7 @@ live Canvas へオンデマンド追加</li>
 QGIS 内蔵 WebEngine で WebGL が使えないため、外部ブラウザで開くか、別プロセスの WebEngine を
 埋め込むか、という2つの回避策がそのまま2つのボタンに対応しています。</p>
 <table>
-<tr><th></th><th>Open Canvas Live View</th><th>Open Canvas Main View</th></tr>
+<tr><th></th><th><img src="../images/icon_live_view.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:4px">Open Canvas Live View</th><th><img src="../images/icon_main_view.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:4px">Open Canvas Main View</th></tr>
 <tr><td>開き方</td><td>外部ブラウザで開く。Chrome/Edge があれば <code>--app</code> モードの専用ウィンドウ（アドレスバー・タブ無しのアプリ風）、無ければ既定ブラウザ</td><td>別 Python プロセスで QtWebEngine を起動し、そのネイティブウィンドウを QGIS の 2D キャンバス位置へ overlay 埋め込み</td></tr>
 <tr><td>見た目</td><td>QGIS とは別ウィンドウ。<strong>QGIS+Canvas の2画面運用</strong>（セカンドモニタへのフル画面ビューア向け）</td><td>QGIS のメイン画面に埋め込まれたように見える。<strong>QGIS 画面内で3Dを確認するメインビュー運用</strong>向け</td></tr>
 <tr><td>WebGL</td><td>ブラウザのフル WebGL（Cesium の3D Tiles・地形も高速）</td><td>別プロセス化により QGIS 内蔵 WebEngine の WebGL 制限を回避して描画</td></tr>

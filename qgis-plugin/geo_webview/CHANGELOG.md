@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.43.7
+
+- **docs: 実際のツールバーアイコンをドキュメントへ明示** — `icon_live_view.png`/`icon_main_view.png`（プラグイン本体と同じ32x32アイコン）を docs/images/ へ配置し、概要ページ「はじめかた」のボタン名・両ボタンページの導入文・use/1-2 対比表のヘッダへ実アイコン画像をインライン表示。ユーザーがツールバーで押すべきボタンを見た目で特定できるようにした
+
 ## 4.43.6
 
 - **docs: ツールバー概要ページにデモ動画を追加** — `docs/images/qgis-3d-screen-live.mp4`（QGISの3D画面: 2D編集を即座に立体化する仕組み）をガイド画像（図1）の直下へ動画1として掲載。controls/muted/playsinline で index.html のデモ動画と同じ再生仕様
