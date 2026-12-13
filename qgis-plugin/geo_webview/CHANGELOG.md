@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.44.6
+
+- **docs: 実機スクリーンショット付きの分かりやすいドキュメントへ強化** — 稼働中の実 QGIS から実画面をキャプチャして3点を docs/images/ へ追加し各ページへ埋め込み: (1) `canvas-tab-panel.png`(Canvas タブの実画面全体)を use/1-2 使い方冒頭へ図1として掲載、(2) `qgis-toolbar-canvas-buttons.png`(ツールバーの2ボタンの実際の表示)を概要ページ「はじめかた」へ、(3) `qgis-mainview-embedded.png`(Main View で3D画面が QGIS 内に埋め込まれた実画面 1920x1068)を概要ページ図2と 3-MainViewボタン ページ図1へ掲載
+
 ## 4.44.5
 
 - **docs: ツールバー概要ページへ「必要なシステム」節を追加** — Live View / Main View それぞれの動作要件を対比表で整理: Live View は WebGL 対応ブラウザのみで OS 不問・追加インストール不要、Main View は Windows 限定で QGIS 同梱 Python(PyQt6/QtWebEngine・通常は既定で揃う)と WebGL 対応 GPU が必要。既定(stable)ではインターネット経由の CDN ホスト版エンジンで動き Canvas アプリのインストールは不要であること、閉鎖網/オフライン・V5 ローカル連携・canvas モードでは切替やインストールが必要なこと、Canvas タブの CDN: コンボ(4.44.0 追加)での切替方法を明記
