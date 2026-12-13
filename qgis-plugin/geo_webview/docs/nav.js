@@ -29,25 +29,26 @@
       },
     ]},
     { section: 'ツールバー', items: [
-      { href: 'toolbar/0-概要.html', text: '0. 概要 — 3D表示画面を追加するボタン',
+      { href: 'toolbar/1-概要.html', text: '1. 概要 — QGISの3D画面',
         children: [
-          { href: 'toolbar/0-概要.html#特別なボタンである理由', text: '1-1 特別なボタンである理由' },
-          { href: 'toolbar/0-概要.html#利便性の整理', text: '1-2 利便性の整理' },
-          { href: 'toolbar/0-概要.html#使い分け', text: '1-3 使い分け' },
+          { href: 'toolbar/1-概要.html#3d画面でできること', text: '1-1 3D画面でできること' },
+          { href: 'toolbar/1-概要.html#はじめかた', text: '1-2 はじめかた' },
+          { href: 'toolbar/1-概要.html#こんな場面に', text: '1-3 こんな場面に' },
+          { href: 'toolbar/1-概要.html#qgis本体の3dビューとの違い', text: '1-4 QGIS 本体の3Dビューとの違い' },
         ]
       },
-      { href: 'toolbar/1-LiveViewボタン.html', text: '1. Open Canvas Live View ボタン',
+      { href: 'toolbar/2-LiveViewボタン.html', text: '2. 3D画面を別ウィンドウで開く（Open Canvas Live View）',
         children: [
-          { href: 'toolbar/1-LiveViewボタン.html#基本操作', text: '2-1 基本操作' },
-          { href: 'toolbar/1-LiveViewボタン.html#エンジン選択', text: '2-2 エンジン選択' },
-          { href: 'toolbar/1-LiveViewボタン.html#用途', text: '2-3 用途' },
+          { href: 'toolbar/2-LiveViewボタン.html#基本操作', text: '2-1 基本操作' },
+          { href: 'toolbar/2-LiveViewボタン.html#エンジン選択', text: '2-2 見た目（エンジン）を変えたいとき' },
+          { href: 'toolbar/2-LiveViewボタン.html#用途', text: '2-3 こんな使い方に' },
         ]
       },
-      { href: 'toolbar/2-MainViewボタン.html', text: '2. Open Canvas Main View ボタン',
+      { href: 'toolbar/3-MainViewボタン.html', text: '3. 3D画面をQGIS内に表示する（Open Canvas Main View）',
         children: [
-          { href: 'toolbar/2-MainViewボタン.html#基本操作', text: '3-1 基本操作' },
-          { href: 'toolbar/2-MainViewボタン.html#モードとエンジン', text: '3-2 モードとエンジン' },
-          { href: 'toolbar/2-MainViewボタン.html#用途', text: '3-3 用途' },
+          { href: 'toolbar/3-MainViewボタン.html#基本操作', text: '3-1 基本操作' },
+          { href: 'toolbar/3-MainViewボタン.html#モードとエンジン', text: '3-2 表示モードとエンジン' },
+          { href: 'toolbar/3-MainViewボタン.html#用途', text: '3-3 こんな使い方に' },
         ]
       },
     ]},
