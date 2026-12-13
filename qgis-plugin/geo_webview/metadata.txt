@@ -18,7 +18,8 @@ icon = icon.png
 experimental = false
 deprecated = false
 hasProcessingProvider = false
-changelog = KASC Import の PMTiles v3 仕様同期 — 4.43.0
+changelog = Canvas タブ再編とドキュメント全面刷新 — 5.0.0
+	- 5.0.0: 「連携」タブを「Canvas」タブへ再編し Live View / Main View の起動・表示モード(overlay/dock)・CDN 選択(stable/unstable/canvas/custom・参照ボタン付き)を1画面に集約。パネルボタンをツールバーと同じアイコン+表記に統一し、CDN 参照ダイアログの不具合を修正。ドキュメント全面刷新(実機スクリーンショット・ガイド画像・実演動画・必要なシステム節・画像クリック拡大ライトボックス)
 	- 4.43.0: KASC Import で pmtiles:// スキームを剥がして解決し、PMTiles v3 header の tileType/compression を先読みして MVT/raster/MLT を振り分け。MVT PMTiles は GDAL/OGR vector layer(ZOOM_LEVEL_AUTO・layers=先頭指定)として取込、raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ で読込。AVIF/MLT/brotli/複数source layer同居は明示警告
 	- 4.42.1: Open Canvas Main View で active 中の同一 open を再利用し二重起動を防止。winId公開/panel collapse/WebGL probe の固定待ちを除去し、close 時の graceful timeout によるGUIブロックを解消。親QGIS終了を監視して孤児 pythonw/QtWebEngine を防止し、Live sync の同期HTTPプローブをGUIスレッド外へ移動
 	- 4.42.0: KASC Import で排他グループ(//)と同名の通常グループを別ノードとして復元。DEM グループの quantized-mesh を terrain: 行で往復し、terrain:url 既登録時は重複追加せず既存 terrain ソースを再利用
