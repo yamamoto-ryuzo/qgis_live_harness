@@ -47,6 +47,23 @@ description: QGIS Live Harness 全プラグイン統一の docs ナビ構成の�
 - ヘッダに `<span class="version-badge" data-plugin-version hidden></span>` を入れると
   バージョンバッジが自動表示される
 
+## 画像の書式とライトボックス（標準）
+
+- **スクリーンショット等の大きな画像は必ず `<figure>` + `<figcaption>` で掲載する**。
+  `figure > img` は style.css で自動的に中央寄せ（`display:block; margin:auto`）になるため、
+  **img のインライン style に `margin` を書いてはいけない**（中央寄せが潰れる）
+- **クリック拡大ライトボックスは全プラグイン docs に標準搭載**（nav.js に同梱・自動生成）。
+  以下の画像が自動対象になるため、ページ側で個別実装は不要:
+  - `<figure>` 内のすべての `<img>`
+  - 表示幅 200px 以上の `<img>`（figure 外でも）
+  - 逆に小さなインラインアイコン（32px のツールバーアイコン等）は対象外
+- ライトボックスの操作: クリックで全画面拡大（フィット表示）、
+  **ホイールでカーソル中心ズーム・ドラッグでパン・ダブルクリックで倍率切替**、
+  右上ボタン（＋/−/1:1/✕）・ESC・背景クリックで閉じる
+- 実装は `build-plugin-docs.py` 内の `_LIGHTBOX_JS`（nav.js 生成時に同梱）と
+  `scripts/plugin_docs/style.css`（`.kg-lb-*` クラス）が正本。
+  変更する場合はこの2箇所を直し `npm run docs` で全プラグインへ同期する
+
 ## 基本原則（固定）
 
 - **プラグイン付属ドキュメントの正本は `qgis-plugin/<id>/docs/`**。

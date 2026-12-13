@@ -16,6 +16,13 @@
 
 ### Added
 
+- **プラグイン docs 画像ライトボックス(全プラグイン共通)** — ドキュメント内の画像をクリックで
+  全画面拡大し、ホイールでカーソル中心ズーム・ドラッグでパン・ダブルクリックで倍率切替できる
+  ライトボックスを nav.js に標準同梱。figure 内画像と表示幅 200px 以上の画像が自動対象、
+  小さなインラインアイコンは除外。右上ボタン(＋/−/1:1/✕)・ESC・背景クリックで閉じる。
+  build-plugin-docs.py(_LIGHTBOX_JS)と scripts/plugin_docs/style.css(.kg-lb-*)が正本で、
+  全プラグインの nav.js/style.css を再生成。使い方は plugin-docs スキルに記載
+
 - **build-plugin-docs: "<subdir>_tabs" 形式のナビセクションを汎用サポート** —
   NAV_SECTIONS の pages に "use_tabs" 以外にも "toolbar_tabs" 等を書けるようにし、
   docs/<subdir>/*.html を「使い方」節の h3 子リンク付きで項目化する。
