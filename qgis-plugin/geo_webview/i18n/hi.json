@@ -407,7 +407,9 @@
     "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "एम्बेडेड Canvas मुख्य व्यू कैसे दिखता है — QGIS मैप कैनवस पर ओवरले, या दाईं ओर डॉक में एम्बेडेड",
     "Canvas Main View": "Canvas मुख्य व्यू",
     "Embedded Canvas view failed: {0}": "एम्बेडेड Canvas व्यू विफल: {0}",
-    "Open Canvas Main View": "Canvas मुख्य व्यू खोलें"
+    "Open Canvas Main View": "Canvas मुख्य व्यू खोलें",
+    "Select the local web/ folder": "लोकल web/ फ़ोल्डर चुनें",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "लोकल web/ फ़ोल्डर ब्राउज़ करें (फ़ोल्डर पथ के साथ 'custom' मोड सेट करता है — इस सर्वर द्वारा /<engine>/ पर परोसा जाता है)"
   },
   "geo_webview.page": {
     "  rotation: ": "  घूर्णन: ",

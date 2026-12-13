@@ -403,7 +403,9 @@
     "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "Как отображается встроенный главный вид Canvas — поверх холста карты QGIS или встроенный в правую панель",
     "Canvas Main View": "Главный вид Canvas",
     "Embedded Canvas view failed: {0}": "Сбой встроенного вида Canvas: {0}",
-    "Open Canvas Main View": "Открыть главный вид Canvas"
+    "Open Canvas Main View": "Открыть главный вид Canvas",
+    "Select the local web/ folder": "Выберите локальную папку web/",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "Выбрать локальную папку web/ (устанавливает режим 'custom' с путём к папке — обслуживается на /<engine>/ этим сервером)"
   },
   "geo_webview.page": {
     "  rotation: ": "  поворот: ",

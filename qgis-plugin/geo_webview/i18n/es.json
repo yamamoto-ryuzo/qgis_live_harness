@@ -407,7 +407,9 @@
     "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "Cómo se muestra la vista principal incrustada de Canvas — superpuesta sobre el lienzo del mapa de QGIS o incrustada en un panel derecho",
     "Canvas Main View": "Vista principal de Canvas",
     "Embedded Canvas view failed: {0}": "Error de la vista incrustada de Canvas: {0}",
-    "Open Canvas Main View": "Abrir vista principal de Canvas"
+    "Open Canvas Main View": "Abrir vista principal de Canvas",
+    "Select the local web/ folder": "Seleccionar la carpeta local web/",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "Buscar una carpeta local web/ (establece el modo 'custom' con una ruta de carpeta — servida en /<engine>/ por este servidor)"
   },
   "geo_webview.page": {
     "  rotation: ": "  rotación: ",

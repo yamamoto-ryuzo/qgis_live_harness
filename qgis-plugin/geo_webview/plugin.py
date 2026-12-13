@@ -712,6 +712,12 @@ class GeoWebView:
                     _value_edit.editingFinished.connect(
                         lambda le=_value_edit:
                         self.on_hosted_value_changed(le))
+                _browse_btn = getattr(
+                    self.panel.ui, 'pushButton_hosted_browse', None)
+                if _browse_btn is not None and _value_edit is not None:
+                    _browse_btn.clicked.connect(
+                        lambda le=_value_edit:
+                        self._on_hosted_browse_clicked(le))
                 # Canvas タブ側の CDN 選択(専用UI)も同じ QSettings
                 # kasugai_hosted_channel/value を読み書きする。
                 # Web タブ側と双方向に同期する
@@ -2468,6 +2474,27 @@ class GeoWebView:
             self._push_message(
                 "geo_webview", self.tr('Folder selection failed: {0}')
                 .format(e), level=2, duration=5)
+
+    def _on_hosted_browse_clicked(self, edit):
+        """CDN 値欄の参照ボタン: ローカル web/ フォルダを選び値欄へ設定する。
+
+        editingFinished を明示発火するため、固定モード選択中でも
+        custom モードへの自動切替が効く(Canvas タブ側と同じ振る舞い)。
+        """
+        try:
+            from qgis.PyQt.QtWidgets import QFileDialog
+            start = str(edit.text() or '')
+            path = QFileDialog.getExistingDirectory(
+                self.panel.ui,
+                self.tr('Select the local web/ folder'),
+                start)
+            if not path:
+                return
+            edit.setText(path)
+            edit.editingFinished.emit()
+        except Exception as e:
+            self._qgis_log(
+                f'[DEBUG] hosted browse failed: {e}', 'WARNING')
 
     def on_hosted_combo_changed(self, text):
         """Web配信パネルのCDN(エンジン供給元モード)選択を QSettings に保存する。

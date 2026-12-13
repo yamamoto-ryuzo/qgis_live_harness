@@ -407,7 +407,9 @@
     "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "嵌入式 Canvas 主视图的显示方式——叠加在 QGIS 地图画布上，或嵌入右侧停靠面板",
     "Canvas Main View": "Canvas 主视图",
     "Embedded Canvas view failed: {0}": "嵌入式 Canvas 视图失败：{0}",
-    "Open Canvas Main View": "打开 Canvas 主视图"
+    "Open Canvas Main View": "打开 Canvas 主视图",
+    "Select the local web/ folder": "选择本地 web/ 文件夹",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "浏览本地 web/ 文件夹（以文件夹路径设置 'custom' 模式——由本服务器在 /<engine>/ 提供）"
   },
   "geo_webview.page": {
     "  rotation: ": "  旋转：",

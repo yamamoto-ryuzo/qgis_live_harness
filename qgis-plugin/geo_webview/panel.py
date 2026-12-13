@@ -231,6 +231,7 @@ class GeoWebViewPanel(QDockWidget):
         self.comboBox_live_mainview_mode = None
         self.comboBox_live_cdn = None
         self.lineEdit_live_cdn_value = None
+        self.pushButton_live_cdn_browse = None
         self.label_live_cdn = None
         self.pushButton_live_add = None
         self.label_live_status = None
@@ -412,6 +413,11 @@ class GeoWebViewPanel(QDockWidget):
                 "ending with '/' or a local web/ folder path (FILE mode — "
                 'served at /<engine>/ by this server). Shows the resolved '
                 'source for other modes (read-only)'))
+        if getattr(self, 'pushButton_live_cdn_browse', None) is not None:
+            self.pushButton_live_cdn_browse.setToolTip(tr(
+                'geo_webview',
+                "Browse for a local web/ folder (sets 'custom' mode with a "
+                'folder path — served at /<engine>/ by this server)'))
 
         # .kasc 逆取り込みUI(動的生成)の文字列
         if getattr(self, 'groupBox_kasc_import', None) is not None:
@@ -2394,7 +2400,18 @@ class GeoWebViewPanel(QDockWidget):
             "with '/' or a local web/ folder path (FILE mode — served at "
             '/<engine>/ by this server). Shows the resolved source for other '
             'modes (read-only)'))
-        gl.addWidget(self.lineEdit_live_cdn_value)
+        self.pushButton_live_cdn_browse = QPushButton('…')
+        self.pushButton_live_cdn_browse.setToolTip(tr(
+            'geo_webview',
+            "Browse for a local web/ folder (sets 'custom' mode with a "
+            'folder path — served at /<engine>/ by this server)'))
+        self.pushButton_live_cdn_browse.setFixedWidth(28)
+        self.pushButton_live_cdn_browse.clicked.connect(
+            self._on_live_cdn_browse)
+        rowcdn2 = QHBoxLayout()
+        rowcdn2.addWidget(self.lineEdit_live_cdn_value, 1)
+        rowcdn2.addWidget(self.pushButton_live_cdn_browse)
+        gl.addLayout(rowcdn2)
 
         self.checkBox_live_follow = QCheckBox(
             tr('geo_webview', 'Follow QGIS canvas'))
@@ -2462,6 +2479,27 @@ class GeoWebViewPanel(QDockWidget):
         except Exception:  # nosec B110  # 設計上の許容
             pass
         self.refresh_live_layers()
+
+    def _on_live_cdn_browse(self):
+        """CDN 値欄の参照ボタン: ローカル web/ フォルダを選び custom モードへ。"""
+        try:
+            from qgis.PyQt.QtWidgets import QFileDialog
+            start = ''
+            if self.lineEdit_live_cdn_value is not None:
+                start = self.lineEdit_live_cdn_value.text() or ''
+            path = QFileDialog.getExistingDirectory(
+                self.ui,
+                QCoreApplication.translate(
+                    'geo_webview', 'Select the local web/ folder'),
+                start)
+            if not path:
+                return
+            if self.lineEdit_live_cdn_value is not None:
+                self.lineEdit_live_cdn_value.setText(path)
+                # editingFinished は程序化 setText では発火しないため明示的に通知
+                self.lineEdit_live_cdn_value.editingFinished.emit()
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
 
     def _emit_live_control(self, name, on):
         try:
