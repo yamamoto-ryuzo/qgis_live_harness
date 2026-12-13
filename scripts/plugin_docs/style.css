@@ -554,9 +554,18 @@ strong {
 }
 
 #site-nav .nav-sub {
+  display: none;
   padding-left: 14px;
   border-left: 2px solid #e8e8e8;
   margin-left: 14px !important;
+}
+
+#site-nav li.open > .nav-sub {
+  display: block;
+}
+
+#site-nav li.open > a {
+  font-weight: 700;
 }
 
 #site-nav .nav-sub a {

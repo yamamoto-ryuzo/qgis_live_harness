@@ -307,8 +307,16 @@ def write_docs_nav(plugin_id: str, ddir: Path) -> None:
         "    h += '<div class=\"nav-group\"><ul>';",
         "    for (var i = 0; i < grp.items.length; i++) {",
         "      var p = grp.items[i];",
-        "      h += '<li><a href=\"' + base + p.href + '\"' +",
-        "        (isActive(p.href) ? ' class=\"active\"' : '') + '>'"
+        "      var pActive = isActive(p.href);",
+        "      var cActive = false;",
+        "      if (p.children) {",
+        "        for (var k = 0; k < p.children.length; k++) {",
+        "          if (isActive(p.children[k].href)) { cActive = true; break; }",
+        "        }",
+        "      }",
+        "      h += '<li' + ((pActive || cActive) ? ' class=\"open\"' : '')"
+        " + '><a href=\"' + base + p.href + '\"' +",
+        "        (pActive ? ' class=\"active\"' : '') + '>'"
         " + p.text + '</a>';",
         "      if (p.children) {",
         "        h += '<ul class=\"nav-sub\">';",

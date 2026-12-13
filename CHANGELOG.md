@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **プラグイン docs ナビをアコーディオン化** — 左ナビの子リンク(nav-sub)を既定で折りたたみ、
+  アクティブな項目(または子リンクがアクティブな項目)だけ `li.open` で展開する。
+  項目を押すとページ遷移しその章の子リンクが開くため、ナビ全体が見やすくなる。
+  build-plugin-docs.py の nav.js 生成ロジックと scripts/plugin_docs/style.css(マスタ)を変更し、
+  全プラグインの nav.js/style.css を再生成
+
 ### Added
 
 - **build-plugin-docs: "<subdir>_tabs" 形式のナビセクションを汎用サポート** —
