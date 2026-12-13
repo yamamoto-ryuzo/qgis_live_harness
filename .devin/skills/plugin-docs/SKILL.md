@@ -1,12 +1,51 @@
 ---
 name: plugin-docs
-description: QGIS Live Harness のプラグイン付属ドキュメント（qgis-plugin/<id>/docs/）の表示方法・ナビ生成の正本スキル。KASUGAI Canvas 準拠スタイル・アコーディオンナビ・use/toolbar サブディレクトリ構成・build-plugin-docs.py による nav.js/style.css 自動生成の仕組みと、ページ追加・セクション追加・検証の手順。プラグイン docs の追加・変更・ナビ構成変更はこのスキルに従う
+description: QGIS Live Harness 全プラグイン統一の docs ナビ構成の正本スキル。qgis-plugin/<id>/docs/ はすべて「概要 → ツールバー → タブ別機能 → 資料」の統一セクション構成・アコーディオンナビ・KASUGAI Canvas 準拠スタイルで作り、nav.js/style.css は build-plugin-docs.py が自動生成する。プラグイン docs を新規作成・追加・編集するときは必ずこの統一構成に従う
 ---
 
-# プラグインドキュメント表示システム
+# プラグインドキュメント統一ナビ構成
 
-対象: `C:\devin\qgis_live_harness\qgis-plugin\<id>\docs\` 全般と
+対象: `C:\devin\qgis_live_harness\qgis-plugin\<id>\docs\` **全プラグイン**と
 生成スクリプト `scripts/build-plugin-docs.py`（`npm run docs`）。
+
+このスキルは「特定プラグインの docs をいじるときの手順」ではなく、
+**全プラグインの docs が従う統一ナビ構成の標準**である。
+新規プラグインの docs 作成・既存 docs の拡充・ナビ周りの変更はすべてここに従う。
+
+## 統一セクション構成（標準）
+
+全プラグインの docs は左ナビが以下のセクション順になるように作る。
+該当機能が無いプラグインはそのセクションを省略してよいが、
+順序と命名は統一する:
+
+1. **概要** — `index.html`（概要）・`spec.html`（仕様書）・`getting-started.html`（導入ガイド）・`architecture.html`（連携構成図）。
+   小さいプラグインは index + spec だけから始めてよい
+2. **ツールバー** — プラグインがツールバーボタンを持つ場合。
+   `docs/toolbar/` に**ボタン1つにつき1ページ**（`1-○○ボタン.html`・`2-○○ボタン.html` の連番）。
+   geo_webview の `toolbar/1-LiveViewボタン.html`・`toolbar/2-MainViewボタン.html` が雛形
+3. **タブ別機能** — パネルのタブ（または主要機能）ごとに `docs/use/N-M-○○タブ.html`。
+   「使い方」節の h3 が機能ごとの子リンクになる。
+   タブを持たないプラグインも、機能が複数あれば `use/` に機能別ページを切る
+4. **資料** — `license.html` 等
+
+セクション定義の正本は `scripts/build-plugin-docs.py` の `NAV_SECTIONS`。
+**プラグインごとに登録が必要**（未登録プラグインはセクション無しの
+フラットなページ列挙にフォールバックする）。
+新規プラグインを作ったら `NAV_SECTIONS` にエントリを追加し、
+上記構成でページを育てること。
+
+## ページの書式（全ページ共通）
+
+- `<h2 id="使い方">使い方</h2>` → `<h2>設定・ツール仕様</h2>` →
+  `<h2 id="関連仕様">関連仕様</h2>` の流れを基本とする
+- 「使い方」節内の `<h3 id="...">` はナビの子リンク（`N-M 機能名`）へ
+  自動抽出される。機能ごとに h3 を切り、必ず id を付ける
+- サブディレクトリページ（`use/`・`toolbar/` 等）は
+  `<link rel="stylesheet" href="../style.css">`・`<script src="../nav.js" defer>`・
+  `<script type="module" src="../assets/site.js">` のように `../` 付きで
+  アセットを参照する（トップレベルページは `../` 無し）
+- ヘッダに `<span class="version-badge" data-plugin-version hidden></span>` を入れると
+  バージョンバッジが自動表示される
 
 ## 基本原則（固定）
 
@@ -19,28 +58,7 @@ description: QGIS Live Harness のプラグイン付属ドキュメント（qgis
   - `style.css` のマスタは `scripts/plugin_docs/style.css`
   - `nav.js` は各プラグインのページ構成から自動生成される
 
-## ページ構成の規約
-
-- 各ページは `<h2 id="使い方">使い方</h2>` → `<h2>設定・ツール仕様</h2>` →
-  `<h2 id="関連仕様">関連仕様</h2>` の流れを基本とする
-- 「使い方」節内の `<h3 id="...">` はナビの子リンク（`N-M 機能名`）へ
-  自動抽出される。機能ごとに h3 を切ること
-- サブディレクトリページ（`use/`・`toolbar/` 等）は `<link rel="stylesheet" href="../style.css">`、
-  `<script src="../nav.js" defer>`、`<script type="module" src="../assets/site.js">` のように
-  `../` 付きでアセットを参照する（トップレベルページは `../` 無し）
-- ヘッダに `<span class="version-badge" data-plugin-version hidden></span>` を入れると
-  バージョンバッジが自動表示される
-
-## ナビの構成（build-plugin-docs.py）
-
-`NAV_SECTIONS`（scripts/build-plugin-docs.py 冒頭）がプラグイン別の
-セクション定義の正本。geo_webview の現在構成:
-
-1. **概要** — index/spec/getting-started/architecture（固定ページ列挙）
-2. **ツールバー** — `"toolbar_tabs"`（`docs/toolbar/*.html` をファイル名順に項目化）
-3. **タブ別機能** — `"use_tabs"`（`docs/use/*.html` をファイル名順に項目化。
-   `"extra"` で資料ページを子リンクとして追加できる）
-4. **資料** — license.html
+## ナビ生成の仕組み（build-plugin-docs.py）
 
 ### pages 指定の種類
 
@@ -50,21 +68,21 @@ description: QGIS Live Harness のプラグイン付属ドキュメント（qgis
 - `"spec_tabs"`: spec.html のタブ別節（h2 が `N. `）を項目化
 - `[ファイル名, ...]`: トップレベルページを列挙。子リンクは各ページの h2 id から自動抽出
 
-### 新しいセクション/ページの追加手順
+### ページ・セクションの追加手順
 
-1. ページを `<h2 id="使い方">` 構造で作成する
-   （サブディレクトリに置く場合は `mkdir docs/<subdir>` して `../` 付きアセット参照で書く）
-2. `NAV_SECTIONS[plugin_id]` にセクションを追加するか、既存の
-   `"<subdir>_tabs"` ディレクトリへファイルを置くだけでよいか判断する
-   - **既存 `<subdir>_tabs` ディレクトリへのファイル追加は NAV_SECTIONS 変更不要**。
-     ファイル名順で自動的に並ぶ（`1-xxx.html`・`2-xxx.html` の連番プリフィックスで順序制御）
+1. ページを上記書式で作成する
+   （サブディレクトリに置く場合は `../` 付きアセット参照で書く）
+2. 既存の `"<subdir>_tabs"` ディレクトリへのファイル追加なら **NAV_SECTIONS 変更不要**。
+   ファイル名順で自動的に並ぶ（`1-xxx.html`・`2-xxx.html` の連番プリフィックスで順序制御）。
+   新しいセクション種別を足す場合だけ `NAV_SECTIONS[plugin_id]` に追加する
 3. `python scripts/build-plugin-docs.py` を実行して nav.js を再生成する
 4. 生成された `docs/nav.js` にセクション・項目・子リンクが出ていることを確認する
 
 ## アコーディオンナビ（表示方法の正本）
 
-2026-12-13 導入。ナビの子リンク（`.nav-sub`）は**既定で折りたたみ**、
-アクティブな項目（または子リンクがアクティブな項目）だけが展開される。
+2026-12-13 導入。全プラグイン共通。ナビの子リンク（`.nav-sub`）は
+**既定で折りたたみ**、アクティブな項目（または子リンクがアクティブな項目）
+だけが展開される。
 
 ### 仕組み
 
@@ -128,3 +146,6 @@ console.log('open:',(nav.innerHTML.match(/<li class=\"open\">/g)||[]).length);
   h3 抽出の対象範囲が取れない。h3 には必ず `id` を付ける
 - **再生成せずに nav.js を手編集** — 次回の `npm run docs` で消える。必ず
   build-plugin-docs.py 側を直して再生成する
+- **NAV_SECTIONS 未登録のプラグイン** — セクション無しのフラット列挙になる。
+  統一構成にするには登録が必要（現状 geo_webview のみ登録済み。
+  他プラグインの docs を育てるときは同じ構成で登録を追加する）
