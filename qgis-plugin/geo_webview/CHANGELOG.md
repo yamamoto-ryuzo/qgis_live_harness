@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.44.7
+
+- **docs: Main View 埋め込みスクリーンショットをユーザー提供の実画面へ差替** — `qgis-mainview-embedded.png` を、dock モードで右側ドックに Cesium 3D ビュー(建物3D表示・コンパス・Cesium ion クレジット)が埋め込まれた現在の実稼働画面キャプチャへ差替。4.44.6 の自動キャプチャは QWidget.grab() では別プロセス埋め込みウィンドウが描画されず白く写る問題があったため、実際のスクリーンショットへ置換
+
 ## 4.44.6
 
 - **docs: 実機スクリーンショット付きの分かりやすいドキュメントへ強化** — 稼働中の実 QGIS から実画面をキャプチャして3点を docs/images/ へ追加し各ページへ埋め込み: (1) `canvas-tab-panel.png`(Canvas タブの実画面全体)を use/1-2 使い方冒頭へ図1として掲載、(2) `qgis-toolbar-canvas-buttons.png`(ツールバーの2ボタンの実際の表示)を概要ページ「はじめかた」へ、(3) `qgis-mainview-embedded.png`(Main View で3D画面が QGIS 内に埋め込まれた実画面 1920x1068)を概要ページ図2と 3-MainViewボタン ページ図1へ掲載
