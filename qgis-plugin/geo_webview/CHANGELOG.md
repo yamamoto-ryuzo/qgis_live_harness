@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.44.9
+
+- **docs: Live View の実画面スクリーンショットを追加** — ユーザー提供キャプチャ(別ウィンドウに Canvas 3Dビュー・レイヤパネル・コンパス・AIチャットが表示された状態)を `qgis-liveview-window.png` として追加し、`toolbar/2-LiveViewボタン.html` 冒頭に図1として掲載
+
 ## 4.44.8
 
 - **docs: Main View スクリーンショットをタスクバー無しの実画面へ再差替** — ユーザー提供の新キャプチャ(QGIS ウィンドウのみ・dock モードで右ドックに Cesium 3D ビュー)へ `qgis-mainview-embedded.png` を差替
