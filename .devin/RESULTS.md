@@ -302,3 +302,27 @@
 - 一時診断で Cesium `_frameState.frameNumber` と `globe.tilesLoaded` を確認したところ、起動直後は tile load queue がある間だけ frame が進み、queue empty / `tilesLoaded=true` 後は frame count が停止した。Main View の本体側に「静止時もシーンを再描画し続ける」処理は残っていない
 - 短時間の psutil  sample では QtWebEngine 側に Chromium/Cesium の描画・合成コストが残ることがあるが、QGIS 本体 CPU はおおむね 0.3〜1.9%で、今回削除した QGIS 側タイム/HTTP ブロックが主因ではない。操作感に残る遅さがあれば Canvas 側レンダリング/タイル読込として別途 profiling する
 - ESET による `bridge-hub.exe` 削除はユーザー判断で後回しのまま。本件(Open Canvas)とは独立
+
+## verify-completion 最終監査(Open Canvas速度対応 / 2026-12-13)
+
+最終更新: 2026-12-13T11:30:00+09:00
+
+### 完了判定
+
+- Open Canvas Main View の速度調査・二重起動/孤児プロセス確認・無駄処理の最小最適化・機能回帰検証・スキル化は完了
+- 実装 commit: `6096fcb3 feat(geo_webview): Open Canvas Main Viewの起動終了を高速化` (ローカル master。push はユーザー明示指示がないため未実施)
+- 最終再検証: `pytest tests/unit -q` → **205 passed in 24.59s**、flake8 0件、bandit HIGH 0件、`build-plugin-zip.py --check --skip-net geo_webview` チェック通過、pre-commit の detect-private-key/detect-secrets/bandit も Passed
+- harness working tree の tracked files は clean。untracked は旧/既配布 ZIP (`dist/geo_webview-4.39.0.zip` / `4.39.1` / `4.42.0`) のみ
+- Main View は close 済み、`canvas_embed_host.py` の python プロセス0件、QGIS 2D renderFlag 復帰を確認
+
+### ユーザー指示との照合
+
+1. 二重起動・無駄なロジックを確認 → 完了。孤児プロセス、close timeout、GUI スレッド同期 HTTP probe、固定遅延、無変更ジオメトリ同期を特定
+2. 削除/間引き後に機能喪失がないか確認して最終実装 → 完了。overlay/dock/resize/Live反映/入力/WebGL/panel/terrain系非回帰・親死亡・close復帰を実機確認
+3. 動作確認チェック方法をスキル化 → 完了。`.devin/skills/canvas-mainview-verify/SKILL.md`
+4. ESET による bridge-hub.exe 削除 → Open Canvas 完了後に対応方針を確認し、ユーザーは「ESET設定を案内」を選択。設定そのものはユーザー側操作が必要なブロッカー。案内と再検証手順は `C:\devin\kasugai_canvas\.devin\RESULTS.md` の未完了課題へ記録済み
+
+### 残存事項
+
+- plugins.qgis.org への 4.42.1 配布ZIP公開はユーザー指示がないため未実施
+- ESET 除外設定はユーザー操作待ち。設定完了連絡後に `bridge-hub.exe` を復元し、60秒残存・SHA256・`/health` を再検証する
