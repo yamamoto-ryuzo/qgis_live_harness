@@ -326,3 +326,50 @@
 
 - plugins.qgis.org への 4.42.1 配布ZIP公開はユーザー指示がないため未実施
 - ESET 除外設定はユーザー操作待ち。設定完了連絡後に `bridge-hub.exe` を復元し、60秒残存・SHA256・`/health` を再検証する
+
+## verify-completion 再監査(ESET除外確認 / 2026-12-13)
+
+最終更新: 2026-12-13T11:44:34+09:00
+
+### 実行した確認
+
+- Open Canvas 側の完了状態を実ファイルで再確認: `--parent-pid` / `webglRenderer` / live push の daemon worker 化 / `canvas-mainview-verify` スキルは存在
+- `python -m pytest tests/unit -q` → **205 passed in 24.91s**
+- `qgis-plugin/geo_webview` をプラグインディレクトリで実行した正規 flake8 → **rc=0 / 0件**(repo ルートから `-c` 指定すると vendored `defusedxml` の per-file-ignores が効かず E402 が出るため、AGENTS.md 通りプラグイン dir で自動検出させる方式が正)
+- `qgis-plugin/geo_webview` をプラグインディレクトリで実行した正規 bandit HIGH → **rc=0 / HIGH 0件**
+- `python scripts/build-plugin-zip.py --check --skip-net geo_webview` → **チェック通過**
+- pre-commit `detect-private-key --all-files` / `detect-secrets --all-files` → 両方 **Passed**
+- harness tracked files は clean。untracked は旧/既配布 ZIP のみ
+
+### ESET bridge-hub.exe 再検証結果
+
+- `web/download/bridge-hub.exe` を正規 zip から復元: 復元直後に読取 `PermissionError`、数秒以内に欠落
+- 70秒監視: `web/download/bridge-hub.exe` は監視開始時点から missing、`server/target/release/bridge-hub.exe` は欠落せず残存
+- ESET `virlog.dat` mtime `2026-12-13 11:39:00`、最新ログに `C:\devin\kasugai_canvas\web\download\bridge-hub.exe` と `@Trojan.Generik.ITIBGSR`
+- よって exact path の除外は現時点では有効化されていないか、別スキャン経路で削除されている。ESET 設定はユーザー操作待ちのブロッカーとして継続
+- `server/target/release/bridge-hub.exe` は sha256 `956cd92fab42dae25d9a83bd3e9dba2654034c9c20efe0f0a544ad6f7c7ca9a1` で残存し、`BRIDGE_HUB_PORT=18511` + `--serve` で `/health` HTTP 200 / version 7.3.2 を確認
+
+### 判定
+
+- Open Canvas Main View 速度対応・スキル化・実機回帰確認は完了済みで、今回の再監査でも追加の未検証はない
+- 唯一の未完了は ESET による `web/download/bridge-hub.exe` 削除で、ユーザーによる除外設定完了後に再復元・60秒残存・SHA256・`/health` 確認が必要
+## verify-completion 最終完了監査(ESET除外成功 / 2026-12-13)
+
+最終更新: 2026-12-13T12:01:51+09:00
+
+### ESET bridge-hub.exe 最終検証
+
+- ユーザーが除外追加後に `web/download/bridge-hub.exe` を正規 zip から復元
+- 70秒監視で web/download 側は sha256 `4deb5cb711d110939d8d0d44f5622b903cefed469dd2f8d4e3a2dcb696f7ad93` / 14357504 bytes のまま残存。server/target/release 側も残存
+- `web/download/bridge-hub.exe --serve` + `BRIDGE_HUB_PORT=18511` で `/health` HTTP 200 / version 7.3.2 / `bridge=hub` を確認。実行後も同一 SHA256 で残存
+- ESET `virlog.dat` mtime は 11:39:00 のまま。11:59の復元・実行で新規検出ログなし
+- 対象2パスの git status は clean。kasugai_canvas 側の `.devin/RESULTS.md` も未完了チェックを解決済みへ更新
+
+### 全体完了判定
+
+- Open Canvas Main View 速度対応: 完了・実機検証済み・commit 済み
+- 動作確認スキル化: 完了(`.devin/skills/canvas-mainview-verify/SKILL.md`)
+- 停止前 verify-completion 監査: 完了。直前再検証は `pytest tests/unit -q` 205 passed、正規 flake8 rc=0、正規 bandit HIGH rc=0、detect-private-key/detect-secrets Passed、`build-plugin-zip.py --check --skip-net geo_webview` チェック通過
+- todo: 6/6 completed。pending/in_progress なし
+- 残存する外部待ち/任意作業のみ: plugins.qgis.org への geo_webview 4.42.1 公開はユーザー指示がないため未実施、ローカル commit は未 push。これらは未完成の実装ではなく、明示指示待ちの任意公開操作
+
