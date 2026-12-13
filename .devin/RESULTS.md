@@ -153,3 +153,35 @@
 
 
 完了確定済み課題はこのファイルに残さず、運用側 `.devin/events.jsonl` projection に残す。
+
+## 停止前 verify-completion 最終監査(2026-12-13 4.42.0リリース)
+
+最終更新: 2026-12-13T09:20:00+09:00
+
+### ユーザー指示の列挙
+
+1. KASC Import で排他グループと通常グループが混ざらないよう、別グループとして QGIS へ読み込む
+2. QGIS の `DEM` フォルダ/グループは terrain 専用とし、KASC では `terrain:` として読み込む・出力する
+3. `terrain:` 指定時に同一テレインが既登録なら重複追加せず除外/再利用する
+4. `DEM`/`背景図` グループは末尾固定順とする(先行指示)
+5. geo_webview 4.42.0 として検証・ZIP化・公開し、関連する kasugai_qgis 同梱更新まで進める
+
+### 完了判定
+
+- 1/2/3/4: 実装済み。実QGISで排他/通常同名グループの別ノード復元、`terrain:` export/import、既存 terrain endpoint の `reused` 再利用、レイヤ数冪等、3D canvas remaining=0、DEM/背景図末尾固定順を確認済み
+- 5: `dist/geo_webview-4.42.0.zip` 作成、plugins.qgis.org HTTP 201 upload(version_id 40121)、download ZIP がローカルと sha256 完全一致、kasugai_qgis 2.9.7 full update を tag `v2.9.7` 付きで公開済み
+- todo list: 9/9 completed、pending/in_progress なし
+- `.devin/RESULTS.md` の `- [ ]` 未完了チェックボックス: 0件(kasugai_qgis 側も0件)
+
+### 監査で再実行した検証
+
+- `python -m pytest tests/unit -q` → **198 passed in 26.31s**
+- `git status --short`(harness) → tracked files clean。untracked は配布物 `dist/geo_webview-4.39.0.zip` / `dist/geo_webview-4.39.1.zip` / `dist/geo_webview-4.42.0.zip` のみ
+- `git log` → harness `accddeb5`(公開結果記録) / `c39c2a8d`(4.42.0実装) / `68db7d67`(4.41.0末尾固定順) を origin/master へ push 済み
+- `git status --short`(kasugai_qgis) → tracked files clean。untracked は実行管理用 `.devin/` のみ
+- remote `https://yamamoto-ryuzo.github.io/kasugai_qgis/update.json` → version `2.9.7` / `full=true`
+
+### 残存事項(作業ではない/ユーザー判断)
+
+- plugins.qgis.org の `Approved` はスタッフレビュー外部待ち。4.42.0 は validation 通過後の downloadable ZIP がローカル ZIP と一致することを確認済み
+- 旧生成物 `dist/geo_webview-4.39.0.zip` / `dist/geo_webview-4.39.1.zip` は untracked のまま。削除はユーザー判断
