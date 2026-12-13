@@ -185,3 +185,51 @@
 
 - plugins.qgis.org の `Approved` はスタッフレビュー外部待ち。4.42.0 は validation 通過後の downloadable ZIP がローカル ZIP と一致することを確認済み
 - 旧生成物 `dist/geo_webview-4.39.0.zip` / `dist/geo_webview-4.39.1.zip` は untracked のまま。削除はユーザー判断
+
+## verify-completion 再監査(2026-12-13 ユーザー明示要求)
+
+最終更新: 2026-12-13T09:16:00+09:00
+
+### 会話全体のユーザー指示(追加・修正指示を含む)
+
+1. QGIS のメインモニタとして使いたいので、起動時に DEM が無ければ DEM グループ群を自動追加する
+2. ナビパネルは完全に最小化せず、方位コンパスだけ表示する
+3. 提供された plugins.qgis.org トークンで geo_webview を公開する
+4. ESET 除外設定後に `bridge-hub.exe` の残存・実行を確認する
+5. グループフォルダの追加位置は末尾から `DEM`、`背景図` の固定順にする(DEM が上位だと他レイヤを隠す)
+6. KASC Import で排他グループと通常グループを混ぜず、別グループとして QGIS に読み込む
+7. Canvas から QGIS へ取り込んだ terrain の KASC 上の扱いを確認する(`DEM:` ではなく `terrain:` / quantized-mesh 実レイヤは `3dtiles:` と回答済み)
+8. QGIS の `DEM` フォルダ/グループは terrain 専用とし、KASC 読込時は terrain として読み込む(`terrain:`)
+9. `terrain:` 指定で既に同一テレイン登録がある場合は重複追加せず除外/再利用する
+10. `terrain:` が実際に QGIS terrain 登録になっているか確認する
+11. QGIS の `DEM` フォルダは特殊で、出力も `terrain:` 指定にする
+12. geo_webview 4.42.0 の検証・ZIP化・公開と kasugai_qgis 同梱更新を完了する
+13. 停止前に verify-completion による完了確認を実行する
+
+### 実ファイル・テストによる完了判定
+
+- 1 DEM自動追加: `kasc_import.py` の `ensure_dem_preset_layers`、`bridge.py` の `demPresets`、`plugin.py` の `_on_dem_project_event` を実ファイル確認。前回の実QGIS検証済み記録あり
+- 2 compass-only: `C:/devin/kasugai_canvas/web/shared/ui-config.js` に `compass-only` 実装を確認。前回 CDN stable/unstable 配信確認済み
+- 3/12 公開: geo_webview `metadata.txt` version=4.42.0。`dist/geo_webview-4.42.0.zip` は 887804 bytes / sha256 `1361dc4c4da5cc798d686668b1203bb7e76a008e176e5e7e50e84c8f5ac4f762` / metadata=4.42.0 / 48 entries。plugins.qgis.org download ZIPも同サイズ・同 sha256・`remote_identical=True`。kasugai_qgis remote `update.json` は version 2.9.7 / full=true
+- 4 ESET: **未完了に再判定**。2026-12-13T09:14+09:00 の再監査で `C:/devin/kasugai_canvas/web/download/bridge-hub.exe` が欠落し、git status `D web/download/bridge-hub.exe`。正規 zip から復元しても10〜15秒以内に削除。同一内容の別名 `zz-bridge-hub-copy.exe` も削除、空ファイルは残存。`ekrn`/`eguiProxy` が動作し、ESET `virlog.dat` に `@Object.Suspicious` と対象パスを確認。ユーザーによる ESET 除外/検疫復元の再確認が必要
+- 5 末尾固定順: `_normalize_fixed_bottom_groups` を `kasc_import.py` に実ファイル確認。実QGIS検証済み
+- 6 排他/通常分離: `_tree_node_parent_exclusive` を export 側、`_find_registered_dem_terrain_by_url` / terrain reuse を import 側に実ファイル確認。実QGISで同名 regular/exclusive グループの別ノード復元を検証済み
+- 7 KASC扱い回答: `DEM:` 行は存在せず、地形は `terrain:`、実タイルは `3dtiles:`、QGIS DEM グループは整理用であると回答済み
+- 8/9/10/11 DEM terrain: export の `_dem_terrain_fallback_line`、import の `_find_registered_dem_terrain_by_url`、bundle側の両実装を実ファイル確認。実QGISで `terrain:` が QGIS 3D View terrain elevation へ適用され、既存 endpoint が `reused`・レイヤ数冪等であることを検証済み
+- 13 本監査: 実行中。未完了が見つかったため停止可否は「不可/ユーザー確認待ち」
+
+### 再実行した検証(2026-12-13T09:10〜09:16+09:00)
+
+- `python -m pytest tests/unit -q` → **198 passed in 27.37s**
+- `python -m flake8 .`(geo_webview) → `FLAKE8_OK`
+- `python -m bandit -r . -lll -q`(geo_webview) → `BANDIT_OK`
+- `dist/geo_webview-4.42.0.zip` 実在/48 entries/metadata 4.42.0/sha256一致
+- plugins.qgis.org download ZIP → ローカル ZIP と sha256完全一致
+- kasugai_qgis bundled `geo_webview/metadata.txt` version=4.42.0、`_find_registered_dem_terrain_by_url` / `_tree_node_parent_exclusive` 同梱確認
+- remote `update.json` → version 2.9.7 / full=true
+- Harness tracked files clean。untracked は dist ZIP3件のみ。kasugai_qgis tracked files clean。untracked `.devin/` のみ
+- Harness/Kasugai `.devin/RESULTS.md` の `- [ ]` は監査開始時0件だったが、ESET再発を検出したため Canvas 側 RESULTS に新規未完了を1件追加した
+
+### 判定
+
+**停止不可。** geo_webview 4.42.0 / kasugai_qgis 2.9.7 のリリース作業は完了し検証済みだが、会話全体の ESET 除外確認項目が再発し、`kasugai_canvas` の正規 tracked file `web/download/bridge-hub.exe` が現在欠落している。セキュリティソフト設定の回避・自動変更は行えないため、ユーザーの確認・対応が必要なブロッカーとして記録する。
