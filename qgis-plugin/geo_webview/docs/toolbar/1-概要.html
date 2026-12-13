@@ -22,6 +22,10 @@
 いま編集しているプロジェクトが、そのまま地形付き・3D Tiles 対応の3D画面として開き、
 回転・拡大・俯視での確認、編集内容の即時反映、選択地物のハイライトができます。
 セットアップやエクスポートは不要で、ボタンを押すだけです。</p>
+<figure style="margin:18px 0;text-align:center">
+<img src="../images/qgis-3d-screen-guide.jpg" alt="QGIS 3D画面機能 完全ガイド — コア機能と強み（リアルタイム自動同期・重い3Dデータも高速描画・2D見た目の完全再現）と2つの表示モード（Open Canvas Live View=別ウィンドウ / Open Canvas Main View=QGIS埋め込み）の比較" style="max-width:100%;border:1px solid #ddd;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)">
+<figcaption style="font-size:.9em;color:#666;margin-top:6px">図1. QGIS 3D画面機能の全体像 — コア機能と2つの表示モード</figcaption>
+</figure>
 <h3 id="3d画面でできること">3D画面でできること</h3>
 <ul>
 <li><strong>編集しながら3Dで確認する</strong> — QGIS でレイヤを編集・スタイル変更すると、
@@ -43,6 +47,12 @@
 <li>どちらも同じ3D画面です。開いている間は常に最新のプロジェクトが映り、
 閉じても QGIS 側の作業へ影響はありません</li>
 </ul>
+<table>
+<tr><th>項目</th><th>Live View（別ウィンドウ）</th><th>Main View（QGIS埋め込み）</th></tr>
+<tr><td>最適な環境</td><td>2画面（サブモニタ運用）</td><td>1画面（ノートPCなど）</td></tr>
+<tr><td>表示スタイル</td><td>アドレスバー無しの専用ウィンドウ</td><td>QGISキャンバス位置への重ね合わせ</td></tr>
+<tr><td>主な用途</td><td>画面共有・常時3D確認・プレゼン</td><td>2D/3Dの手早く頻繁な切替</td></tr>
+</table>
 <h3 id="こんな場面に">こんな場面に</h3>
 <table>
 <tr><th>場面</th><th>3D画面の役割</th></tr>
