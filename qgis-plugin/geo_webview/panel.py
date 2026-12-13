@@ -351,7 +351,8 @@ class GeoWebViewPanel(QDockWidget):
         if getattr(self, 'groupBox_live', None) is not None:
             self.groupBox_live.setTitle(tr('geo_webview', 'Canvas Live'))
         if getattr(self, 'pushButton_live_open', None) is not None:
-            self.pushButton_live_open.setText(tr('geo_webview', 'Open Live View'))
+            self.pushButton_live_open.setText(tr(
+                'geo_webview', 'Open Canvas Live View'))
             self.pushButton_live_open.setToolTip(tr(
                 'geo_webview',
                 'Open the current project as a live view in the browser '
@@ -380,7 +381,7 @@ class GeoWebViewPanel(QDockWidget):
 
         if getattr(self, 'pushButton_live_mainview', None) is not None:
             self.pushButton_live_mainview.setText(tr(
-                'geo_webview', 'Open Main View'))
+                'geo_webview', 'Open Canvas Main View'))
             self.pushButton_live_mainview.setToolTip(tr(
                 'geo_webview',
                 'Open or close the embedded Canvas Main View '
@@ -2324,11 +2325,19 @@ class GeoWebViewPanel(QDockWidget):
                 ('GSI Maps', 'gsimaps'), ('Navara', 'navara')):
             self.comboBox_live_engine.addItem(label, eid)
         self.pushButton_live_open = QPushButton(
-            tr('geo_webview', 'Open Live View'))
+            tr('geo_webview', 'Open Canvas Live View'))
         self.pushButton_live_open.setToolTip(tr(
             'geo_webview',
             'Open the current project as a live view in the browser '
             '(served on demand via /live/kasc — no export needed)'))
+        try:
+            from qgis.PyQt.QtGui import QIcon
+            import os.path as _osp
+            _icon = _osp.join(_osp.dirname(__file__), 'icon_live_view.png')
+            if _osp.isfile(_icon):
+                self.pushButton_live_open.setIcon(QIcon(_icon))
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
         row.addWidget(self.comboBox_live_engine, 1)
         row.addWidget(self.pushButton_live_open)
         gl.addLayout(row)
@@ -2344,12 +2353,20 @@ class GeoWebViewPanel(QDockWidget):
             'How the embedded Canvas Main View is displayed — '
             'overlaid on the QGIS map canvas, or embedded in a right dock'))
         self.pushButton_live_mainview = QPushButton(
-            tr('geo_webview', 'Open Main View'))
+            tr('geo_webview', 'Open Canvas Main View'))
         self.pushButton_live_mainview.setToolTip(tr(
             'geo_webview',
             'Open or close the embedded Canvas Main View '
             '(a separate-process WebGL window embedded in the QGIS window — '
             'Windows only). Uses the engine selected above'))
+        try:
+            from qgis.PyQt.QtGui import QIcon
+            import os.path as _osp
+            _icon = _osp.join(_osp.dirname(__file__), 'icon_main_view.png')
+            if _osp.isfile(_icon):
+                self.pushButton_live_mainview.setIcon(QIcon(_icon))
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
         row1b.addWidget(self.comboBox_live_mainview_mode, 1)
         row1b.addWidget(self.pushButton_live_mainview)
         gl.addLayout(row1b)
