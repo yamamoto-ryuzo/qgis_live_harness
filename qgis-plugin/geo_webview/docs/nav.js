@@ -63,12 +63,14 @@
           { href: 'engines.html', text: 'マルチエンジン' },
         ]
       },
-      { href: 'use/1-2-Liveタブ.html', text: '2. 連携タブ',
+      { href: 'use/1-2-Liveタブ.html', text: '2. Canvas タブ',
         children: [
           { href: 'use/1-2-Liveタブ.html#open-live-view', text: '2-1 Open Live View（起動）' },
-          { href: 'use/1-2-Liveタブ.html#双方向連携', text: '2-2 双方向連携（追従・選択）' },
-          { href: 'use/1-2-Liveタブ.html#add-to-canvas', text: '2-3 Add to Canvas' },
-          { href: 'use/1-2-Liveタブ.html#kasc-import', text: '2-4 KASC Import（.kasc → QGIS）' },
+          { href: 'use/1-2-Liveタブ.html#open-main-view', text: '2-2 Open Main View（埋め込み）' },
+          { href: 'use/1-2-Liveタブ.html#cdn-select', text: '2-3 CDN（エンジン供給元の選択）' },
+          { href: 'use/1-2-Liveタブ.html#双方向連携', text: '2-4 双方向連携（追従・選択）' },
+          { href: 'use/1-2-Liveタブ.html#add-to-canvas', text: '2-5 Add to Canvas' },
+          { href: 'use/1-2-Liveタブ.html#kasc-import', text: '2-6 KASC Import（.kasc → QGIS）' },
         ]
       },
       { href: 'use/1-3-Layersタブ.html', text: '3. Layers タブ',

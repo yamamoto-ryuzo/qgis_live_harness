@@ -401,7 +401,15 @@
     ".kasc import failed: {0}": ".kasc आयात विफल: {0}",
     ".kasc import report": ".kasc आयात रिपोर्ट",
     " (replaced {0} previous layer(s))": " ({0} पिछली परतें बदली गईं)",
-    "Integration": "एकीकरण"
+    "Canvas": "Canvas",
+    "Open Main View": "मुख्य व्यू खोलें",
+    "Open or close the embedded Canvas Main View (a separate-process WebGL window embedded in the QGIS window — Windows only). Uses the engine selected above": "एम्बेडेड Canvas मुख्य व्यू खोलें या बंद करें (अलग प्रोसेस की WebGL विंडो QGIS विंडो में एम्बेडेड — केवल Windows)। ऊपर चुना गया इंजन उपयोग करता है",
+    "Overlay on map canvas": "मैप कैनवस पर ओवरले",
+    "Dock on right side": "दाईं ओर डॉक में",
+    "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "एम्बेडेड Canvas मुख्य व्यू कैसे दिखता है — QGIS मैप कैनवस पर ओवरले, या दाईं ओर डॉक में एम्बेडेड",
+    "Canvas Main View": "Canvas मुख्य व्यू",
+    "Embedded Canvas view failed: {0}": "एम्बेडेड Canvas व्यू विफल: {0}",
+    "Open Canvas Main View": "Canvas मुख्य व्यू खोलें"
   },
   "geo_webview.page": {
     "  rotation: ": "  घूर्णन: ",

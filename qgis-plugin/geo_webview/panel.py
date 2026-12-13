@@ -227,6 +227,11 @@ class GeoWebViewPanel(QDockWidget):
         self.comboBox_live_engine = None
         self.comboBox_live_layer = None
         self.pushButton_live_open = None
+        self.pushButton_live_mainview = None
+        self.comboBox_live_mainview_mode = None
+        self.comboBox_live_cdn = None
+        self.lineEdit_live_cdn_value = None
+        self.label_live_cdn = None
         self.pushButton_live_add = None
         self.label_live_status = None
         self._live_control_handler = None
@@ -329,8 +334,8 @@ class GeoWebViewPanel(QDockWidget):
                     if _idx >= 0:
                         self.ui.tabWidget_main.setTabText(
                             _idx, QCoreApplication.translate('geo_webview', _text))
-            # 動的生成の連携タブ(page 名が無いため属性で引く)。
-            # Live/KASC は同一タブへ集約し、タブ名は Integration(連携)
+            # 動的生成の Canvas タブ(page 名が無いため属性で引く)。
+            # Live/KASC は同一タブへ集約し、タブ名は Canvas
             _integration = (getattr(self, '_integration_tab', None) or
                             getattr(self, '_live_tab', None) or
                             getattr(self, '_kasc_tab', None))
@@ -339,7 +344,7 @@ class GeoWebViewPanel(QDockWidget):
                 if _idx >= 0:
                     self.ui.tabWidget_main.setTabText(
                         _idx, QCoreApplication.translate(
-                            'geo_webview', 'Integration'))
+                            'geo_webview', 'Canvas'))
 
         # 動的生成の Live タブ内の文字列(グループ/ボタン/チェック)
         tr = QCoreApplication.translate
@@ -372,6 +377,40 @@ class GeoWebViewPanel(QDockWidget):
         if getattr(self, 'comboBox_live_layer', None) is not None:
             self.comboBox_live_layer.setToolTip(tr(
                 'geo_webview', 'Project vector layer to add to Canvas on demand'))
+
+        if getattr(self, 'pushButton_live_mainview', None) is not None:
+            self.pushButton_live_mainview.setText(tr(
+                'geo_webview', 'Open Main View'))
+            self.pushButton_live_mainview.setToolTip(tr(
+                'geo_webview',
+                'Open or close the embedded Canvas Main View '
+                '(a separate-process WebGL window embedded in the QGIS window — '
+                'Windows only). Uses the engine selected above'))
+        if getattr(self, 'comboBox_live_mainview_mode', None) is not None:
+            for _i, _t in enumerate(('Overlay on map canvas',
+                                     'Dock on right side')):
+                self.comboBox_live_mainview_mode.setItemText(
+                    _i, tr('geo_webview', _t))
+            self.comboBox_live_mainview_mode.setToolTip(tr(
+                'geo_webview',
+                'How the embedded Canvas Main View is displayed — '
+                'overlaid on the QGIS map canvas, or embedded in a right dock'))
+        if getattr(self, 'comboBox_live_cdn', None) is not None:
+            self.comboBox_live_cdn.setToolTip(tr(
+                'geo_webview',
+                'Engine source used by ▶ WebView / Live View — '
+                "'stable'/'unstable' (kasugai-canvas-web, no Canvas install "
+                "needed), 'canvas' (running Canvas app :8510), a custom "
+                "http(s) base URL ending with '/', or a local web/ folder "
+                'path (served at /<engine>/ by this server; for development '
+                'or closed networks)'))
+        if getattr(self, 'lineEdit_live_cdn_value', None) is not None:
+            self.lineEdit_live_cdn_value.setToolTip(tr(
+                'geo_webview',
+                "Engine source value — for 'custom' an http(s) base URL "
+                "ending with '/' or a local web/ folder path (FILE mode — "
+                'served at /<engine>/ by this server). Shows the resolved '
+                'source for other modes (read-only)'))
 
         # .kasc 逆取り込みUI(動的生成)の文字列
         if getattr(self, 'groupBox_kasc_import', None) is not None:
@@ -2078,7 +2117,7 @@ class GeoWebViewPanel(QDockWidget):
             self._integration_tab = tab
             try:
                 idx = tabw.insertTab(
-                    1, tab, tr('geo_webview', 'Integration'))
+                    1, tab, tr('geo_webview', 'Canvas'))
                 self._kasc_tab_index = idx
             except Exception:  # nosec B110  # 設計上の許容
                 pass
@@ -2263,7 +2302,7 @@ class GeoWebViewPanel(QDockWidget):
         """
         from qgis.PyQt.QtWidgets import (
             QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QCheckBox,
-            QPushButton, QComboBox, QLabel)
+            QPushButton, QComboBox, QLabel, QLineEdit)
         tabw = getattr(self.ui, 'tabWidget_main', None)
         if tabw is None:
             return
@@ -2293,6 +2332,52 @@ class GeoWebViewPanel(QDockWidget):
         row.addWidget(self.comboBox_live_engine, 1)
         row.addWidget(self.pushButton_live_open)
         gl.addLayout(row)
+
+        row1b = QHBoxLayout()
+        self.comboBox_live_mainview_mode = QComboBox()
+        for label, mid in (
+                (tr('geo_webview', 'Overlay on map canvas'), 'overlay'),
+                (tr('geo_webview', 'Dock on right side'), 'dock')):
+            self.comboBox_live_mainview_mode.addItem(label, mid)
+        self.comboBox_live_mainview_mode.setToolTip(tr(
+            'geo_webview',
+            'How the embedded Canvas Main View is displayed — '
+            'overlaid on the QGIS map canvas, or embedded in a right dock'))
+        self.pushButton_live_mainview = QPushButton(
+            tr('geo_webview', 'Open Main View'))
+        self.pushButton_live_mainview.setToolTip(tr(
+            'geo_webview',
+            'Open or close the embedded Canvas Main View '
+            '(a separate-process WebGL window embedded in the QGIS window — '
+            'Windows only). Uses the engine selected above'))
+        row1b.addWidget(self.comboBox_live_mainview_mode, 1)
+        row1b.addWidget(self.pushButton_live_mainview)
+        gl.addLayout(row1b)
+
+        rowcdn = QHBoxLayout()
+        self.label_live_cdn = QLabel('CDN:')
+        self.comboBox_live_cdn = QComboBox()
+        self.comboBox_live_cdn.setEditable(True)
+        for _v in ('stable', 'unstable', 'canvas', 'custom'):
+            self.comboBox_live_cdn.addItem(_v)
+        self.comboBox_live_cdn.setToolTip(tr(
+            'geo_webview',
+            'Engine source used by ▶ WebView / Live View — '
+            "'stable'/'unstable' (kasugai-canvas-web, no Canvas install needed), "
+            "'canvas' (running Canvas app :8510), a custom http(s) base URL "
+            "ending with '/', or a local web/ folder path (served at /<engine>/ "
+            'by this server; for development or closed networks)'))
+        rowcdn.addWidget(self.label_live_cdn)
+        rowcdn.addWidget(self.comboBox_live_cdn, 1)
+        gl.addLayout(rowcdn)
+        self.lineEdit_live_cdn_value = QLineEdit()
+        self.lineEdit_live_cdn_value.setToolTip(tr(
+            'geo_webview',
+            "Engine source value — for 'custom' an http(s) base URL ending "
+            "with '/' or a local web/ folder path (FILE mode — served at "
+            '/<engine>/ by this server). Shows the resolved source for other '
+            'modes (read-only)'))
+        gl.addWidget(self.lineEdit_live_cdn_value)
 
         self.checkBox_live_follow = QCheckBox(
             tr('geo_webview', 'Follow QGIS canvas'))
@@ -2338,7 +2423,7 @@ class GeoWebViewPanel(QDockWidget):
         self._integration_tab = tab
         # Web タブの直後(サーバ/起動系の隣)に差し込む。
         # Live 双方向連携と KASC 逆取り込みをまとめて「連携」タブとする
-        idx = tabw.insertTab(1, tab, tr('geo_webview', 'Integration'))
+        idx = tabw.insertTab(1, tab, tr('geo_webview', 'Canvas'))
         self._live_tab_index = idx
 
         # 初期値は QSettings の正から読む

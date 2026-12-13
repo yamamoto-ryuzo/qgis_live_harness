@@ -710,7 +710,34 @@ class GeoWebView:
                     self.panel, 'lineEdit_hosted_value', None)
                 if _value_edit is not None:
                     _value_edit.editingFinished.connect(
-                        self.on_hosted_value_changed)
+                        lambda le=_value_edit:
+                        self.on_hosted_value_changed(le))
+                # Canvas タブ側の CDN 選択(専用UI)も同じ QSettings
+                # kasugai_hosted_channel/value を読み書きする。
+                # Web タブ側と双方向に同期する
+                for _cname, _ename in (
+                        ('comboBox_hosted', 'lineEdit_hosted_value'),
+                        ('comboBox_live_cdn', 'lineEdit_live_cdn_value')):
+                    _lc = getattr(self.panel, _cname, None)
+                    _le = getattr(self.panel, _ename, None)
+                    if _lc is not None and _cname != 'comboBox_hosted':
+                        try:
+                            from qgis.PyQt.QtCore import QSettings
+                            _sv = str(QSettings(
+                                'GeoWebView', 'geo_webview').value(
+                                'kasugai_hosted_channel', '') or ''
+                                ).strip() or 'stable'
+                            _lc.blockSignals(True)
+                            _lc.setCurrentText(_sv)
+                            _lc.blockSignals(False)
+                            _lc.currentTextChanged.connect(
+                                self.on_hosted_combo_changed)
+                        except Exception:  # nosec B110  # 設計上の許容
+                            pass
+                    if _le is not None and _ename != 'lineEdit_hosted_value':
+                        _le.editingFinished.connect(
+                            lambda le=_le:
+                            self.on_hosted_value_changed(le))
                 self._sync_hosted_value_field()
 
                 # ベクター出力形式コンボ: 推奨形式スイッチ(vector_format)の
@@ -970,6 +997,9 @@ class GeoWebView:
                     # /live/controls・bridge 経由の変更もパネルへ同期
                     self.server_manager.on_live_controls_changed = (
                         self.panel.sync_live_controls)
+                    if getattr(self.panel, 'pushButton_live_mainview', None) is not None:
+                        self.panel.pushButton_live_mainview.clicked.connect(
+                            self._on_live_mainview_clicked)
                 except Exception as e:
                     self._qgis_log(
                         f'[DEBUG] live tab wiring failed: {e}', 'WARNING')
@@ -1114,6 +1144,26 @@ class GeoWebView:
             from .canvas_embedded import EmbeddedCanvasController
             self._embedded_canvas = EmbeddedCanvasController(self)
         return self._embedded_canvas
+
+    def _on_live_mainview_clicked(self, *args):
+        """Canvas タブの Main View ボタン: 選択エンジン/モードで開閉トグル。"""
+        try:
+            engine = 'cesium'
+            combo = getattr(self.panel, 'comboBox_live_engine', None)
+            if combo is not None:
+                engine = combo.currentData() or 'cesium'
+            mode = 'overlay'
+            mcombo = getattr(self.panel, 'comboBox_live_mainview_mode', None)
+            if mcombo is not None:
+                mode = mcombo.currentData() or 'overlay'
+            ctl = self._embedded_canvas_controller()
+            if ctl.state in ('starting', 'active'):
+                ctl.close()
+                return
+            self.open_embedded_live_view(engine, mode)
+        except Exception as e:
+            self._qgis_log(
+                f'[DEBUG] live mainview button failed: {e}', 'WARNING')
 
     def toggle_embedded_live_view(self, *args):
         """Canvas Main View アクションの開閉トグル。"""
@@ -2433,6 +2483,16 @@ class GeoWebView:
                 str(text or '').strip() or 'stable')
         except Exception:  # nosec B110  # 設計上の許容
             pass
+        # Web タブ/Canvas タブ両方の CDN コンボへ同じ選択を反映する
+        for _name in ('comboBox_hosted', 'comboBox_live_cdn'):
+            _combo = getattr(self.panel, _name, None)
+            if _combo is not None and str(_combo.currentText()) != str(text):
+                try:
+                    _combo.blockSignals(True)
+                    _combo.setCurrentText(str(text or '').strip() or 'stable')
+                    _combo.blockSignals(False)
+                except Exception:  # nosec B110  # 設計上の許容
+                    pass
         self._sync_hosted_value_field()
 
     def _hosted_mode_and_value(self):
@@ -2450,8 +2510,12 @@ class GeoWebView:
         'url'/'file' は実値を編集可で表示、'canvas' は :8510、
         hosted 系は解決先URLを読取専用で表示する。
         """
-        edit = getattr(self.panel, 'lineEdit_hosted_value', None)
-        if edit is None:
+        edits = []
+        for _name in ('lineEdit_hosted_value', 'lineEdit_live_cdn_value'):
+            _e = getattr(self.panel, _name, None)
+            if _e is not None:
+                edits.append(_e)
+        if not edits:
             return
         mode, value = self._hosted_mode_and_value()
         m = mode.strip().lower()
@@ -2473,17 +2537,20 @@ class GeoWebView:
                 editable = False
         except Exception:  # nosec B110  # 表示のみの失敗は許容
             text, editable = value, True
-        edit.setReadOnly(not editable)
-        if edit.text() != text:
-            edit.setText(text)
+        for edit in edits:
+            edit.setReadOnly(not editable)
+            if edit.text() != text:
+                edit.setText(text)
 
-    def on_hosted_value_changed(self):
+    def on_hosted_value_changed(self, edit=None):
         """URL/パス表示欄の確定を kasugai_hosted_value に保存する。
 
         固定モード(stable/unstable/canvas)選択中に編集した場合は
         内容から url/file へ自動でモードを切り替える。
+        Web タブ/Canvas タブどちらの欄からでも呼べる。
         """
-        edit = getattr(self.panel, 'lineEdit_hosted_value', None)
+        if edit is None or not hasattr(edit, 'text'):
+            edit = getattr(self.panel, 'lineEdit_hosted_value', None)
         if edit is None:
             return
         text = str(edit.text() or '').strip()

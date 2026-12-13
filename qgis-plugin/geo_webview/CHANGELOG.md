@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.44.0
+
+- **Canvas タブへ Main View 操作と CDN 専用選択を追加・タブ名を「連携」から「Canvas」へ改名** — Canvas Live グループへ以下を追加: (1) 表示モードコンボ（Overlay on map canvas=地図キャンバスへ重ねる / Dock on right side=右側ドックに表示）＋ Open Main View ボタン — 埋め込み Main View の開閉トグルをパネルから直接操作でき、従来 bridge `canvasMainView` でしか選べなかった overlay/dock モードを GUI で選択可能に。(2) `CDN:` コンボ＋値入力欄 — エンジン供給元（stable/unstable/canvas/custom）をこのタブから直接選択でき、Web タブの CDN コンボと同じ QSettings を双方向同期（どちらで変更しても両方へ即時反映・値欄は解決先 URL を表示）。タブ名は内容（ビュー起動・追従・レイヤ追加・CDN 選択・KASC 取り込み）を正確に表す「Canvas」へ変更。新規文言は9言語カタログへ登録し、未登録だった 'Open Canvas Main View'/'Canvas Main View'/'Embedded Canvas view failed: {0}' の3キーもあわせて登録（実行時の英語フォールバックを解消）。ドキュメント（use/1-2・toolbar 各ページ・SPEC.md・nav.js）の「連携タブ」表記を「Canvas タブ」へ更新し、Main View 操作と CDN 選択の節を use/1-2 へ追加
+
 ## 4.43.7
 
 - **docs: 実際のツールバーアイコンをドキュメントへ明示** — `icon_live_view.png`/`icon_main_view.png`（プラグイン本体と同じ32x32アイコン）を docs/images/ へ配置し、概要ページ「はじめかた」のボタン名・両ボタンページの導入文・use/1-2 対比表のヘッダへ実アイコン画像をインライン表示。ユーザーがツールバーで押すべきボタンを見た目で特定できるようにした
