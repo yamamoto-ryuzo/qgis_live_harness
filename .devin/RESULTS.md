@@ -233,3 +233,72 @@
 ### 判定
 
 **停止不可。** geo_webview 4.42.0 / kasugai_qgis 2.9.7 のリリース作業は完了し検証済みだが、会話全体の ESET 除外確認項目が再発し、`kasugai_canvas` の正規 tracked file `web/download/bridge-hub.exe` が現在欠落している。セキュリティソフト設定の回避・自動変更は行えないため、ユーザーの確認・対応が必要なブロッカーとして記録する。
+
+## Open Canvas Main View 速度最適化と検証(2026-12-13)
+
+最終更新: 2026-12-13T11:05:00+09:00
+
+### ユーザー指示
+
+1. Open Canvas Main View が以前より遅い可能性を調査し、二重起動・無駄なロジックを確認する
+2. 無駄に見える処理を削除/間引きする場合は、機能喪失がないことを確認して最終実装にする
+3. 今後の動作確認チェック方法をスキル化する
+
+### 実装(geo_webview 4.42.1)
+
+- `canvas_embed_host.py`
+  - `--parent-pid` を追加し、Win32 synchronization handle で親 QGIS 終了を監視。親死亡時は host を終了し、不可視 `pythonw.exe`+`QtWebEngineProcess.exe` の孤児化を防止
+  - winId 公開・panel collapse・WebGL probe の固定待ち 600/350/1200ms を除去し、load 完了直後の `singleShot(0)` へ変更
+  - close command file の常時ポーリング経路を廃止
+  - WebGL renderer 文字列を report へ追加(硬件加速確認用)
+- `canvas_embedded.py`
+  - 同一 engine/mode/URL で active/starting の open は既存プロセスを再利用し、二重起動と無駄な再起動を防止
+  - close は状態を持たない viewer を即時終了。旧実装の graceful close timeout による 2〜3秒級 GUI ブロックを解消
+  - report file は起動確立後 120ms→500ms へ間引き
+  - overlay geometry / child size をキャッシュし、無変更時の `setGeometry`/`raise_`/Win32 `SetWindowPos` を抑止
+  - status に `webglRenderer` を追加
+- `live_sync.py`
+  - `detect_kasugai()` の同期 HTTP プローブを GUI スレッドで行わないよう、liveSync push を重複防止ロック付き daemon worker へ移動。`/live/live.json`/`/live/state` ポーリング fallback は維持
+- `.devin/skills/canvas-mainview-verify/SKILL.md`
+  - open/close 計測、二重 open、孤児プロセス、CPU/メモリ、Live flush、機能回帰チェックの標準手順をスキル化
+- `tests/unit/test_canvas_embedded.py` / `tests/unit/test_live_sync.py`
+  - 親監視・固定待ち除去・no-op open・command file 廃止・非同期 push・WebGL renderer report の回帰テストを追加
+
+### 実測(実QGIS PID 32416 / profile geo_custom / CDN stable)
+
+変更前の warm 測定との比較:
+
+- close: **2713ms → 173.8〜304.2ms**
+- open-return: 222ms → 217ms(起動要求自体は従来通り非同期)
+- active 完了: 5603ms → 2752ms
+- ready(`active+webgl=true+panelCollapsed=true`): 7988ms → 3425ms
+- active 中の同一 open: **0.3ms / samePid=true**
+- Live flush: **1511ms → 4.12ms**(Canvas アプリ未起動でも GUI を 1.5秒塞がない)
+- dock mode close: **99.8ms**
+- WebGL renderer: `ANGLE (AMD, AMD Radeon(TM) Graphics ... Direct3D11 ...)` を確認(SwiftShader ではなく hardware D3D11)
+
+### 機能回帰チェック
+
+- open → `state=active` / `webgl=true` / `panelCollapsed=true` / URL は `live/kasc` + `panel=collapsed`
+- close → `state=closed` / `pid=null` / `winId=null` / `mapCanvasRenderingPaused=false`
+- close 後に `canvas_embed_host.py` の python プロセスは0件
+- overlay resize: QGIS ウィンドウ縮小・復元で child HWND サイズが Canvas サイズへ一致(`resizeFollows=true` / `restoreFollows=true`)
+- dock mode: `state=active` / `mode=dock` / `webgl=true` / `panelCollapsed=true` / `mapCanvasRenderingPaused=false`、close も正常
+- Live 反映: FGB レイヤ visibility 切替後に `/live/live.json` rev が進行し、Main View は active を維持
+- マウスドラッグ: 画面キャプチャ `test-results/perf/mouse-before2.png` → `mouse-after.png` で Canvas シーンが大きく変化し、入力経路が機能していることを確認
+- 親死亡テスト: dummy parent 終了後、host は 5秒以内に rc=0 で終了
+- Main View 最終状態は close 済み、孤児プロセスなし
+
+### 検証
+
+- `python -m pytest tests/unit -q` → **205 passed in 25.86s**
+- geo_webview flake8 → **0件**
+- geo_webview bandit HIGH → **0件**
+- `python scripts/build-plugin-zip.py --check --skip-net geo_webview` → **チェック通過**
+- 配布ZIP/plugins.qgis.org への公開はユーザー指示がないため未実施。`metadata.txt` は次回配布用に 4.42.1 へ更新済み
+
+### 補足観察
+
+- 一時診断で Cesium `_frameState.frameNumber` と `globe.tilesLoaded` を確認したところ、起動直後は tile load queue がある間だけ frame が進み、queue empty / `tilesLoaded=true` 後は frame count が停止した。Main View の本体側に「静止時もシーンを再描画し続ける」処理は残っていない
+- 短時間の psutil  sample では QtWebEngine 側に Chromium/Cesium の描画・合成コストが残ることがあるが、QGIS 本体 CPU はおおむね 0.3〜1.9%で、今回削除した QGIS 側タイム/HTTP ブロックが主因ではない。操作感に残る遅さがあれば Canvas 側レンダリング/タイル読込として別途 profiling する
+- ESET による `bridge-hub.exe` 削除はユーザー判断で後回しのまま。本件(Open Canvas)とは独立

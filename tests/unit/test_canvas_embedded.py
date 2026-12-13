@@ -49,3 +49,44 @@ def test_embed_host_applies_panel_collapse_fallback():
     assert "collapse_canvas_panel" in source
     assert "classList.add('collapsed')" in source
     assert "panelCollapsed" in source
+
+
+def test_embed_host_monitors_parent_process():
+    path = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview" / "canvas_embed_host.py"
+    source = path.read_text(encoding="utf-8")
+    assert '"--parent-pid"' in source
+    assert "WaitForSingleObject" in source
+    assert 'state="parent-exited"' in source
+
+
+def test_embed_host_reports_webgl_renderer():
+    path = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview" / "canvas_embed_host.py"
+    source = path.read_text(encoding="utf-8")
+    assert "WEBGL_debug_renderer_info" in source
+    assert "webglRenderer" in source
+
+
+def test_embed_host_has_no_fixed_startup_probe_delays():
+    path = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview" / "canvas_embed_host.py"
+    source = path.read_text(encoding="utf-8")
+    assert "singleShot(600" not in source
+    assert "singleShot(350" not in source
+    assert "singleShot(1200" not in source
+
+
+def test_embedded_controller_reuses_active_matching_process():
+    path = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview" / "canvas_embedded.py"
+    source = path.read_text(encoding="utf-8")
+    assert 'self.state in ("starting", "active")' in source
+    assert "self.engine == requested_engine" in source
+    assert "self.mode == requested_mode" in source
+
+
+def test_embedded_controller_close_does_not_use_command_file_polling():
+    root = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview"
+    embedded = (root / "canvas_embedded.py").read_text(encoding="utf-8")
+    host = (root / "canvas_embed_host.py").read_text(encoding="utf-8")
+    assert "command_path" not in embedded
+    assert "--command-file" not in embedded
+    assert "command_file" not in host
+    assert "process.kill()" in embedded
