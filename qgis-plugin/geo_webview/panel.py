@@ -2488,11 +2488,17 @@ class GeoWebViewPanel(QDockWidget):
             start = ''
             if self.lineEdit_live_cdn_value is not None:
                 start = self.lineEdit_live_cdn_value.text() or ''
+            # DontUseNativeDialog: Windows ネイティブダイアログが
+            # QGIS ウィンドウの背面へ隠れて「反応しない」状態になる
+            # (モーダルが入力を奪う)のを避け、Qt ダイアログを使う
+            # 親は self.ui(フォームクラス=QWidget でない)ではなく
+            # ドック自身を渡す。TypeError で静かに失敗するのを防ぐ
             path = QFileDialog.getExistingDirectory(
-                self.ui,
+                self,
                 QCoreApplication.translate(
                     'geo_webview', 'Select the local web/ folder'),
-                start)
+                start,
+                QFileDialog.Option.DontUseNativeDialog)
             if not path:
                 return
             if self.lineEdit_live_cdn_value is not None:

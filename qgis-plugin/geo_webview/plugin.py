@@ -2484,10 +2484,13 @@ class GeoWebView:
         try:
             from qgis.PyQt.QtWidgets import QFileDialog
             start = str(edit.text() or '')
+            # DontUseNativeDialog — panel.py 側と同じ背面隠れ対策
+            # 親は panel.ui(フォームクラス)ではなく panel(QDockWidget)
             path = QFileDialog.getExistingDirectory(
-                self.panel.ui,
+                self.panel,
                 self.tr('Select the local web/ folder'),
-                start)
+                start,
+                QFileDialog.Option.DontUseNativeDialog)
             if not path:
                 return
             edit.setText(path)
