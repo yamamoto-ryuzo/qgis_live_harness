@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.43.0
+
+- **KASC Import の PMTiles v3 仕様を Canvas と同期** — `pmtiles://` スキームを QGIS/GDAL 用に剥がして相対/絶対参照を解決し、先頭127バイトの v3 header から tileType/compression/minzoom/maxzoom を判定。MVT PMTiles は QGIS vector tile provider ではなく GDAL/OGR PMTiles driver の通常ベクターレイヤ(タイル地物展開・EPSG:3857)として取り込み、`layers=` の先頭または metadata 先頭 source layer を `|layername=`、`|option:ZOOM_LEVEL_AUTO=YES` で選択する。raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ でラスタとして開き、古い GDAL・AVIF raster・MLT・brotli 圧縮は未対応理由を警告へ明示。複数 source layer の1レイヤ化は未対応として警告する
+
 ## 4.42.1
 
 - **Open Canvas Main View の起動・終了を高速化** — 同一 engine/mode/URL で既に稼働中の open は再利用し、winId 公開・panel collapse・WebGL probe の固定待ち(600/350/1200ms)を除去。終了時は状態を持たない viewer を即時終了し、従来の graceful close timeout による 2〜3秒級の GUI ブロックを解消。report file は起動状態確立後 500ms 間隔へ下げ、ジオメトリ同期は実際にサイズ/位置が変わった時だけ Win32 `SetWindowPos`/`setGeometry` を実行し、status/report で WebGL renderer(ハードウェア加速の確認用)も取得できるようにする

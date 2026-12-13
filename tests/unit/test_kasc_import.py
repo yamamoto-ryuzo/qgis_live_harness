@@ -119,6 +119,47 @@ def test_resolve_ref(tmp_path):
         "https://a/b.geojson"
     assert ki.resolve_ref("file:///c:/d/x.geojson", "/out") == \
         "c:/d/x.geojson"
+    # pmtiles:// は Canvas/MapLibre 側スキーム。QGIS/GDAL 用に剥がして解決する
+    assert ki.resolve_ref("pmtiles://https://a/b.pmtiles", "/out") == \
+        "https://a/b.pmtiles"
+    assert ki.resolve_ref(
+        "pmtiles://canvas_data/b.pmtiles", "https://h/p/") == \
+        "https://h/p/canvas_data/b.pmtiles"
+
+
+def _write_fake_pmtiles(path, tile_type, internal_compression=0,
+                        tile_compression=0):
+    data = bytearray(127)
+    data[:7] = b"PMTiles"
+    data[7] = 3
+    data[97] = internal_compression
+    data[98] = tile_compression
+    data[99] = tile_type
+    path.write_bytes(bytes(data))
+
+
+def test_read_pmtiles_tile_type(tmp_path):
+    for tile_type in (1, 2, 5, 6):
+        p = tmp_path / "t{0}.pmtiles".format(tile_type)
+        _write_fake_pmtiles(p, tile_type)
+        assert ki._read_pmtiles_tile_type(str(p)) == tile_type
+    bad = tmp_path / "bad.pmtiles"
+    bad.write_bytes(b"not pmtiles")
+    assert ki._read_pmtiles_tile_type(str(bad)) is None
+    assert ki._read_pmtiles_tile_type(
+        str(tmp_path / "missing.pmtiles")) is None
+
+
+def test_read_pmtiles_header_info(tmp_path):
+    p = tmp_path / "compressed.pmtiles"
+    _write_fake_pmtiles(p, 1, internal_compression=2, tile_compression=4)
+    assert ki._read_pmtiles_header_info(str(p)) == {
+        "internal_compression": 2,
+        "tile_compression": 4,
+        "tile_type": 1,
+        "min_zoom": 0,
+        "max_zoom": 0,
+    }
 
 
 def test_inspect_kasc_local(tmp_path):
