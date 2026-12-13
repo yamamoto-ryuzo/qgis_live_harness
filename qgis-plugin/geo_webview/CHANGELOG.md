@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.44.8
+
+- **docs: Main View スクリーンショットをタスクバー無しの実画面へ再差替** — ユーザー提供の新キャプチャ(QGIS ウィンドウのみ・dock モードで右ドックに Cesium 3D ビュー)へ `qgis-mainview-embedded.png` を差替
+
 ## 4.44.7
 
 - **docs: Main View 埋め込みスクリーンショットをユーザー提供の実画面へ差替** — `qgis-mainview-embedded.png` を、dock モードで右側ドックに Cesium 3D ビュー(建物3D表示・コンパス・Cesium ion クレジット)が埋め込まれた現在の実稼働画面キャプチャへ差替。4.44.6 の自動キャプチャは QWidget.grab() では別プロセス埋め込みウィンドウが描画されず白く写る問題があったため、実際のスクリーンショットへ置換
