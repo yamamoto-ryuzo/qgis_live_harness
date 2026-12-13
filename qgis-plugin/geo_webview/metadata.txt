@@ -18,7 +18,8 @@ icon = icon.png
 experimental = false
 deprecated = false
 hasProcessingProvider = false
-changelog = KASC Import の排他/通常グループ分離と DEM terrain 往復 — DEM/背景図グループ末尾固定順を含む 4.42.0
+changelog = Open Canvas Main View の起動/終了高速化と二重起動・孤児プロセス防止 — 4.42.1
+	- 4.42.1: Open Canvas Main View で active 中の同一 open を再利用し二重起動を防止。winId公開/panel collapse/WebGL probe の固定待ちを除去し、close 時の graceful timeout によるGUIブロックを解消。親QGIS終了を監視して孤児 pythonw/QtWebEngine を防止し、Live sync の同期HTTPプローブをGUIスレッド外へ移動
 	- 4.42.0: KASC Import で排他グループ(//)と同名の通常グループを別ノードとして復元。DEM グループの quantized-mesh を terrain: 行で往復し、terrain:url 既登録時は重複追加せず既存 terrain ソースを再利用
 	- 4.41.0: レイヤツリー末尾を末尾から DEM→背景図(上から見て 背景図→DEM)の固定順へ正規化し、DEM が上位で通常レイヤを隠す状態を防止
 	- 4.40.1: Open Canvas Main View 埋め込みホストの意図的 try/except/pass へ # nosec B110 を付記し plugins.qgis.org Bandit BLOCKED を解消(動作変更なし)
