@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1. Open Canvas Live View ボタン | geo_webview ドキュメント</title>
+<meta name="description" content="ツールバー「Open Canvas Live View」ボタンの詳細 — 外部ブラウザ live ビュー・--app 専用ウィンドウ・2画面運用">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../style.css">
+<script src="../nav.js" defer></script>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>1. Open Canvas Live View ボタン <span class="version-badge" data-plugin-version hidden></span></h1>
+<p><a href="../index.html">geo_webview ドキュメント</a> / ツールバー</p>
+</header>
+<main>
+<section>
+<h2 id="使い方">使い方</h2>
+<p>ツールバーの <strong>Open Canvas Live View</strong> ボタン（リアルタイム3D窓口アイコン）は、
+現在の QGIS プロジェクトを <strong>外部ブラウザの常駐 live ビュー</strong>で開きます。
+<strong>エクスポートは不要</strong>で、<code>GET /live/kasc</code> がリクエストごとに現在プロジェクトから
+.kasc をオンデマンド生成するため、開いている間は常に最新の編集内容が映ります。</p>
+<h3 id="基本操作">基本操作</h3>
+<ul>
+<li>ボタンを1回押すと live ビューが開きます。Chrome/Edge が使える環境では <code>--app</code> モードの
+<strong>専用ウィンドウ</strong>（アドレスバー・タブの無いアプリ風ウィンドウ）で開き、
+見つからない場合は既定ブラウザの通常タブへフォールバックします</li>
+<li>開いた時点で live 監視（LiveSyncController）が view_active になり、以後のレイヤ編集・
+スタイル変更・ツリー変更が 1.2 秒のデバウンスで Canvas へ即時反映されます</li>
+<li>閉じるにはブラウザのウィンドウを閉じます。外部ウィンドウのため QGIS 側へ閉じた通知は
+来ませんが、監視コストはリスナー分のみで実害はありません</li>
+</ul>
+<h3 id="エンジン選択">エンジン選択</h3>
+<ul>
+<li>ツールバーボタンは <strong>Cesium 既定</strong>で開きます（Cesium は Canvas のメインエンジンで、
+3D Tiles・地形など重いコンテンツの高速表示に向きます）</li>
+<li>MapLibre / OpenLayers / Leaflet / GSI Maps / Navara で開きたい場合は、
+<strong>連携タブのエンジン選択コンボ＋ <code>Open Live View</code> ボタン</strong>を使います</li>
+<li>AI/外部制御からは bridge <code>liveView</code> の engine 引数で指定できます
+（<code>cesium/maplibre/openlayers/leaflet/gsimaps/navara</code>）</li>
+<li>エンジンの配信元は Web タブの <code>CDN:</code> コンボに従います
+（stable/unstable=ホスト版・canvas=稼働中アプリ・カスタム URL・FILE=ローカル web/ 配信）。
+Canvas アプリ未導入でもホスト版で完結します</li>
+</ul>
+<h3 id="用途">用途</h3>
+<ul>
+<li><strong>QGIS+Canvas の2画面運用</strong> — QGIS を編集・生成、Canvas を表示のメインブラウザとして使う
+運用の導線です。セカンドモニタへフル画面で置く3Dビューアに向きます</li>
+<li>3D Tiles や地形など重いコンテンツは、ブラウザのフル WebGL で高速に描画されます</li>
+<li>双方向連携（Follow 系の視点追従・選択ハイライト・Add to Canvas）や AI チャットの
+<code>/live/mcp</code> リレーは、Main View と共通です。詳しくは
+<a href="../use/1-2-Liveタブ.html">2. 連携タブ</a> を参照してください</li>
+</ul>
+</section>
+<section>
+<h2 id="設定・ツール仕様">設定・ツール仕様</h2>
+<ul>
+<li>実体は <code>plugin.py: open_external_live_view(engine)</code>。URL は <code>_live_url(engine)</code> が
+組み立てる <code>&lt;server&gt;/&lt;engine&gt;/?kasc=&lt;base&gt;/live/kasc</code> で、
+HTTP サーバー（既定 :8089）が未起動なら起動を試み、それでも無理なら警告メッセージを出します</li>
+<li><code>--app</code> モードは <code>_open_app_window()</code> が Chrome/Edge のインストールを探して起動し、
+見つからなければ <code>QDesktopServices.openUrl()</code> による既定ブラウザ起動へ退きます</li>
+<li>開くと <code>LiveSyncController.set_view_active(True)</code> が立ち、プロジェクト変更が
+<code>/live/live.json</code> の rev を進めます。Canvas はポーリングで rev 変化を検出して
+<code>/live/kasc</code> を再取得します</li>
+<li>bridge <code>liveView</code> は <code>open</code>（既定。<code>external</code> も同義）/ <code>status</code> を持ち、
+AI 制御の正規経路です</li>
+<li>生成 .kasc 内の <code>live:</code> 行で Canvas が双方向連携モードへ入ります。通常の
+WebView/Export 出力には <code>live:</code> 行を出さず、live 連携はこの明示的な Live View
+経路だけに限定されます（v4.36.0 以降）</li>
+</ul>
+</section>
+<section>
+<h2 id="関連仕様">関連仕様</h2>
+<ul>
+<li><a href="../use/1-2-Liveタブ.html">2. 連携タブ — Live / KASC</a>（起動経路・双方向連携・図6〜図9）</li>
+<li><a href="../use/1-2-Liveタブ.html#ツールバーボタン">ツールバーの2つの Canvas ビューボタン（対比表）</a></li>
+<li><a href="2-MainViewボタン.html">2. Open Canvas Main View ボタン</a></li>
+<li><a href="../use/1-1-Webタブ.html">1. Web タブ</a>（CDN コンボ・エンジン供給元）</li>
+</ul>
+</section>
+</main>
+</div>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

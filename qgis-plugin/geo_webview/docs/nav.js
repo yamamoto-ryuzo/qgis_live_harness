@@ -28,6 +28,22 @@
         ]
       },
     ]},
+    { section: 'ツールバー', items: [
+      { href: 'toolbar/1-LiveViewボタン.html', text: '1. Open Canvas Live View ボタン',
+        children: [
+          { href: 'toolbar/1-LiveViewボタン.html#基本操作', text: '1-1 基本操作' },
+          { href: 'toolbar/1-LiveViewボタン.html#エンジン選択', text: '1-2 エンジン選択' },
+          { href: 'toolbar/1-LiveViewボタン.html#用途', text: '1-3 用途' },
+        ]
+      },
+      { href: 'toolbar/2-MainViewボタン.html', text: '2. Open Canvas Main View ボタン',
+        children: [
+          { href: 'toolbar/2-MainViewボタン.html#基本操作', text: '2-1 基本操作' },
+          { href: 'toolbar/2-MainViewボタン.html#モードとエンジン', text: '2-2 モードとエンジン' },
+          { href: 'toolbar/2-MainViewボタン.html#用途', text: '2-3 用途' },
+        ]
+      },
+    ]},
     { section: 'タブ別機能', items: [
       { href: 'use/1-1-Webタブ.html', text: '1. Web タブ',
         children: [

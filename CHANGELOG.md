@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- **build-plugin-docs: "<subdir>_tabs" 形式のナビセクションを汎用サポート** —
+  NAV_SECTIONS の pages に "use_tabs" 以外にも "toolbar_tabs" 等を書けるようにし、
+  docs/<subdir>/*.html を「使い方」節の h3 子リンク付きで項目化する。
+  geo_webview docs に「ツールバー」セクション(タブ別機能の前)を追加
+
 ### Fixed
 
 - **build-plugin-zip: スキャナ設定ファイル(.bandit/.flake8/

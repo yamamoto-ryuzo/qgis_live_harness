@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.43.2
+
+- **docs: ナビに「ツールバー」セクションを新設しボタン別詳細ページを追加** — `docs/toolbar/1-LiveViewボタン.html`（外部ブラウザ live ビュー・--app 専用ウィンドウ・エンジン選択・2画面運用）と `docs/toolbar/2-MainViewボタン.html`（別プロセス埋め込み・開閉トグル・overlay/dock・panel=collapsed+compass-only・二重起動/孤児プロセス防止・高速化）を新設し、左ナビで「タブ別機能」の前に「ツールバー」セクションとして配置。ナビ生成は build-plugin-docs.py の "<subdir>_tabs" 汎用サポートで行う
+
 ## 4.43.1
 
 - **docs: ツールバーの2つの Canvas ビューボタン専用セクションを追加** — `docs/use/1-2-Liveタブ.html` に「ツールバーの2つの Canvas ビューボタン（Live View / Main View）」節を新設。Open Canvas Live View（外部ブラウザ・Chrome/Edge は --app 専用ウィンドウ・2画面運用）と Open Canvas Main View（別プロセス QtWebEngine の overlay 埋め込み・開閉トグル・panel=collapsed+compass-only・二重起動/孤児プロセス防止）の開き方・用途・エンジン指定・閉じ方の対比表と動作詳細を記述

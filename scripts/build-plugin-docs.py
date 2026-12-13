@@ -56,13 +56,16 @@ DOCS_ORDER = {
 # 切り出す(仕様書の子リンクからは除く)。
 # "use_tabs" = docs/use/*.html をファイル名順に項目化し、各項目の
 # 子リンクを「使い方」節の h3(機能名)として列挙する
-# (KASUGAI Canvas docs/use/ 準拠)。"extra" でタブ項目へ
+# (KASUGAI Canvas docs/use/ 準拠)。"<subdir>_tabs" 形式(例:
+# "toolbar_tabs")は docs/<subdir>/*.html を同じ規則で項目化する。
+# "extra" でタブ項目へ
 # 資料ページを子リンクとして追加できる(資料セクションからの移管)。
 NAV_SECTIONS = {
     "geo_webview": [
         {"section": "概要", "href": "index.html",
          "pages": ["index.html", "spec.html", "getting-started.html",
                     "architecture.html"]},
+        {"section": "ツールバー", "pages": "toolbar_tabs"},
         {"section": "タブ別機能", "pages": "use_tabs",
          "extra": {
              "1-1-Webタブ.html": ["features.html", "engines.html"],
@@ -167,16 +170,15 @@ def write_docs_nav(plugin_id: str, ddir: Path) -> None:
                 keep.append((href, text))
         page_map["spec.html"] = (name, title, keep)
 
-    # "use_tabs": docs/use/*.html をファイル名順に項目化。
-    # 子リンクは「使い方」節内の h3(機能ごとの見出し)を
+    # "use_tabs" / "<subdir>_tabs": docs/<subdir>/*.html をファイル名順に
+    # 項目化。子リンクは「使い方」節内の h3(機能ごとの見出し)を
     # "N-M <機能名>" として列挙する
-    use_items = []
-    if any(s["pages"] == "use_tabs"
-           for s in NAV_SECTIONS.get(plugin_id, [])):
-        udir = ddir / "use"
-        if udir.is_dir():
-            for i, f in enumerate(sorted(udir.glob("*.html"))):
-                rel = f"use/{f.name}"
+    def subdir_items(sub: str) -> list:
+        items = []
+        sdir = ddir / sub
+        if sdir.is_dir():
+            for i, f in enumerate(sorted(sdir.glob("*.html"))):
+                rel = f"{sub}/{f.name}"
                 src = f.read_text(encoding="utf-8")
                 # 「使い方」h2〜次の h2 までの範囲の h3 を拾う
                 seg = re.split(r'<h2\s+id="使い方"', src, maxsplit=1)
@@ -192,16 +194,26 @@ def write_docs_nav(plugin_id: str, ddir: Path) -> None:
                         children.append(
                             (f"{rel}#{m.group(1)}",
                              f"{i + 1}-{j + 1} {text}"))
-                use_items.append((rel, _page_title(f), children))
+                items.append((rel, _page_title(f), children))
+        return items
+
+    # "use_tabs" と同型のサブディレクトリ列挙を必要とするセクション
+    # ("use_tabs" 自身と "<subdir>_tabs" 形式)をまとめて収集する
+    subdir_item_map = {}
+    for s in NAV_SECTIONS.get(plugin_id, []):
+        m = re.match(r"^(\w+)_tabs$", str(s["pages"]))
+        if m and s["pages"] != "spec_tabs":
+            subdir_item_map[s["pages"]] = subdir_items(m.group(1))
+    use_items = subdir_item_map.get("use_tabs", [])
 
     groups = []
     for sec in NAV_SECTIONS.get(plugin_id, []):
         if sec["pages"] == "spec_tabs":
             items = [(h, t, []) for h, t in tab_items]
-        elif sec["pages"] == "use_tabs":
+        elif isinstance(sec["pages"], str) and sec["pages"] in subdir_item_map:
             # "extra": タブ項目へ資料ページを子リンクとして追加する
             items = []
-            for rel, title, children in use_items:
+            for rel, title, children in subdir_item_map[sec["pages"]]:
                 fname = rel.rsplit("/", 1)[-1]
                 for extra in sec.get("extra", {}).get(fname, []):
                     if extra in page_map:
