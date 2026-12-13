@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.44.5
+
+- **docs: ツールバー概要ページへ「必要なシステム」節を追加** — Live View / Main View それぞれの動作要件を対比表で整理: Live View は WebGL 対応ブラウザのみで OS 不問・追加インストール不要、Main View は Windows 限定で QGIS 同梱 Python(PyQt6/QtWebEngine・通常は既定で揃う)と WebGL 対応 GPU が必要。既定(stable)ではインターネット経由の CDN ホスト版エンジンで動き Canvas アプリのインストールは不要であること、閉鎖網/オフライン・V5 ローカル連携・canvas モードでは切替やインストールが必要なこと、Canvas タブの CDN: コンボ(4.44.0 追加)での切替方法を明記
+
 ## 4.44.4
 
 - **fix: CDN 参照ボタンを押してもフォルダ選択ダイアログが開かない問題を修正** — 根本原因はダイアログの親に `self.ui`（uic フォームクラス=QWidget ではない）を渡していたため TypeError でコンストラクタが失敗し、例外が静かに飲まれて無反応になっていたこと。親をドック自身（panel）へ修正し、あわせて Windows ネイティブダイアログが背面へ隠れる症例対策として `DontUseNativeDialog` を指定。Web タブ・Canvas タブ両方の参照ボタンが対象

@@ -57,6 +57,25 @@
 <tr><td>表示スタイル</td><td>アドレスバー無しの専用ウィンドウ</td><td>QGISキャンバス位置への重ね合わせ</td></tr>
 <tr><td>主な用途</td><td>画面共有・常時3D確認・プレゼン</td><td>2D/3Dの手早く頻繁な切替</td></tr>
 </table>
+<h3 id="必要なシステム">必要なシステム</h3>
+<p>3D画面はエンジン（描画プログラム）を <strong>CDN ホスト版</strong>から取得して動くのが既定です。
+供給元は <strong>Canvas タブ（または Web タブ）の <code>CDN:</code> コンボ</strong>でいつでも切り替えられます。</p>
+<table>
+<tr><th>項目</th><th><img src="../images/icon_live_view.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:4px">Live View（別ウィンドウ）</th><th><img src="../images/icon_main_view.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:4px">Main View（QGIS埋め込み）</th></tr>
+<tr><td>OS</td><td>不問（Windows / macOS / Linux）</td><td><strong>Windows 限定</strong>（QGIS 内への埋め込みに Windows の仕組みを使うため）</td></tr>
+<tr><td>表示に使うもの</td><td>WebGL 対応ブラウザ（Chrome / Edge 推奨。無ければ既定ブラウザ）</td><td>QGIS 同梱の Python（PyQt6 + QtWebEngine。通常の QGIS インストールなら既定で揃っています）＋ WebGL が使える GPU/ドライバ</td></tr>
+<tr><td>KASUGAI Canvas のインストール</td><td colspan="2"><strong>既定では不要</strong> — CDN ホスト版（stable）をブラウザ等が直接読み込むため、<strong>インターネット接続</strong>があれば動きます</td></tr>
+</table>
+<ul>
+<li><strong>インターネット接続</strong> — 既定（<code>stable</code>）ではエンジンを GitHub Pages の CDN から取得するため必要です。
+データ自体は geo_webview の内蔵サーバ（localhost）から供給されます</li>
+<li><strong>KASUGAI Canvas のインストールが必要・有用な場合</strong>:
+閉鎖網・オフライン環境で使いたい場合（<code>CDN:</code> を <code>custom</code>＋ローカル web/ フォルダ、または <code>canvas</code> に切替）、
+rclone クラウドストレージ連携やローカルファイル保存などのアプリ版（V5）だけの機能を使いたい場合、
+アプリ一体運用（<code>canvas</code> モード）を明示的に選ぶ場合です</li>
+<li><strong>CDN コンボの選択肢</strong> — <code>stable</code>（安定版・既定）/ <code>unstable</code>（開発版）/
+<code>canvas</code>（稼働中の Canvas アプリ）/ <code>custom</code>（自前ホストの URL またはローカル web/ フォルダ。値入力欄の参照ボタンでフォルダを選べます）</li>
+</ul>
 <h3 id="こんな場面に">こんな場面に</h3>
 <table>
 <tr><th>場面</th><th>3D画面の役割</th></tr>
