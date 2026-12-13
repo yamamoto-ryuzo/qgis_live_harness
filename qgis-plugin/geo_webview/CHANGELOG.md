@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.43.6
+
+- **docs: ツールバー概要ページにデモ動画を追加** — `docs/images/qgis-3d-screen-live.mp4`（QGISの3D画面: 2D編集を即座に立体化する仕組み）をガイド画像（図1）の直下へ動画1として掲載。controls/muted/playsinline で index.html のデモ動画と同じ再生仕様
+
 ## 4.43.5
 
 - **docs: ツールバー概要ページにガイド画像とモード比較表を追加** — `docs/images/qgis-3d-screen-guide.jpg`（QGIS 3D画面機能 完全ガイドのインフォグラフィック）を概要ページ冒頭へ図1として掲載し、「はじめかた」へ Live View/Main View の機能比較表（最適な環境・表示スタイル・主な用途）を追加
