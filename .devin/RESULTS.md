@@ -4,6 +4,17 @@
 
 ## 現在の引き継ぎ(2026-12-13)
 
+### 公開作業(2026-12-13 4.42.1 完了)
+
+最終更新: 2026-12-13T12:37:51+09:00
+
+- **Harness/Canvas push 完了**。Harness は metadata changelog 更新 commit `8654d02b chore(geo_webview): 4.42.1のmetadata changelogを更新` まで含め `origin/master` へ push 済み。対象には Open Canvas 高速化 `6096fcb3`、完了監査 `a748c919`、ESET 検証 `b4c60bc4` / `f01a859d`、queue 監査 `bb7355d7` を含む。Canvas は `fbeab954 chore(devin): 解決済みqueue課題の状態を整合` を `origin/main` へ push 済み
+- **geo_webview 4.42.1 配布 ZIP 作成済み**。ZIPビルド直前の検査は geo_webview ディレクトリで flake8 rc=0、bandit HIGH rc=0、detect-private-key/detect-secrets Passed、Qt6 checker `Start Logs` のみ/指摘0件。`python scripts/build-plugin-zip.py geo_webview` はチェック通過で `dist/geo_webview-4.42.1.zip` を生成。48 files / 889506 bytes / sha256 `8fc4ee311b70f6c717b04654ac05fea5f6b7a35989c966207fc65c3ab6146b35`。ZIP内 metadata は `version = 4.42.1`、changelog 行も 4.42.1。`.bandit` / `.flake8` / `.secrets.baseline` は非同梱
+- **plugins.qgis.org アップロード完了**。ユーザー提供の Bearer token で API upload は HTTP 201、version_id `40125`、初期 `validation_status=validating`。その後 `https://plugins.qgis.org/plugins/geo_webview/version/4.42.1/download/` から HTTP 200 / 889506 bytes で再取得でき、sha256 がローカル ZIP と完全一致。plugins.qgis.org の docs 上 Validating は download 不可のため、security validation を通り downloadable な状態と判定。version JSON API は既知どおり 404 で、scan detail は作者ログイン済みブラウザの Security Scan タブでしか確認できない。`Approved=no` はスタッフレビュー外部待ちであり、作者・自動化では完了不可
+- **kasugai_qgis 2.9.8 full update 公開完了**。`python run.py --sync-plugins` で geo_webview 4.42.0→4.42.1 を同期(他8プラグイン差分なし)。`CHANGELOG.md` 更新後 `python run.py --bump 2.9.8 --full-update` が成功。commit `1061c92 release: 2.9.8`、tag `v2.9.8`、push 済み。`python run.py --tag` が GitHub Pages `update.json` version `2.9.8` / `full=true` を確認済み。同梱 metadata は `download/profiles/QGIS4/profiles/geo_custom/python/plugins/geo_webview/metadata.txt` で `version = 4.42.1`。生成物 sha256: setup.exe `3780e4700c2062f8a993f53dc9fe45a7bbe9ba4c7f93e5980d28aecfa45584fe`、update.exe `7c7942fc8303166a557516c8c9d376de239eb42766826381c0a4fcf1d853f422`、zip `6ac49ccf1fdc4d95053752f302419ffe6ef2135109cbcb7ec2f795ac808f5e2c`
+- **公開対象外のまま残すもの**。旧生成物 `dist/geo_webview-4.39.0.zip` / `dist/geo_webview-4.39.1.zip` / `dist/geo_webview-4.42.0.zip` は untracked のまま。新規 `dist/geo_webview-4.42.1.zip` も配布生成物として untracked。削除はユーザー判断。kasugai_qgis の `.devin/` は実行管理用の未追跡ディレクトリでコミット対象外
+- **queue/running 確認**。公開記録前に `python -m task_queue list --repo <repo> --json` を確認し、Harness/Canvas/kasugai_qgis いずれも inbox/ready/running/needs_user/blocked/deferred は 0 件。グローバル queue の kasugai_devin 側 ready/needs_user/deferred は本公開作業と無関係な別課題
+
 ### 完了済み(今セッション確定)
 
 - **geo_webview 4.40.1 を公開アップロード済み**。4.40.0 が plugins.qgis.org のサイトスキャンで BLOCKED となった原因は、Open Canvas Main View 追加ファイルの意図的 `try/except/pass` 23箇所に inline `# nosec B110` が無かったこと。`canvas_embed_host.py` / `canvas_embedded.py` へ付記し、metadata/CHANGELOG を 4.40.1 化。Harness commit `ca4cfe89` push 済み
