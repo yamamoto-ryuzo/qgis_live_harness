@@ -55,6 +55,29 @@ live Canvas へオンデマンド追加</li>
 </ul>
 </section>
 <section>
+<h2 id="ツールバーボタン">ツールバーの2つの Canvas ビューボタン（Live View / Main View）</h2>
+<p>ツールバーには live ビューを開くボタンが2つ並びます。どちらも同じ <code>GET /live/kasc</code>
+（リクエストごとに現在プロジェクトから .kasc をオンデマンド生成。<strong>エクスポート不要</strong>）の
+双方向 live 連携へ入り、エンジン供給元はどちらも Web タブの <code>CDN:</code> コンボに従います。
+違いは<strong>開き方と用途</strong>です。QGIS 4.x は Qt Quick Software 描画強制（QTBUG-139109 対策）により
+QGIS 内蔵 WebEngine で WebGL が使えないため、外部ブラウザで開くか、別プロセスの WebEngine を
+埋め込むか、という2つの回避策がそのまま2つのボタンに対応しています。</p>
+<table>
+<tr><th></th><th>Open Canvas Live View</th><th>Open Canvas Main View</th></tr>
+<tr><td>開き方</td><td>外部ブラウザで開く。Chrome/Edge があれば <code>--app</code> モードの専用ウィンドウ（アドレスバー・タブ無しのアプリ風）、無ければ既定ブラウザ</td><td>別 Python プロセスで QtWebEngine を起動し、そのネイティブウィンドウを QGIS の 2D キャンバス位置へ overlay 埋め込み</td></tr>
+<tr><td>見た目</td><td>QGIS とは別ウィンドウ。<strong>QGIS+Canvas の2画面運用</strong>（セカンドモニタへのフル画面ビューア向け）</td><td>QGIS のメイン画面に埋め込まれたように見える。<strong>QGIS 画面内で3Dを確認するメインビュー運用</strong>向け</td></tr>
+<tr><td>WebGL</td><td>ブラウザのフル WebGL（Cesium の3D Tiles・地形も高速）</td><td>別プロセス化により QGIS 内蔵 WebEngine の WebGL 制限を回避して描画</td></tr>
+<tr><td>エンジン</td><td>既定 Cesium。エンジンを選ぶには連携タブのエンジン選択コンボ＋<code>Open Live View</code> ボタン、または bridge <code>liveView</code> の engine 引数を使う</td><td>既定 Cesium・overlay モード。bridge <code>canvasMainView</code> では engine（cesium/maplibre/openlayers/leaflet/gsimaps/navara）と mode（overlay/dock=右ドック埋め込み）を指定できる</td></tr>
+<tr><td>閉じ方</td><td>ブラウザのウィンドウを閉じる（外部ウィンドウのため QGIS 側へ閉じた通知は来ない。開いた時点で live 監視が view_active になり、以後ブラウザを閉じても監視コストはリスナー分のみ）</td><td>もう一度同じボタンを押す（開閉トグル）。bridge <code>canvasMainView</code> の <code>close</code>/<code>status</code> でも操作・確認できる</td></tr>
+</table>
+<ul>
+<li><strong>Open Canvas Main View の動作詳細</strong> — QGIS 本体のドック・パネルは隠しません。表示領域を広げるため、埋め込んだ Canvas 本体のレイヤパネルだけを <code>panel=collapsed</code> 付き URL で最小化して開き、ナビゲーションツールバーは <code>compass-only</code>（方位コンパス＋最小化ボタン）に留めます。overlay モードでは下にある QGIS 2D キャンバスの描画のみ一時停止し、閉じると元の描画状態へ戻ります</li>
+<li><strong>二重起動の防止</strong> — 同一 engine/mode/URL で既に稼働中なら新規プロセスを起こさず再利用します</li>
+<li><strong>孤児プロセスの防止</strong> — 埋め込みホストは親 QGIS の PID を監視し、QGIS のクラッシュ・強制終了時には残らず自動終了します</li>
+<li><strong>共通</strong> — どちらで開いても双方向連携（編集の即時反映・Follow 系の視点追従・選択ハイライト・Add to Canvas・AI チャットの <code>/live/mcp</code> リレー）は同一です。Follow 系の制御は連携タブのチェックボックス（QSettings が正）を共有します</li>
+</ul>
+</section>
+<section>
 <h2 id="live-タブ">設定・ツール仕様</h2>
 <p>連携タブ（<code>panel.py: _build_live_tab</code> / <code>_build_kasc_import_group</code> で動的生成、Web タブの直後に挿入）は
 <strong>Canvas Live</strong> グループと <strong>KASC Import (.kasc → QGIS)</strong> グループを持ち、

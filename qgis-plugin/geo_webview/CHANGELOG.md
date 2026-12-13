@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.43.1
+
+- **docs: ツールバーの2つの Canvas ビューボタン専用セクションを追加** — `docs/use/1-2-Liveタブ.html` に「ツールバーの2つの Canvas ビューボタン（Live View / Main View）」節を新設。Open Canvas Live View（外部ブラウザ・Chrome/Edge は --app 専用ウィンドウ・2画面運用）と Open Canvas Main View（別プロセス QtWebEngine の overlay 埋め込み・開閉トグル・panel=collapsed+compass-only・二重起動/孤児プロセス防止）の開き方・用途・エンジン指定・閉じ方の対比表と動作詳細を記述
+
 ## 4.43.0
 
 - **KASC Import の PMTiles v3 仕様を Canvas と同期** — `pmtiles://` スキームを QGIS/GDAL 用に剥がして相対/絶対参照を解決し、先頭127バイトの v3 header から tileType/compression/minzoom/maxzoom を判定。MVT PMTiles は QGIS vector tile provider ではなく GDAL/OGR PMTiles driver の通常ベクターレイヤ(タイル地物展開・EPSG:3857)として取り込み、`layers=` の先頭または metadata 先頭 source layer を `|layername=`、`|option:ZOOM_LEVEL_AUTO=YES` で選択する。raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ でラスタとして開き、古い GDAL・AVIF raster・MLT・brotli 圧縮は未対応理由を警告へ明示。複数 source layer の1レイヤ化は未対応として警告する
