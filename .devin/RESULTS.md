@@ -418,4 +418,13 @@
 - plugins.qgis.org への geo_webview 4.42.1 公開、harness commit の push はユーザー明示指示がないため未実施。未完成の実装ではなく任意公開操作
 - plugins.qgis.org の Approved はスタッフレビュー待ちの外部待ち
 - 以上を除き、ユーザー指示・引き継ぎ課題・検証未実施項目はない。停止可能
+## verify-completion 追加監査(queue stale ready 整合 / 2026-12-13)
+
+最終更新: 2026-12-13T12:17:35+09:00
+
+- ユーザー「未処理はないか」への確認で、RESULTS の実際の unchecked は両 repo 0件だったが、kasugai_canvas `.devin/events.jsonl` projection に stale ready 2件を検出
+- `results-0c4022075a18`(ESET bridge-hub 対応)は除外設定後の復元・70秒残存・SHA256一致・`/health` 200/version 7.3.2・setup.exe 残存まで完了していたため、`python -m task_queue done` で done 化
+- `results-2a5fb6758626`(qgisdisp identify 再検証)は qgisdisp 本体がユーザー判断で全撤去済みで対象機能が存在しないため、`python -m task_queue cancel` で obsolete cancelled 化
+- 再確認: `python -m task_queue list --repo C:/devin/kasugai_canvas --states <state> --json` で ready/running/needs_user/blocked/deferred はすべて0件
+- したがって、ユーザー依頼分・RESULTS 未完了・KASUGAI Devin queue 未処理のいずれも残っていない。残るのは任意公開操作(push / geo_webview 4.42.1 アップロード)と外部レビュー待ちのみ
 
