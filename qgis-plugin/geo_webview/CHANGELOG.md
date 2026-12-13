@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.43.3
+
+- **docs: ツールバー概要ページを追加** — `docs/toolbar/0-概要.html` を新設。Open Canvas Live View / Open Canvas Main View を「QGIS に3D Tiles等の3D表示画面を追加する特別なボタン」として位置づけ、特別なボタンである理由（重い3Dコンテンツの高速表示メインブラウザ・エクスポート不要のlive接続・QGIS 4.x WebGL制限の回避）、利便性の整理表（ワンクリック3D化・編集即時反映・2運用スタイル・視点双方向追従・選択/追加連携・AI操作・アプリ未導入でも動作）、使い分け表、QGISネイティブ3D View との棲み分け、構成図（図T-1）を記述。両ボタンページからの相互リンクも追加
+
 ## 4.43.2
 
 - **docs: ナビに「ツールバー」セクションを新設しボタン別詳細ページを追加** — `docs/toolbar/1-LiveViewボタン.html`（外部ブラウザ live ビュー・--app 専用ウィンドウ・エンジン選択・2画面運用）と `docs/toolbar/2-MainViewボタン.html`（別プロセス埋め込み・開閉トグル・overlay/dock・panel=collapsed+compass-only・二重起動/孤児プロセス防止・高速化）を新設し、左ナビで「タブ別機能」の前に「ツールバー」セクションとして配置。ナビ生成は build-plugin-docs.py の "<subdir>_tabs" 汎用サポートで行う

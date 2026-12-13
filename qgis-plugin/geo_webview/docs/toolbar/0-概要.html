@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0. 概要 — 3D表示画面を追加するボタン | geo_webview ドキュメント</title>
+<meta name="description" content="geo_webview ツールバー概要 — QGIS に3D Tiles等の3D表示画面を追加する特別なボタン（Open Canvas Live View / Open Canvas Main View）の利便性整理">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../style.css">
+<script src="../nav.js" defer></script>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>ツールバー概要 — QGIS に3D表示画面を追加するボタン <span class="version-badge" data-plugin-version hidden></span></h1>
+<p><a href="../index.html">geo_webview ドキュメント</a> / ツールバー</p>
+</header>
+<main>
+<section>
+<h2 id="使い方">使い方</h2>
+<p>geo_webview のツールバーに並ぶ <strong>Open Canvas Live View</strong> と
+<strong>Open Canvas Main View</strong> は、単なるビュー起動ボタンではありません。
+<strong>QGIS に3D Tiles・地形・3D対応の地図を表示する専用画面を追加する特別なボタン</strong>です。</p>
+<h3 id="特別なボタンである理由">特別なボタンである理由</h3>
+<ul>
+<li><strong>QGIS 本体だけでは難しい3D表示を実用にする</strong> — 大規模な 3D Tiles（建物群・写真測量モデル）や
+地形ドレープをブラウザのフル WebGL で高速に描画します。KASUGAI Canvas は QGIS の
+Web 配布プレーヤーに留まらず、<strong>重いコンテンツの高速表示メインブラウザ</strong>として機能します
+（<strong>QGIS=編集・生成 / Canvas=表示</strong>の分業）</li>
+<li><strong>エクスポート不要の live 接続</strong> — ボタンを押すだけで、現在の QGIS プロジェクトが
+<code>GET /live/kasc</code> のオンデマンド生成でそのまま3D表示画面になります。
+編集・スタイル変更・レイヤ操作は 1.2 秒のデバウンスで即時反映され、出力操作は一切不要です</li>
+<li><strong>QGIS 4.x の WebGL 制限を回避</strong> — QGIS 4.x は Qt Quick Software 描画強制のため
+QGIS 内蔵 WebEngine では WebGL が使えません。2つのボタンは「外部ブラウザで開く」
+「別プロセスを埋め込む」という2つの方法でこの制限を回避し、QGIS と一体の3D表示を実現しています</li>
+</ul>
+<h3 id="利便性の整理">利便性の整理</h3>
+<table>
+<tr><th>利便性</th><th>内容</th></tr>
+<tr><td><strong>ワンクリック3D化</strong></td><td>エクスポート・変換・サーバー準備なしで、ボタン1回で現在プロジェクトが3D表示画面になる</td></tr>
+<tr><td><strong>編集の即時反映</strong></td><td>レイヤ編集・スタイル変更・ツリー変更が自動で Canvas へ反映。保存・再出力の手間がない</td></tr>
+<tr><td><strong>重い3Dコンテンツが速い</strong></td><td>3D Tiles・地形（quantized-mesh）・多数地物をブラウザのハードウェア WebGL で描画。Cesium を主軸に MapLibre/OpenLayers/Leaflet/GSI Maps/Navara へ切替可能</td></tr>
+<tr><td><strong>2つの運用スタイル</strong></td><td>外部ブラウザで2画面運用（Live View）か、QGIS 画面内へ埋め込み（Main View）かを場面で選べる</td></tr>
+<tr><td><strong>視点が双方向で追従</strong></td><td>QGIS キャンバス → Canvas カメラ、Canvas 視点 → QGIS キャンバスの追従を切替できる。編集中の場所を3Dで見失わない</td></tr>
+<tr><td><strong>選択・追加の連携</strong></td><td>QGIS の選択地物を Canvas でハイライト。任意のベクターレイヤを Add to Canvas で3D画面へ追加できる</td></tr>
+<tr><td><strong>AI から操作できる</strong></td><td>Canvas の AI チャットが Live Driver のツール（pyeval・bridge_call 等）を /live/mcp リレー経由で使える。bridge liveView/canvasMainView で AI・外部アプリからの開閉制御も可能</td></tr>
+<tr><td><strong>アプリ未導入でも動く</strong></td><td>エンジン供給元は CDN ホスト版（stable/unstable）を選べば KASUGAI Canvas アプリ未インストールでも完結。社内閉鎖網ではローカル web/ 配信も可</td></tr>
+</table>
+<h3 id="使い分け">使い分け</h3>
+<table>
+<tr><th>場面</th><th>推奨</th></tr>
+<tr><td>セカンドモニタへ3D画面をフル表示して編集する</td><td><a href="1-LiveViewボタン.html">Open Canvas Live View</a>（外部ブラウザ・2画面運用）</td></tr>
+<tr><td>1つの画面で QGIS キャンバスの位置に3Dを重ねたい</td><td><a href="2-MainViewボタン.html">Open Canvas Main View</a>（埋め込み overlay）</td></tr>
+<tr><td>3D画面をドックとして常駐させたい</td><td>bridge <code>canvasMainView</code> の <code>mode=dock</code>（右ドック埋め込み）</td></tr>
+<tr><td>QML スタイルの再現確認・2D中心の確認</td><td>どちらでも可。MapLibre/OpenLayers/Leaflet 系エンジンは連携タブのコンボか bridge で選択</td></tr>
+</table>
+<p><strong>QGIS ネイティブ 3D View との棲み分け</strong> — QGIS 本体の 3D View も
+<code>cesiumtiles</code>/<code>quantizedmesh</code> レイヤを表示できますが、
+大規模 3D Tiles の描画性能はブラウザのフル WebGL が有利で、
+通常の 3D Tiles メッシュへの直接ドレープは QGIS 4.4 では未対応です。
+詳しくは <a href="../use/1-2-Liveタブ.html">2. 連携タブ</a> の KASC Import 仕様を参照してください。
+ネイティブ 3D View は QGIS 内で完結したい簡易確認、Canvas ビューは本格的な3D表示・確認作業の
+メイン画面という棲み分けを推奨します。</p>
+</section>
+<section>
+<h2 id="設定・ツール仕様">設定・ツール仕様</h2>
+<p><strong>図T-1. 2つのボタンと3D表示画面の構成</strong> — どちらのボタンも同じ
+<code>/live/kasc</code>（オンデマンド生成）へ接続し、違いは表示画面の作り方だけです。</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph TB["ツールバー（3D表示画面を追加するボタン）"]
+        LV["Open Canvas Live View"]
+        MV["Open Canvas Main View"]
+    end
+    LV --&gt;|"外部ブラウザ&lt;br/&gt;（Chrome/Edge は --app 専用ウィンドウ）"| EXT["2画面運用&lt;br/&gt;フル WebGL"]
+    MV --&gt;|"別プロセス QtWebEngine の&lt;br/&gt;native window を埋め込み"| EMB["QGIS 画面内 overlay/dock&lt;br/&gt;WebGL 制限を回避"]
+    EXT --&gt; KASC["GET /live/kasc&lt;br/&gt;現在プロジェクトから毎回生成&lt;br/&gt;（エクスポート不要）"]
+    EMB --&gt; KASC
+    KASC --&gt; SYNC["双方向 live 連携&lt;br/&gt;編集即時反映・視点追従・選択・Add to Canvas"]
+    classDef live fill:#fff3e0,stroke:#e65100,color:#bf360c;
+    class KASC,SYNC live;</code></pre>
+<ul>
+<li>両ボタンとも <code>&lt;engine&gt;/?kasc=&lt;base&gt;/live/kasc</code> を開くだけで、
+生成される .kasc の各行は live API（:8089）の URL を指し、データ・スタイル・描画は
+すべてオンデマンドで供給されます</li>
+<li>ツールバーボタンは Cesium 既定。他エンジンは連携タブのエンジン選択コンボか
+bridge <code>liveView</code> / <code>canvasMainView</code> で指定します</li>
+<li>エンジン供給元は Web タブの <code>CDN:</code> コンボ（stable/unstable=ホスト版・
+canvas=稼働中アプリ・カスタム URL・FILE=ローカル web/ 配信）に従います</li>
+</ul>
+</section>
+<section>
+<h2 id="関連仕様">関連仕様</h2>
+<ul>
+<li><a href="1-LiveViewボタン.html">1. Open Canvas Live View ボタン</a> — 外部ブラウザ・2画面運用の詳細</li>
+<li><a href="2-MainViewボタン.html">2. Open Canvas Main View ボタン</a> — 埋め込みビューの詳細</li>
+<li><a href="../use/1-2-Liveタブ.html#ツールバーボタン">ツールバーの2つの Canvas ビューボタン（対比表）</a></li>
+<li><a href="../use/1-2-Liveタブ.html">2. 連携タブ — Live / KASC</a>（双方向連携の詳細仕様・図6〜図9）</li>
+</ul>
+</section>
+</main>
+</div>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>
