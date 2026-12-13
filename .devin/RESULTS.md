@@ -47,11 +47,11 @@
 - ZIP検査: metadata version=4.42.0、`.bandit`/`.flake8`/`.secrets.baseline` 非同梱、`kasc_import.py` に末尾固定順正規化と terrain reuse 実装、`kasugai_export.py` に DEM terrain skip と排他親判定実装を同梱
 - ドキュメント: geo_webview `CHANGELOG.md` / `metadata.txt` / `README.md` / `SPEC.md` / `docs/spec.html` / `docs/use/1-1-Webタブ.html` / `docs/use/1-2-Liveタブ.html` / `skills/webgis-import.md` / `skills/webgis-convert.md` を 4.42.0 仕様へ更新済み
 
-### 残り(公開作業)
+### 公開作業(2026-12-13 完了)
 
-- Harness commit/push はこれから実施
-- plugins.qgis.org アップロードはトークン認証が必要。アップロード後の承認はスタッフレビュー外部待ち
-- kasugai_qgis 同梱更新を行う場合は `python run.py --sync-plugins` + `--bump X.Y.Z --full-update` が必要
+- Harness commit/push: `c39c2a8d feat(geo_webview): KASC排他グループ分離とDEM terrain往復を追加` を `origin/master` へ push 済み
+- plugins.qgis.org upload: HTTP 201 / version_id `40121` / initial validation_status `validating`。直後に download URL から ZIP を再取得し、HTTP 200・887804 bytes・sha256 `1361dc4c4da5cc798d686668b1203bb7e76a008e176e5e7e50e84c8f5ac4f762` でローカル `dist/geo_webview-4.42.0.zip` と完全一致を確認。すなわち security validation を通り downloadable な状態。`Approved` はスタッフレビュー外部待ち
+- kasugai_qgis 同梱更新: `python run.py --sync-plugins` で geo_webview 4.40.1→4.42.0 を同期。`CHANGELOG.md` 更新後 `python run.py --bump 2.9.7 --full-update` が成功し、commit `2f2e7fb` / tag `v2.9.7` / push 済み。GitHub Pages `update.json` が version `2.9.7` / `full=true` になったことを `python run.py --tag` の Pages 確認で検証済み
 
 ## 完了課題(2026-12-13 DEM/背景図グループ順)
 
