@@ -774,7 +774,7 @@ def _memory_layer_from_ogr(fields, feats, name):
 
 def _build_vector(item, base, warnings):
     """ベクター行 → (QgsVectorLayer, src_desc)。不可時 None。"""
-    from qgis.core import QgsVectorLayer
+    from qgis.core import QgsDataSourceUri, QgsVectorLayer
     t = item["type"]
     ref = resolve_ref(item["url"], base)
     o = item["opts"]
@@ -819,6 +819,28 @@ def _build_vector(item, base, warnings):
                     "{0}: リモートCSVはogr経由(列解釈は限定的)".format(
                         leaf))
     elif t == "wfs":
+        # QGIS WFS プロバイダURI(url=/typename=/version=/srsname=)で
+        # 取り込む。OGR "WFS:"+URL 形式は providerType()=ogr になる
+        # ため kasugai_export._wfs_ref が uri.param('typename') を
+        # 取れず、再エクスポート時は変換フォールバックへ落ちて
+        # wfs: 行として往復しない。typename= は必須
+        # (typenames=/layer=/name= は Canvas 側と同じ別名)
+        typename = (o.get("typename") or o.get("typenames")
+                    or o.get("layer") or o.get("name"))
+        if typename:
+            uri = QgsDataSourceUri()
+            uri.setParam("url", ref)
+            uri.setParam("typename", str(typename))
+            ver = str(o.get("version") or "")
+            if re.match(r"\d", ver):
+                uri.setParam("version", ver)
+            if o.get("srsname"):
+                uri.setParam("srsname", str(o["srsname"]))
+            src = uri.uri()
+            return QgsVectorLayer(src, leaf, "WFS"), src
+        warnings.append(
+            "{0}: typename= 未指定のため WFS プロバイダを使わず "
+            "OGR 経由(wfs: 行としては往復しない)".format(leaf))
         src = "WFS:" + ref
     else:
         # geojson/layer/geoparquet/parquet/flatgeobuf/fgb/shp/kml/kmz/
@@ -1205,12 +1227,12 @@ def _apply_common(layer, item, base, warnings, tmp_files):
     #   (wms/wmts/pmtiles では適用済み)
     # - tilesize= は wmts 以外(wmts では tileDimensions として適用・
     #   再送出済み。xyz/base/mvt/pmtiles/wms では未適用)
-    # - layer= は wmts 以外(wmts では layers として適用・再送出済み。
-    #   wfs: では typename= の別名)
+    # - layer= は wmts・wfs 以外(wmts では layers として、wfs では
+    #   typename= の別名として適用・再送出済み)
     # - minzoom=/maxzoom= は wms/wmts のみ(xyz/tile/base/mvt/pmtiles
     #   では zmin/zmax として適用済み)
-    # - version= は wms 以外(wms では適用・再送出済み。wfs: では
-    #   GetFeature の version=)
+    # - version= は wms・wfs 以外(適用・再送出済み。wfs: では
+    #   GetFeature の version= として URI へ適用済み)
     # - table= は gpkg/geopackage 以外(gpkg では layername として
     #   適用・再送出済み。duckdb: でも受付)
     _itype = item.get("type")
@@ -1218,14 +1240,24 @@ def _apply_common(layer, item, base, warnings, tmp_files):
     if _itype == "mvt":
         _conditional_keys += ["layers", "srclayers", "sourcelayers"]
     if _itype != "wmts":
-        _conditional_keys += ["tilesize", "layer"]
+        _conditional_keys += ["tilesize"]
+    if _itype not in ("wmts", "wfs"):
+        _conditional_keys += ["layer"]
     if _itype in ("wms", "wmts"):
         _conditional_keys += ["minzoom", "maxzoom"]
-    if _itype != "wms":
+    if _itype not in ("wms", "wfs"):
         _conditional_keys += ["version"]
     if _itype not in ("gpkg", "geopackage"):
         _conditional_keys += ["table"]
     _keep_keys = _canvas_only_keys + tuple(_conditional_keys)
+    if _itype == "wfs":
+        # wfs: 行は typename= 系(typenames=/layer=/name= の別名含む)
+        # ・version=・srsname= を WFS プロバイダURIへ適用済みで、
+        # 再送出は kasugai_export._wfs_ref が URI から行う。
+        # 保持すると二重送出になるため対象外とする
+        _keep_keys = tuple(
+            k for k in _keep_keys
+            if k not in ("typename", "typenames", "name", "srsname"))
     try:
         # Cesium のタイル系オプションは key === "maxZoom" のように
         # 大文字小文字を区別してパースするため、正規綴り(camelCase)で

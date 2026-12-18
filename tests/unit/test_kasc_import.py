@@ -833,12 +833,16 @@ def test_apply_common_mvt_layers_kept_only_for_mvt():
 
 
 def test_apply_common_preserves_wfs_and_encoding_keys():
-    """wfs:/gml:/polyline: 行の Canvas 側オプションも kasugai_opts へ保持する。
+    """wfs:/gml:/polyline: 行の Canvas 側オプションの保持規則。
 
-    shared/vector-load.js が受け付ける WFS GetFeature クエリ
-    (typename=/count=/srsname=/cql_filter=/outputformat= 等)と
-    polyline: の factor=/geometrylayout=/layout=・gml: の axisorder= は
-    QGIS 側で未適用のため保持対象。
+    shared/vector-load.js が受け付ける WFS GetFeature クエリのうち、
+    typename= 系(typename/typenames/name 別名)・version=・srsname= は
+    QGIS WFS プロバイダURIへ適用済みで _wfs_ref が再送出するため
+    保持しない(二重送出防止)。それ以外のクエリオプション
+    (count=/maxfeatures=/paging=/startindex=/cql_filter=/
+    propertyname=/outputformat= 等)は QGIS 側で未適用のため
+    保持対象。polyline: の factor=/geometrylayout=/layout=・
+    gml: の axisorder= も保持対象。
     """
     layer = _FakeMapLayer()
     ki._apply_common(
@@ -853,12 +857,14 @@ def test_apply_common_preserves_wfs_and_encoding_keys():
                   "outputformat": "geojson"}},
         "", [], [])
     kept = set((layer.customProperty("kasugai_opts") or "").split())
-    for tok in ("typename=ns:road", "typenames=ns:a", "name=ns:b",
-                "count=10", "maxfeatures=20", "paging=auto",
-                "startindex=5", "srsname=EPSG:3857", "cql_filter=a=1",
+    for tok in ("count=10", "maxfeatures=20", "paging=auto",
+                "startindex=5", "cql_filter=a=1",
                 "cqlfilter=b=2", "propertyname=x,y",
                 "propertynames=z", "props=w", "outputformat=geojson"):
         assert tok in kept, tok
+    for tok in ("typename=ns:road", "typenames=ns:a", "name=ns:b",
+                "srsname=EPSG:3857"):
+        assert tok not in kept, tok
 
     layer = _FakeMapLayer()
     ki._apply_common(
@@ -999,7 +1005,8 @@ def test_apply_common_conditional_keep_keys():
     assert "table=t1" in (
         layer.customProperty("kasugai_opts") or "").split()
 
-    # wfs: version=/layer= は未適用 → 保持する
+    # wfs: version= は URI 適用・再送出済み、layer= は typename= の
+    # 別名として適用・再送出済み → 保持しない
     layer = _FakeMapLayer()
     ki._apply_common(
         layer,
@@ -1007,8 +1014,8 @@ def test_apply_common_conditional_keep_keys():
          "opts": {"version": "2.0.0", "layer": "ns:x"}},
         "", [], [])
     kept = set((layer.customProperty("kasugai_opts") or "").split())
-    assert "version=2.0.0" in kept
-    assert "layer=ns:x" in kept
+    assert "version=2.0.0" not in kept
+    assert "layer=ns:x" not in kept
 
 
 def test_apply_common_canvas_only_opts_survive_reexport():

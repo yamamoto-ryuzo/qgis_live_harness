@@ -2538,7 +2538,8 @@ def _wfs_ref(layer):
     QgsWFS の source URI(url=/typename=/version=/srsname=)を分解して
     Canvas の GetFeature GET 行へ写像する。url/typename が取れない・
     地理座標系でない・subsetString(WFS Filter XML)がある場合は
-    None(変換へ回す)。
+    None(変換へ回す)。srsname= は URI に明示設定がある場合のみ
+    そのまま再送出する(未設定は Canvas 側既定 EPSG:4326)。
     """
     try:
         from qgis.core import QgsDataSourceUri
@@ -2546,6 +2547,7 @@ def _wfs_ref(layer):
         url = uri.param('url') or ''
         typename = uri.param('typename') or ''
         version = uri.param('version') or ''
+        srsname = uri.param('srsname') or ''
     except Exception:  # nosec B110  # URI パース失敗は変換へ
         return None
     if not url or not typename or not re.match(r'https?://', url):
@@ -2557,6 +2559,8 @@ def _wfs_ref(layer):
     opts = {'typename': typename}
     if version:
         opts['version'] = version
+    if srsname:
+        opts['srsname'] = srsname
     return {'type': 'wfs', 'ref': url, 'opts': opts}
 
 

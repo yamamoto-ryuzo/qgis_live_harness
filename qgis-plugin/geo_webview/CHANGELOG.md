@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 5.2.4
+
+- **KASC Import で `wfs:` 行を QGIS WFS プロバイダURIで取り込み `wfs:` 行として往復可能に** — 従来 `wfs:` 行は OGR `WFS:`+URL 形式で `QgsVectorLayer` 化していたため providerType()=ogr となり、再エクスポート側 `kasugai_export._wfs_ref` が `uri.param('typename')` を取れず FlatGeobuf 変換へフォールバックしていた(typename= 自体は kasugai_opts 保持済みだったが行種別が失われた)。取り込みを `QgsDataSourceUri`(url=/typename=/version=/srsname=)へ変更し、`typename=`(`typenames=`/`layer=`/`name=` の別名も受理)・`version=`(先頭が数字のもの)・`srsname=` を URI へ適用。適用済みキーは `_wfs_ref` が URI から再送出するため `kasugai_opts` 保持対象から外し二重送出を防止(`srsname=` は `_wfs_ref` でも再送出するよう追加)。`typename=` 未指定の `wfs:` 行は従来通り OGR `WFS:` 経由へフォールバック(警告付き)
+
 ## 5.2.3
 
 - **KASC Import の Canvas専用オプション保持を WFS/タイル系クエリオプションと条件付き保持へ拡張** — `cesium/app.js`・`shared/mvt.js`・`shared/vector-load.js`・`leaflet/app.js` のオプション定義を網羅する追加監査で、正規オプション名の未収載分を補完した。無条件追加: WFS GetFeature クエリ `typename`/`typenames`/`name`/`count`/`maxfeatures`/`paging`/`startindex`/`srsname`/`cql_filter`/`cqlfilter`/`propertyname`/`propertynames`/`props`/`outputformat`(shared/vector-load.js `loadWfs`)、polyline: の `factor`/`geometrylayout`/`layout`、gml: の `axisorder`、Leaflet 系タイル/ベクターのパススルー `tms`/`zoomreverse`/`detectretina`/`nowrap`/`updatewhenidle`/`updatewhenzooming`/`zoomoffset`/`updateinterval`/`keepbuffer`/`zindex`/`subdomains`/`errortileurl`/`referrerpolicy`/`classname`/`crossorigin`/`interactive`/`uppercase`/`crs`/`fillrule`/`smoothfactor`/`noclip`/`renderer`。条件付き保持(適用・再送出済みの型では二重送出防止のため対象外): `tilesize=`(wmts 以外。wmts は tileDimensions として適用・再送出)、`layer=`(wmts 以外。wmts は layers として適用、wfs: では typename= の別名)、`minzoom=`/`maxzoom=`(wms/wmts のみ。xyz/tile/base/mvt/pmtiles では zmin/zmax へ適用済み)、`version=`(wms 以外)、`table=`(gpkg/geopackage 以外。duckdb: でも受付)。また Cesium のタイル系オプションは `key === "maxZoom"` のように大小文字を区別してパースするため、保持時に `minzoom`/`maxzoom`/`minimumlevel`/`maximumlevel` を正規綴り `minZoom`/`maxZoom`/`minimumLevel`/`maximumLevel` で出すよう正規化(小文字化される opts マップ経由の他エンジンも読める)
