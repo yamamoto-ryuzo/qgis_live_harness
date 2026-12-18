@@ -1184,35 +1184,74 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         "vectorkeepdecodedpositions", "featurelayershow",
         "featurelayerhide", "heatmap", "timeend", "timespan",
         "circle", "linewidth", "pointradius",
-        "geometry", "lng", "qml")
+        "geometry", "lng", "qml",
+        # WFS GetFeature クエリ (wfs: 行。shared/vector-load.js loadWfs)
+        "typename", "typenames", "name", "count", "maxfeatures",
+        "paging", "startindex", "srsname", "cql_filter", "cqlfilter",
+        "propertyname", "propertynames", "props", "outputformat",
+        # polyline: のエンコード指定 / gml: の座標順入替
+        "factor", "geometrylayout", "layout", "axisorder",
+        # Leaflet 系タイル/ベクターのオプションパススルー
+        # (leaflet/app.js。xyz/wms/wmts/mvt 行とベクター行)
+        "tms", "zoomreverse", "detectretina", "nowrap",
+        "updatewhenidle", "updatewhenzooming", "zoomoffset",
+        "updateinterval", "keepbuffer", "zindex", "subdomains",
+        "errortileurl", "referrerpolicy", "classname", "crossorigin",
+        "interactive", "uppercase", "crs", "fillrule", "smoothfactor",
+        "noclip", "renderer")
+    # タイプ別の条件付き保持キー。適用・再送出済みの型では二重送出に
+    # なるため対象外とし、未適用の型でのみ kasugai_opts へ保持する。
+    # - layers=/srclayers=/sourcelayers= は mvt のみ
+    #   (wms/wmts/pmtiles では適用済み)
+    # - tilesize= は wmts 以外(wmts では tileDimensions として適用・
+    #   再送出済み。xyz/base/mvt/pmtiles/wms では未適用)
+    # - layer= は wmts 以外(wmts では layers として適用・再送出済み。
+    #   wfs: では typename= の別名)
+    # - minzoom=/maxzoom= は wms/wmts のみ(xyz/tile/base/mvt/pmtiles
+    #   では zmin/zmax として適用済み)
+    # - version= は wms 以外(wms では適用・再送出済み。wfs: では
+    #   GetFeature の version=)
+    # - table= は gpkg/geopackage 以外(gpkg では layername として
+    #   適用・再送出済み。duckdb: でも受付)
+    _itype = item.get("type")
+    _conditional_keys = []
+    if _itype == "mvt":
+        _conditional_keys += ["layers", "srclayers", "sourcelayers"]
+    if _itype != "wmts":
+        _conditional_keys += ["tilesize", "layer"]
+    if _itype in ("wms", "wmts"):
+        _conditional_keys += ["minzoom", "maxzoom"]
+    if _itype != "wms":
+        _conditional_keys += ["version"]
+    if _itype not in ("gpkg", "geopackage"):
+        _conditional_keys += ["table"]
+    _keep_keys = _canvas_only_keys + tuple(_conditional_keys)
     try:
-        keep = ["{0}={1}".format(k, o[k]) for k in _canvas_only_keys
-                if o.get(k) is not None]
+        # Cesium のタイル系オプションは key === "maxZoom" のように
+        # 大文字小文字を区別してパースするため、正規綴り(camelCase)で
+        # 出さないと再適用されない。保持する際は正規綴りへ正規化する
+        # (小文字化される opts マップ経由の他エンジンも読める)
+        _canon = {"minzoom": "minZoom", "maxzoom": "maxZoom",
+                  "minimumlevel": "minimumLevel",
+                  "maximumlevel": "maximumLevel"}
+        keep = ["{0}={1}".format(_canon.get(k, k), o[k])
+                for k in _keep_keys if o.get(k) is not None]
         # sql:/ogrsql: 等の filter_<名前>= 汎用オプションも保持
         # (名前は可変なので固定一覧ではなくプレフィックスで拾う)
         keep += ["{0}={1}".format(k, o[k]) for k in o
                  if k.startswith("filter_")]
-        # mvt: 行は layers=/srclayers=/sourcelayers= が QGIS 側へ未適用。
-        # wms:/wmts:/pmtiles: では適用済みのため保持対象にすると
-        # 再エクスポートで二重送出になるので mvt のみで拾う
-        if item.get("type") == "mvt":
-            keep += ["{0}={1}".format(k, o[k]) for k in
-                     ("layers", "srclayers", "sourcelayers")
-                     if o.get(k) is not None]
         if keep:
             layer.setCustomProperty("kasugai_opts", " ".join(keep))
     except Exception:  # nosec B110  # 設計上の許容
         pass
     # Canvas専用オプション(3D立上げ・時間・heat/cluster・
     # Cesium描画オプション等)は QGIS に直接対応が無い → 未適用として報告のみ
-    for k in _canvas_only_keys:
+    for k in _keep_keys:
         if o.get(k) is not None:
             warnings.append(
                 "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))
     for k in o:
-        if (k.startswith("filter_")
-                or (item.get("type") == "mvt"
-                    and k in ("layers", "srclayers", "sourcelayers"))):
+        if k.startswith("filter_"):
             warnings.append(
                 "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))
 

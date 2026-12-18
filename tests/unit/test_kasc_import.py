@@ -832,6 +832,185 @@ def test_apply_common_mvt_layers_kept_only_for_mvt():
     assert "layers=a,b" not in kept2
 
 
+def test_apply_common_preserves_wfs_and_encoding_keys():
+    """wfs:/gml:/polyline: 行の Canvas 側オプションも kasugai_opts へ保持する。
+
+    shared/vector-load.js が受け付ける WFS GetFeature クエリ
+    (typename=/count=/srsname=/cql_filter=/outputformat= 等)と
+    polyline: の factor=/geometrylayout=/layout=・gml: の axisorder= は
+    QGIS 側で未適用のため保持対象。
+    """
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "wfs", "title": "l", "attr": "", "visible": True,
+         "opts": {"typename": "ns:road", "typenames": "ns:a",
+                  "name": "ns:b", "count": "10", "maxfeatures": "20",
+                  "paging": "auto", "startindex": "5",
+                  "srsname": "EPSG:3857", "cql_filter": "a=1",
+                  "cqlfilter": "b=2", "propertyname": "x,y",
+                  "propertynames": "z", "props": "w",
+                  "outputformat": "geojson"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("typename=ns:road", "typenames=ns:a", "name=ns:b",
+                "count=10", "maxfeatures=20", "paging=auto",
+                "startindex=5", "srsname=EPSG:3857", "cql_filter=a=1",
+                "cqlfilter=b=2", "propertyname=x,y",
+                "propertynames=z", "props=w", "outputformat=geojson"):
+        assert tok in kept, tok
+
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "polyline", "title": "l", "attr": "", "visible": True,
+         "opts": {"factor": "1e6", "geometrylayout": "XYZ",
+                  "layout": "XYM"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("factor=1e6", "geometrylayout=XYZ", "layout=XYM"):
+        assert tok in kept, tok
+
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "gml", "title": "l", "attr": "", "visible": True,
+         "opts": {"axisorder": "lonlat"}},
+        "", [], [])
+    assert "axisorder=lonlat" in (
+        layer.customProperty("kasugai_opts") or "").split()
+
+
+def test_apply_common_preserves_leaflet_tile_and_path_keys():
+    """Leaflet 系エンジンのタイル/ベクターオプションも保持する。
+
+    leaflet/app.js の GridLayer/TileLayer パススルー(tms/subdomains/
+    crossorigin/errortileurl/referrerpolicy/classname/interactive/
+    zoomoffset/updateinterval/keepbuffer/zindex/zoomreverse/detectretina/
+    nowrap/updatewhenidle/updatewhenzooming)と WMS の uppercase=/crs=、
+    ベクターの fillrule/smoothfactor/noclip/renderer。
+    """
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "xyz", "title": "l", "attr": "", "visible": True,
+         "opts": {"tms": "on", "subdomains": "a,b,c",
+                  "crossorigin": "use-credentials",
+                  "errortileurl": "e.png", "referrerpolicy": "no-referrer",
+                  "classname": "cls", "interactive": "off",
+                  "zoomoffset": "1", "updateinterval": "100",
+                  "keepbuffer": "4", "zindex": "2",
+                  "zoomreverse": "on", "detectretina": "on",
+                  "nowrap": "on", "updatewhenidle": "on",
+                  "updatewhenzooming": "on"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("tms=on", "subdomains=a,b,c",
+                "crossorigin=use-credentials", "errortileurl=e.png",
+                "referrerpolicy=no-referrer", "classname=cls",
+                "interactive=off", "zoomoffset=1",
+                "updateinterval=100", "keepbuffer=4", "zindex=2",
+                "zoomreverse=on", "detectretina=on", "nowrap=on",
+                "updatewhenidle=on", "updatewhenzooming=on"):
+        assert tok in kept, tok
+
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "geojson", "title": "l", "attr": "", "visible": True,
+         "opts": {"fillrule": "evenodd", "smoothfactor": "1.5",
+                  "noclip": "on", "renderer": "canvas",
+                  "uppercase": "on", "crs": "EPSG4326"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("fillrule=evenodd", "smoothfactor=1.5", "noclip=on",
+                "renderer=canvas", "uppercase=on", "crs=EPSG4326"):
+        assert tok in kept, tok
+
+
+def test_apply_common_conditional_keep_keys():
+    """適用済みの型では二重送出防止のため保持しない条件付きキー。"""
+    # wmts: tilesize=/layer= は tileDimensions/layers として適用済み
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "wmts", "title": "l", "attr": "", "visible": True,
+         "opts": {"tilesize": "512", "layer": "L1"}},
+        "", [], [])
+    kept = (layer.customProperty("kasugai_opts") or "").split()
+    assert "tilesize=512" not in kept
+    assert "layer=L1" not in kept
+
+    # wms: version= は適用済みだが tilesize=/layer=/minzoom=/maxzoom= は保持
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "wms", "title": "l", "attr": "", "visible": True,
+         "opts": {"version": "1.3.0", "tilesize": "512",
+                  "minzoom": "3", "maxzoom": "18"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    assert "version=1.3.0" not in kept
+    assert "tilesize=512" in kept
+    # Cesium のタイル系パーサは key === "maxZoom" のように大小文字を
+    # 区別するため、保持キーは正規綴り(camelCase)で出す
+    assert "minZoom=3" in kept
+    assert "maxZoom=18" in kept
+
+    # maximumLevel=/minimumLevel= も Cesium 正規綴りで保持する
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "xyz", "title": "l", "attr": "", "visible": True,
+         "opts": {"maximumlevel": "14", "minimumlevel": "2"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    assert "maximumLevel=14" in kept
+    assert "minimumLevel=2" in kept
+
+    # xyz: minzoom=/maxzoom= は zmin/zmax として適用済み → 保持しない
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "xyz", "title": "l", "attr": "", "visible": True,
+         "opts": {"minzoom": "3", "maxzoom": "18"}},
+        "", [], [])
+    kept = (layer.customProperty("kasugai_opts") or "").split()
+    assert "minZoom=3" not in kept
+    assert "maxZoom=18" not in kept
+
+    # gpkg: table= は layername として適用・再送出済み → 保持しない
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "gpkg", "title": "l", "attr": "", "visible": True,
+         "opts": {"table": "t1"}},
+        "", [], [])
+    assert "table=t1" not in (
+        layer.customProperty("kasugai_opts") or "").split()
+
+    # duckdb: table= は QGIS 側未適用 → 保持する
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "duckdb", "title": "l", "attr": "", "visible": True,
+         "opts": {"table": "t1"}},
+        "", [], [])
+    assert "table=t1" in (
+        layer.customProperty("kasugai_opts") or "").split()
+
+    # wfs: version=/layer= は未適用 → 保持する
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "wfs", "title": "l", "attr": "", "visible": True,
+         "opts": {"version": "2.0.0", "layer": "ns:x"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    assert "version=2.0.0" in kept
+    assert "layer=ns:x" in kept
+
+
 def test_apply_common_canvas_only_opts_survive_reexport():
     """kasugai_opts へ保持した別名は _canvas_layer_opts で再送出される。"""
     from geo_webview import kasugai_export
