@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 5.2.2
+
+- **KASC Import の Canvas専用オプション保持で正規オプション名を網羅** — エイリアス名(5.2.1)に続き、Canvas 側パーサが受け付ける正規オプション名自体の未収載分を `_canvas_only_keys` へ追加し、import→再エクスポートで欠落しないようにした。対象: 3dtiles の `ionkey`/`clippoly`/`clipinverse`/`customshader`/`colorblend`/`blendamount`/`debug`/`foveated`/`foveatedcone`/`foveatedmin`/`foveateddelay`/`pcshade`/`tiletime`、gpkg の `limit`/`columns`/`cols`/`gpkgstyle`、flatgeobuf/fgb の `proxy`/`nocache`/`key`、duckdb の `columns`/`covering`/`proxy`、ベクター/duckdb/sql 行の `render`、mvt/pmtiles スタイルの `fill`/`stroke`/`color`/`width`/`radius` と別名 `linewidth`/`pointradius`。あわせて同じパーサ走査で確認した geotiff/cog レンダラ系(`mode`/`maxsize`/`maxpixels`/`size`/`band`/`bands`/`resample`/`colormap`/`pseudocolor`/`ramp`/`colormap-invert`/`invert`/`hillshade`/`shade`/`stretch`/`min`/`vmin`/`max`/`vmax`/`nodata`/`corners`/`quad`)、image の `corners`/`quad`、model の `h`/`height`/`scale`/`minimumpixelsize`/`heading`/`hdeg`/`d`/`pitch`/`p`/`roll`/`r`/`modelopts`/`modeloptions`、fly_geojson の `speed`/`s`/`step`/`loop`/`l`/`view`/`v`、wms/wmts/tile 系の `transparent`/`matrixset`/`matrixprefix`/`maximumlevel`/`minimumlevel`/`bounds`/`extent`、duckdb 別名 `geometry`/`lng`/`qml`、汎用 `legend_order`/`filter_*`(プレフィックス走査)も保持対象に追加。`layers=`/`srclayers=`/`sourcelayers=` は wms/wmts/pmtiles で適用済みのため保持対象にすると二重送出になるが、QGIS 側で未適用の `mvt:` 行のみ保持・警告対象にした
+
 ## 5.2.1
 
 - **KASC Import の Canvas専用オプション保持で Canvas 側エイリアス名をカバー** — Canvas 側パーサ(cesium/app.js・shared/mvt.js)が受け付けるエイリアス名 `vectorgj`/`vectorclassificationonly`/`vectorkeepdecodedpositions`/`featurelayershow`/`featurelayerhide`/`pointsize`/`heatmap`/`timeend`/`timespan`/mvt の `circle` を `_canvas_only_keys` へ追加し、別名で書かれた .kasc も import→再エクスポートでオプションが欠落しないようにした(書かれた綴りのまま `kasugai_opts` へ保持)。適用済みオプションの別名も正規名と同じく扱う: `attribution=` は `attr=`(attribution 適用)、`srclayers=`/`sourcelayers=` は pmtiles の `layers=`(source layer 選択)として適用。保持一覧と「Canvas専用(未適用)」警告一覧を `_canvas_only_keys` に一元化し、今後の乖離を防止

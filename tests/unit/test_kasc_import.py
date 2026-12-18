@@ -732,6 +732,106 @@ def test_apply_common_preserves_canvas_only_aliases():
         assert "{0}= はCanvas専用".format(key) in warned
 
 
+def test_apply_common_preserves_canvas_only_canonical_keys():
+    """Canvas 側パーサの正規オプション名も kasugai_opts へ保持する。
+
+    cesium/app.js・shared/mvt.js が受け付ける正規キー(エイリアスではない
+    名前自体)も _canvas_only_keys 経由で保持し、import→再エクスポートで
+    欠落しないようにする。
+    """
+    layer = _FakeMapLayer()
+    warnings = []
+    item = {
+        "type": "3dtiles", "title": "grp/tiles", "attr": "",
+        "visible": True,
+        "opts": {
+            "ionkey": "tok",
+            "clippoly": "1,2,3,4",
+            "clipinverse": "on",
+            "customshader": "s.json",
+            "colorblend": "mix",
+            "blendamount": "0.5",
+            "debug": "wireframe",
+            "foveated": "on",
+            "foveatedcone": "0.3",
+            "foveatedmin": "0.2",
+            "foveateddelay": "0.1",
+            "pcshade": "{\"attenuation\":true}",
+            "tiletime": "2020-01-01T00:00:00Z",
+        },
+    }
+
+    ki._apply_common(layer, item, "", warnings, [])
+
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for key in ("ionkey", "clippoly", "clipinverse", "customshader",
+                "colorblend", "blendamount", "debug", "foveated",
+                "foveatedcone", "foveatedmin", "foveateddelay",
+                "pcshade", "tiletime"):
+        tok = "{0}={1}".format(key, item["opts"][key])
+        assert tok in kept, tok
+        assert "{0}= はCanvas専用".format(key) in " ".join(warnings)
+
+
+def test_apply_common_preserves_query_and_style_keys():
+    """gpkg/fgb/duckdb/mvt 系の未適用オプションも kasugai_opts へ保持する。"""
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "gpkg", "title": "l", "attr": "", "visible": True,
+         "opts": {"limit": "100", "columns": "a,b", "cols": "c",
+                  "covering": "x1,x2,y1,y2", "gpkgstyle": "s",
+                  "proxy": "on", "nocache": "on", "key": "k",
+                  "render": "primitive"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("limit=100", "columns=a,b", "cols=c",
+                "covering=x1,x2,y1,y2", "gpkgstyle=s",
+                "proxy=on", "nocache=on", "key=k",
+                "render=primitive"):
+        assert tok in kept, tok
+
+    layer2 = _FakeMapLayer()
+    ki._apply_common(
+        layer2,
+        {"type": "mvt", "title": "l", "attr": "", "visible": True,
+         "opts": {"fill": "#fff", "stroke": "#000", "color": "#123456",
+                  "width": "2", "linewidth": "3", "radius": "4",
+                  "pointradius": "5"}},
+        "", [], [])
+    kept2 = set((layer2.customProperty("kasugai_opts") or "").split())
+    for tok in ("fill=#fff", "stroke=#000", "color=#123456",
+                "width=2", "linewidth=3", "radius=4", "pointradius=5"):
+        assert tok in kept2, tok
+
+
+def test_apply_common_mvt_layers_kept_only_for_mvt():
+    """layers= は wms/wmts/pmtiles で適用済みのため mvt 行のみ保持する。"""
+    layer = _FakeMapLayer()
+    warnings = []
+    ki._apply_common(
+        layer,
+        {"type": "mvt", "title": "l", "attr": "", "visible": True,
+         "opts": {"layers": "a,b", "filter_kind": "road"}},
+        "", warnings, [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    assert "layers=a,b" in kept
+    assert "filter_kind=road" in kept
+    assert "layers= はCanvas専用" in " ".join(warnings)
+    assert "filter_kind= はCanvas専用" in " ".join(warnings)
+
+    # pmtiles では layers= が適用済み → kasugai_opts へ保持しない
+    # (再エクスポートでの二重送出防止)
+    layer2 = _FakeMapLayer()
+    ki._apply_common(
+        layer2,
+        {"type": "pmtiles", "title": "l", "attr": "", "visible": True,
+         "opts": {"layers": "a,b"}},
+        "", [], [])
+    kept2 = (layer2.customProperty("kasugai_opts") or "").split()
+    assert "layers=a,b" not in kept2
+
+
 def test_apply_common_canvas_only_opts_survive_reexport():
     """kasugai_opts へ保持した別名は _canvas_layer_opts で再送出される。"""
     from geo_webview import kasugai_export

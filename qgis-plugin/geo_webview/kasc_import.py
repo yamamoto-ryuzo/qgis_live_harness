@@ -1138,24 +1138,67 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         "sse", "edl", "tileopts", "vectorgeojson",
         "vectorclassonly", "vectorkeeppositions", "vectorblend",
         "featureshow", "featurehide",
+        # Cesium3DTileset 追加プロパティ/クリップ/フォビエイト (3dtiles: 行)
+        "ionkey", "clippoly", "clipinverse", "customshader",
+        "colorblend", "blendamount", "debug", "tiletime",
+        "foveated", "foveatedcone", "foveatedmin", "foveateddelay",
+        "pcshade",
         # deck.gl Tile3DLayer/接地 (3dtiles: 行)
         "operation", "pointcolor", "meshcolor", "loader", "deckopts",
         "ground", "zoffset",
         # Cesium entity グラフィックス (ベクター行)
         "scaledist", "transldist", "pixoffdist", "splitdir",
         "strot", "subregion",
-        # WMS GetFeatureInfo 応答形式
-        "infoformat",
+        # クエリ系の絞り込み/取得制御
+        # (gpkg:/geopackage:/duckdb:/flatgeobuf:/fgb: 行)
+        "limit", "columns", "cols", "covering", "gpkgstyle",
+        "proxy", "nocache", "key",
+        # 描画方式 (ベクター/duckdb/sql/ogrsql 行の render=primitive|entity)
+        "render",
+        # mvt:/pmtiles: スタイル (shared/mvt.js mvtStyle)
+        "fill", "stroke", "color", "width", "radius",
+        # GeoTIFF/COG ラスタレンダラ (geotiff:/tiff:/cog: 行)
+        "mode", "maxsize", "maxpixels", "size", "band", "bands",
+        "resample", "colormap", "pseudocolor", "ramp",
+        "colormap-invert", "invert", "hillshade", "shade",
+        "stretch", "min", "vmin", "max", "vmax", "nodata",
+        # image:/geotiff: の4点配置
+        "corners", "quad",
+        # model: の配置/表示
+        "h", "height", "scale", "minimumpixelsize",
+        "heading", "hdeg", "d", "pitch", "p", "roll", "r",
+        "modelopts", "modeloptions",
+        # fly_geojson: の飛行パス設定
+        "speed", "s", "step", "loop", "l", "view", "v",
+        # WMS/WMTS/タイル系 (GetMap 透過・RESTfulテンプレート・
+        # minzoom/maxzoom・bbox の別綴り)
+        "infoformat", "transparent", "matrixset", "matrixprefix",
+        "maximumlevel", "minimumlevel", "bounds", "extent",
+        # プラグイン向け汎用オプション(sql:/ogrsql: 末尾等。
+        # filter_<名前>= は下記プレフィックス走査で別途保持)
+        "legend_order",
         # Canvas 側パーサが受け付けるエイリアス名
         # (cesium/app.js・shared/mvt.js)。別名で書かれた .kasc も
         # import→再エクスポートで欠落しないよう書かれた綴りのまま保持する
         "pointsize", "vectorgj", "vectorclassificationonly",
         "vectorkeepdecodedpositions", "featurelayershow",
         "featurelayerhide", "heatmap", "timeend", "timespan",
-        "circle")
+        "circle", "linewidth", "pointradius",
+        "geometry", "lng", "qml")
     try:
         keep = ["{0}={1}".format(k, o[k]) for k in _canvas_only_keys
                 if o.get(k) is not None]
+        # sql:/ogrsql: 等の filter_<名前>= 汎用オプションも保持
+        # (名前は可変なので固定一覧ではなくプレフィックスで拾う)
+        keep += ["{0}={1}".format(k, o[k]) for k in o
+                 if k.startswith("filter_")]
+        # mvt: 行は layers=/srclayers=/sourcelayers= が QGIS 側へ未適用。
+        # wms:/wmts:/pmtiles: では適用済みのため保持対象にすると
+        # 再エクスポートで二重送出になるので mvt のみで拾う
+        if item.get("type") == "mvt":
+            keep += ["{0}={1}".format(k, o[k]) for k in
+                     ("layers", "srclayers", "sourcelayers")
+                     if o.get(k) is not None]
         if keep:
             layer.setCustomProperty("kasugai_opts", " ".join(keep))
     except Exception:  # nosec B110  # 設計上の許容
@@ -1164,6 +1207,12 @@ def _apply_common(layer, item, base, warnings, tmp_files):
     # Cesium描画オプション等)は QGIS に直接対応が無い → 未適用として報告のみ
     for k in _canvas_only_keys:
         if o.get(k) is not None:
+            warnings.append(
+                "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))
+    for k in o:
+        if (k.startswith("filter_")
+                or (item.get("type") == "mvt"
+                    and k in ("layers", "srclayers", "sourcelayers"))):
             warnings.append(
                 "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))
 
