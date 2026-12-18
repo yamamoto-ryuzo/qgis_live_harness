@@ -39,7 +39,7 @@ qgis_bridge_call plugin_id="geo_webview" method="kascImport"
 
 補足: QGIS 4.4 で 2D レイヤーをドレープできるのは terrain surface のみ。`3dtiles:` が quantized-mesh 地形なら `terrain: ... generator=quantizedmesh ... layers=...` でその面へドレープできるが、建物・写真測量モデル等の通常の Cesium 3D Tiles メッシュへの直接ドレープ(CLAMP_TO_3D_TILE 相当)は QGIS API 未対応。`elevation=` 省略時は URL一致・プリセット以外の取込 quantizedmesh・Canvas 既定 Re:Earth Terrain(楕円体高)の順で自動選択する。
 
-- 応答の `skipped`/`warnings` を必ず確認 — Canvas専用オプション(extrude/time/heat/cluster・3dtiles の tilestyle/tilecolor/tileshow/tilepointsize/sse/edl・ベクターの scaledist/transldist/pixoffdist/splitdir/strot/subregion・wms の infoformat)は QGIS 表示属性へは未適用だが、再送出用に `kasugai_opts` カスタムプロパティへ保持される
+- 応答の `skipped`/`warnings` を必ず確認 — Canvas専用オプション(extrude/time/heat/cluster・3dtiles の tilestyle/tilecolor/tileshow/tilepointsize/sse/edl/tileopts/vectorgeojson/vectorclassonly/vectorkeeppositions/vectorblend/featureshow/featurehide/operation/pointcolor/meshcolor/loader/deckopts/ground/zoffset・ベクターの scaledist/transldist/pixoffdist/splitdir/strot/subregion・wms の infoformat)は QGIS 表示属性へは未適用だが、再送出用に `kasugai_opts` カスタムプロパティへ保持される
 
 ## .kasc 以外の Web ソース(qgis_pyeval レシピ)
 

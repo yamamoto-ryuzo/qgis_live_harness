@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 5.2.0
+
+- **KASC Import の Canvas専用オプション保持を拡充** — Canvas 側で追加された `3dtiles:` 行オプション(`tileopts`/`vectorgeojson`/`vectorclassonly`/`vectorkeeppositions`/`vectorblend`/`featureshow`/`featurehide`/`operation`/`pointcolor`/`meshcolor`/`loader`/`deckopts`/`ground`/`zoffset`)を `_canvas_only_keys` に追加し、QGIS 表示属性へ未適用でも `kasugai_opts` カスタムプロパティへ保持して再エクスポート時に復元できるようにした。「Canvas専用(未適用)」警告の対象にも追加。Canvas 側 `shared/kasc.js` 系(cesium/app.js・shared/deck-drape.js・shared/deck-ground.js・shared/mvt.js)のオプション拡張との同期
+
 ## 5.1.0
 
 - **エクスポート index.html にエンジン選択カードを追加** — プロジェクト概要と Cesium / MapLibre / OpenLayers / Leaflet / GSI Maps / Navara の特徴を表示し、各エンジンの起動ページへ直接移動できるようにした。ランチャーをレスポンシブなカードUIに整理

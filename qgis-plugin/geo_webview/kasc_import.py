@@ -1129,7 +1129,11 @@ def _apply_common(layer, item, base, warnings, tmp_files):
     _canvas_only_keys = (
         "extrude", "z", "time", "time_end", "time_span",
         "heat", "cluster", "tilestyle", "tilecolor", "tileshow",
-        "tilepointsize", "sse", "edl", "scaledist", "transldist",
+        "tilepointsize", "sse", "edl", "tileopts", "vectorgeojson",
+        "vectorclassonly", "vectorkeeppositions", "vectorblend",
+        "featureshow", "featurehide", "operation", "pointcolor",
+        "meshcolor", "loader", "deckopts", "ground", "zoffset",
+        "scaledist", "transldist",
         "pixoffdist", "splitdir", "strot", "subregion", "infoformat")
     try:
         keep = ["{0}={1}".format(k, o[k]) for k in _canvas_only_keys
@@ -1144,7 +1148,12 @@ def _apply_common(layer, item, base, warnings, tmp_files):
               "heat", "cluster",
               # Cesium 3D Tiles スタイル/描画 (3dtiles: 行)
               "tilestyle", "tilecolor", "tileshow", "tilepointsize",
-              "sse", "edl",
+              "sse", "edl", "tileopts", "vectorgeojson",
+              "vectorclassonly", "vectorkeeppositions", "vectorblend",
+              "featureshow", "featurehide",
+              # deck.gl Tile3DLayer/接地 (3dtiles: 行)
+              "operation", "pointcolor", "meshcolor", "loader", "deckopts",
+              "ground", "zoffset",
               # Cesium entity グラフィックス (ベクター行)
               "scaledist", "transldist", "pixoffdist", "splitdir",
               "strot", "subregion",
