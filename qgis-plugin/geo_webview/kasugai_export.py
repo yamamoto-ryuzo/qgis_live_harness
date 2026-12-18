@@ -166,6 +166,22 @@ _PAGE_STRINGS = {
     '__T_INTRO__':
         'This export (<code>.kasc</code>+<code>canvas_data/</code>, launcher HTMLs) '
         'can be viewed in three ways.',
+    '__T_ENGINE_PICKER__':
+        'Choose a map engine',
+    '__T_ENGINE_INTRO__':
+        'Open this export in your browser with the renderer that best fits its content.',
+    '__T_ENGINE_DESC_CESIUM__':
+        '3D globe for 3D Tiles, terrain, and immersive scenes.',
+    '__T_ENGINE_DESC_MAPLIBRE__':
+        'Fast 2D vector maps with interactive layer styling.',
+    '__T_ENGINE_DESC_OPENLAYERS__':
+        'Flexible 2D GIS maps with broad CRS and format support.',
+    '__T_ENGINE_DESC_LEAFLET__':
+        'Lightweight 2D maps for a simple, fast view.',
+    '__T_ENGINE_DESC_GSIMAPS__':
+        'Japan-focused 2D maps with Geospatial Information Authority layers.',
+    '__T_ENGINE_DESC_NAVARA__':
+        '3D map view powered by the Navara engine.',
     '__T_ROUTE1__':
         'Open in KASUGAI Canvas (main integrated player)',
     '__T_ROUTE1_NOTE__':
@@ -388,21 +404,89 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>__T_TITLE__</title>
 <style>
-  body { font-family: system-ui,"Segoe UI","Yu Gothic",sans-serif; margin: 28px; line-height: 1.65; color: #1d2b35; max-width: 900px; }
-  code { background: #eef2f5; padding: 1px 5px; border-radius: 4px; }
-  section { border: 1px solid #d7dfe6; border-radius: 8px; padding: 10px 16px; margin: 14px 0; }
-  h2 { font-size: 1em; margin: 0 0 6px; }
+  :root { --ink:#1b2c38; --muted:#536a77; --line:#d6e1e5; --accent:#087e83; --paper:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,"Segoe UI","Yu Gothic",sans-serif; line-height:1.6; color:var(--ink);
+    background:radial-gradient(ellipse at 10% 0%,#d8eeeb 0,transparent 38%),#f2f6f5; }
+  main { width:min(1080px,100%); margin:0 auto; padding:clamp(18px,4vw,48px); }
+  code { background:#eef2f5; padding:1px 5px; border-radius:4px; }
+  section { border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:18px 0; background:var(--paper); }
+  h1,h2,p { margin-top:0; }
+  h2 { font-size:1.05em; margin-bottom:6px; }
   ul { margin: 6px 0; padding-left: 20px; }
   li { margin: 3px 0; }
-  a { color: #2c5ea8; }
-  .note { color: #52636d; font-size: 0.88em; }
-  .route-no { display: inline-block; background: #2c5ea8; color: #fff; border-radius: 50%;
+  a { color:#146c75; }
+  .hero { padding:10px 0 8px; }
+  .eyebrow,.engine-type { color:var(--accent); font-size:.72rem; font-weight:800; letter-spacing:.12em; }
+  .eyebrow { margin-bottom:8px; }
+  .hero h1 { max-width:800px; margin-bottom:10px; font-size:clamp(1.7rem,4vw,2.7rem); line-height:1.15; letter-spacing:-.035em; }
+  .lead { max-width:720px; color:var(--muted); font-size:1.05rem; }
+  .note { color:var(--muted); font-size:.9em; }
+  .engine-picker { border:0; padding:20px 0; background:transparent; }
+  .engine-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; margin-top:16px; }
+  .engine-card { position:relative; display:flex; min-height:170px; flex-direction:column; gap:8px; padding:18px 48px 18px 18px;
+    border:1px solid var(--line); border-radius:12px; background:linear-gradient(145deg,#fff,#f7fbfa);
+    color:var(--ink); text-decoration:none; box-shadow:0 4px 16px #163b4410; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
+  .engine-card:hover,.engine-card:focus-visible { transform:translateY(-3px); border-color:#69aaa9; box-shadow:0 10px 24px #163b4420; outline:none; }
+  .engine-card.featured { border-color:#82bdb6; background:linear-gradient(145deg,#f0faf5,#fff); }
+  .engine-card strong { font-size:1.25rem; letter-spacing:-.02em; }
+  .engine-description { color:var(--muted); font-size:.9rem; }
+  .engine-arrow { position:absolute; top:16px; right:18px; color:var(--accent); font-size:1.3rem; font-weight:700; }
+  .route-no { display:inline-block; background:var(--accent); color:#fff; border-radius:50%;
     width: 1.5em; height: 1.5em; text-align: center; line-height: 1.5em; margin-right: 6px; font-size: 0.8em; }
+  @media (prefers-reduced-motion:reduce) { .engine-card { transition:none; } }
 </style>
 </head>
 <body>
-<h1 style="font-size:1.15em">__T_H1__</h1>
-<p>__T_INTRO__</p>
+<main>
+<header class="hero">
+  <p class="eyebrow">KASUGAI CANVAS / WEB PROJECT</p>
+  <h1>__T_H1__</h1>
+  <p class="lead">__T_INTRO__</p>
+</header>
+
+<section class="engine-picker" aria-labelledby="engine-picker-title">
+  <h2 id="engine-picker-title">__T_ENGINE_PICKER__</h2>
+  <p class="note">__T_ENGINE_INTRO__</p>
+  <div class="engine-grid">
+    <a class="engine-card featured" href="cesium.html">
+      <span class="engine-type">3D · DEFAULT</span>
+      <strong>Cesium</strong>
+      <span class="engine-description">__T_ENGINE_DESC_CESIUM__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="maplibre.html">
+      <span class="engine-type">2D · VECTOR</span>
+      <strong>MapLibre</strong>
+      <span class="engine-description">__T_ENGINE_DESC_MAPLIBRE__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="openlayers.html">
+      <span class="engine-type">2D · GIS</span>
+      <strong>OpenLayers</strong>
+      <span class="engine-description">__T_ENGINE_DESC_OPENLAYERS__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="leaflet.html">
+      <span class="engine-type">2D · LIGHTWEIGHT</span>
+      <strong>Leaflet</strong>
+      <span class="engine-description">__T_ENGINE_DESC_LEAFLET__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="gsimaps.html">
+      <span class="engine-type">2D · JAPAN</span>
+      <strong>GSI Maps</strong>
+      <span class="engine-description">__T_ENGINE_DESC_GSIMAPS__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="navara.html">
+      <span class="engine-type">3D · NAVARA</span>
+      <strong>Navara</strong>
+      <span class="engine-description">__T_ENGINE_DESC_NAVARA__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
 
 <section>
   <h2><span class="route-no">1</span>__T_ROUTE1__</h2>
@@ -519,6 +603,7 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   }
 })();
 </script>
+</main>
 </body>
 </html>
 '''
