@@ -924,9 +924,11 @@ def _build_raster(item, base, warnings):
             # スタイルは近似であることを警告する。
             src = _ogr_source(ref)
             names = _ogr_vector_layer_names(src)
+            layers_opt = (o.get("layers") or o.get("srclayers")
+                          or o.get("sourcelayers") or "")
             requested = [
                 x.strip()
-                for x in str(o.get("layers") or "").split(",")
+                for x in str(layers_opt).split(",")
                 if x.strip()]
             chosen = requested[0] if requested else (names[0] if names else "")
             if len(requested) > 1:
@@ -1040,7 +1042,7 @@ def _apply_common(layer, item, base, warnings, tmp_files):
     """style=/minScale=/maxScale=/opacity=/where=/attr をレイヤへ適用。"""
     o = item["opts"]
     leaf = _title_leaf(item["title"])
-    attr = item.get("attr") or o.get("attr")
+    attr = item.get("attr") or o.get("attr") or o.get("attribution")
     if attr:
         try:
             layer.setAttribution(attr)
@@ -1126,15 +1128,31 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         _apply_bbox_clip(layer, o["bbox"], leaf, warnings)
     # Canvas専用オプションは QGIS 描画属性へ直接対応が無いが、
     # kasugai_opts へ保持すると再エクスポート時にそのまま復元できる。
+    # 「Canvas専用(未適用)」警告も同じ一覧を使い、保持と警告でキーが
+    # 乖離しないようにする。
     _canvas_only_keys = (
         "extrude", "z", "time", "time_end", "time_span",
-        "heat", "cluster", "tilestyle", "tilecolor", "tileshow",
-        "tilepointsize", "sse", "edl", "tileopts", "vectorgeojson",
+        "heat", "cluster",
+        # Cesium 3D Tiles スタイル/描画 (3dtiles: 行)
+        "tilestyle", "tilecolor", "tileshow", "tilepointsize",
+        "sse", "edl", "tileopts", "vectorgeojson",
         "vectorclassonly", "vectorkeeppositions", "vectorblend",
-        "featureshow", "featurehide", "operation", "pointcolor",
-        "meshcolor", "loader", "deckopts", "ground", "zoffset",
-        "scaledist", "transldist",
-        "pixoffdist", "splitdir", "strot", "subregion", "infoformat")
+        "featureshow", "featurehide",
+        # deck.gl Tile3DLayer/接地 (3dtiles: 行)
+        "operation", "pointcolor", "meshcolor", "loader", "deckopts",
+        "ground", "zoffset",
+        # Cesium entity グラフィックス (ベクター行)
+        "scaledist", "transldist", "pixoffdist", "splitdir",
+        "strot", "subregion",
+        # WMS GetFeatureInfo 応答形式
+        "infoformat",
+        # Canvas 側パーサが受け付けるエイリアス名
+        # (cesium/app.js・shared/mvt.js)。別名で書かれた .kasc も
+        # import→再エクスポートで欠落しないよう書かれた綴りのまま保持する
+        "pointsize", "vectorgj", "vectorclassificationonly",
+        "vectorkeepdecodedpositions", "featurelayershow",
+        "featurelayerhide", "heatmap", "timeend", "timespan",
+        "circle")
     try:
         keep = ["{0}={1}".format(k, o[k]) for k in _canvas_only_keys
                 if o.get(k) is not None]
@@ -1144,21 +1162,7 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         pass
     # Canvas専用オプション(3D立上げ・時間・heat/cluster・
     # Cesium描画オプション等)は QGIS に直接対応が無い → 未適用として報告のみ
-    for k in ("extrude", "z", "time", "time_end", "time_span",
-              "heat", "cluster",
-              # Cesium 3D Tiles スタイル/描画 (3dtiles: 行)
-              "tilestyle", "tilecolor", "tileshow", "tilepointsize",
-              "sse", "edl", "tileopts", "vectorgeojson",
-              "vectorclassonly", "vectorkeeppositions", "vectorblend",
-              "featureshow", "featurehide",
-              # deck.gl Tile3DLayer/接地 (3dtiles: 行)
-              "operation", "pointcolor", "meshcolor", "loader", "deckopts",
-              "ground", "zoffset",
-              # Cesium entity グラフィックス (ベクター行)
-              "scaledist", "transldist", "pixoffdist", "splitdir",
-              "strot", "subregion",
-              # WMS GetFeatureInfo 応答形式
-              "infoformat"):
+    for k in _canvas_only_keys:
         if o.get(k) is not None:
             warnings.append(
                 "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))

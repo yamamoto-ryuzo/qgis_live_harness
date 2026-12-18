@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 5.2.1
+
+- **KASC Import の Canvas専用オプション保持で Canvas 側エイリアス名をカバー** — Canvas 側パーサ(cesium/app.js・shared/mvt.js)が受け付けるエイリアス名 `vectorgj`/`vectorclassificationonly`/`vectorkeepdecodedpositions`/`featurelayershow`/`featurelayerhide`/`pointsize`/`heatmap`/`timeend`/`timespan`/mvt の `circle` を `_canvas_only_keys` へ追加し、別名で書かれた .kasc も import→再エクスポートでオプションが欠落しないようにした(書かれた綴りのまま `kasugai_opts` へ保持)。適用済みオプションの別名も正規名と同じく扱う: `attribution=` は `attr=`(attribution 適用)、`srclayers=`/`sourcelayers=` は pmtiles の `layers=`(source layer 選択)として適用。保持一覧と「Canvas専用(未適用)」警告一覧を `_canvas_only_keys` に一元化し、今後の乖離を防止
+
 ## 5.2.0
 
 - **KASC Import の Canvas専用オプション保持を拡充** — Canvas 側で追加された `3dtiles:` 行オプション(`tileopts`/`vectorgeojson`/`vectorclassonly`/`vectorkeeppositions`/`vectorblend`/`featureshow`/`featurehide`/`operation`/`pointcolor`/`meshcolor`/`loader`/`deckopts`/`ground`/`zoffset`)を `_canvas_only_keys` に追加し、QGIS 表示属性へ未適用でも `kasugai_opts` カスタムプロパティへ保持して再エクスポート時に復元できるようにした。「Canvas専用(未適用)」警告の対象にも追加。Canvas 側 `shared/kasc.js` 系(cesium/app.js・shared/deck-drape.js・shared/deck-ground.js・shared/mvt.js)のオプション拡張との同期

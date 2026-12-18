@@ -662,3 +662,100 @@ def test_register_dem_reuses_registered_terrain_url(monkeypatch):
     unregistered = _QmLayer(registered=False)
     assert ki._find_registered_dem_terrain_by_url(
         endpoint, [], _Project(unregistered), root, iface=None) is None
+
+
+class _FakeMapLayer:
+    """_apply_common / _canvas_layer_opts が呼ぶ最小メソッドだけ持つレイヤ。"""
+
+    def __init__(self):
+        self._props = {}
+        self.attribution = None
+        self.subset = None
+        self.opacity = None
+
+    def setCustomProperty(self, key, value):
+        self._props[key] = value
+
+    def customProperty(self, key, default=None):
+        return self._props.get(key, default)
+
+    def setAttribution(self, value):
+        self.attribution = value
+
+    def setSubsetString(self, value):
+        self.subset = value
+
+    def setOpacity(self, value):
+        self.opacity = value
+
+
+def test_apply_common_preserves_canvas_only_aliases():
+    """Canvas 側エイリアス名で書かれたオプションも kasugai_opts へ保持する。
+
+    cesium/app.js が受け付ける別名(vectorgj / vectorclassificationonly /
+    vectorkeepdecodedpositions / featurelayershow / featurelayerhide /
+    pointsize / heatmap / timeend / timespan)と shared/mvt.js の circle は、
+    書かれた綴りのまま保持して再エクスポートで復元する。
+    """
+    layer = _FakeMapLayer()
+    warnings = []
+    item = {
+        "type": "3dtiles", "title": "grp/tiles", "attr": "",
+        "visible": True,
+        "opts": {
+            "vectorgj": "on",
+            "vectorclassificationonly": "on",
+            "vectorkeepdecodedpositions": "on",
+            "featurelayershow": "a,b",
+            "featurelayerhide": "c",
+            "pointsize": "8",
+            "heatmap": "on",
+            "timeend": "end_f",
+            "timespan": "1h",
+            "circle": "#ff0000",
+        },
+    }
+
+    ki._apply_common(layer, item, "", warnings, [])
+
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("vectorgj=on", "vectorclassificationonly=on",
+                "vectorkeepdecodedpositions=on", "featurelayershow=a,b",
+                "featurelayerhide=c", "pointsize=8", "heatmap=on",
+                "timeend=end_f", "timespan=1h", "circle=#ff0000"):
+        assert tok in kept, tok
+    # エイリアスも「Canvas専用(未適用)」警告の対象になる
+    warned = " ".join(warnings)
+    for key in ("vectorgj", "vectorclassificationonly",
+                "vectorkeepdecodedpositions", "featurelayershow",
+                "featurelayerhide", "circle"):
+        assert "{0}= はCanvas専用".format(key) in warned
+
+
+def test_apply_common_canvas_only_opts_survive_reexport():
+    """kasugai_opts へ保持した別名は _canvas_layer_opts で再送出される。"""
+    from geo_webview import kasugai_export
+
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "3dtiles", "title": "tiles", "attr": "", "visible": True,
+         "opts": {"vectorgj": "on", "featurelayerhide": "x"}},
+        "", [], [])
+
+    res = kasugai_export._canvas_layer_opts(layer, [], None, False)
+
+    assert "vectorgj=on" in res["opts"]
+    assert "featurelayerhide=x" in res["opts"]
+
+
+def test_apply_common_attribution_alias_sets_attribution():
+    """Canvas の attr(?:ibution)? エイリアスを attr と同じく適用する。"""
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "geojson", "title": "l", "attr": "", "visible": True,
+         "opts": {"attribution": "出典X"}},
+        "", [], [])
+
+    assert layer.attribution == "出典X"
