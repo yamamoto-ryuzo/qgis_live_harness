@@ -154,6 +154,10 @@ def parse_kasc(text):
         if sep < 0:
             continue
         ltype = line[:sep].strip().lower()
+        # encodedpolyline: は polyline: の明示別名(shared/kasc.js と同一規則)。
+        # 内部型は正規形へ揃え、元の行文字列は item["line"] が保持する
+        if ltype == "encodedpolyline":
+            ltype = "polyline"
         parts = _split_kasc_tail(line[sep + 1:])
 
         if ltype == "cam":
@@ -1212,7 +1216,7 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         "paging", "startindex", "srsname", "cql_filter", "cqlfilter",
         "propertyname", "propertynames", "props", "outputformat",
         # polyline: のエンコード指定 / gml: の座標順入替
-        "factor", "geometrylayout", "layout", "axisorder",
+        "factor", "precision", "geometrylayout", "layout", "axisorder",
         # Leaflet 系タイル/ベクターのオプションパススルー
         # (leaflet/app.js。xyz/wms/wmts/mvt 行とベクター行)
         "tms", "zoomreverse", "detectretina", "nowrap",

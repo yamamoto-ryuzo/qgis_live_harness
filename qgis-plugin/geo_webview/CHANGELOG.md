@@ -1,5 +1,10 @@
 # 変更履歴(Changelog)
 
+## 5.2.5
+
+- **KASC Import の `polyline:` 行仕様を Canvas 側エンコードポリライン監査(2026-12-19)へ同期** — Canvas `shared/kasc.js`/`shared/vector-load.js` で確定した2点を取り込み: (1) `encodedpolyline:` を `polyline:` の明示別名として受理し内部型を正規形 `polyline` へ揃える(行文字列は `line` に原文保持、Canvas と同一規則)、(2) エンコード桁数指定 `precision=`(0〜10の整数・`10**precision` が倍率。`factor=` 直接指定が優先)を `_canvas_only_keys` 保持対象へ追加し import→再エクスポートで欠落しないようにした。`geometrylayout=`/`layout=`(XY/XYZ/XYM/XYZM)・`factor=` は 5.2.3 で保持済み。単体テストに `encodedpolyline:` 別名パースと `precision=` 保持の回帰を追加
+
+
 ## 5.2.4
 
 - **KASC Import で `wfs:` 行を QGIS WFS プロバイダURIで取り込み `wfs:` 行として往復可能に** — 従来 `wfs:` 行は OGR `WFS:`+URL 形式で `QgsVectorLayer` 化していたため providerType()=ogr となり、再エクスポート側 `kasugai_export._wfs_ref` が `uri.param('typename')` を取れず FlatGeobuf 変換へフォールバックしていた(typename= 自体は kasugai_opts 保持済みだったが行種別が失われた)。取り込みを `QgsDataSourceUri`(url=/typename=/version=/srsname=)へ変更し、`typename=`(`typenames=`/`layer=`/`name=` の別名も受理)・`version=`(先頭が数字のもの)・`srsname=` を URI へ適用。適用済みキーは `_wfs_ref` が URI から再送出するため `kasugai_opts` 保持対象から外し二重送出を防止(`srsname=` は `_wfs_ref` でも再送出するよう追加)。`typename=` 未指定の `wfs:` 行は従来通り OGR `WFS:` 経由へフォールバック(警告付き)

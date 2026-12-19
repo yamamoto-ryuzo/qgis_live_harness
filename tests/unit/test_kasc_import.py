@@ -870,11 +870,11 @@ def test_apply_common_preserves_wfs_and_encoding_keys():
     ki._apply_common(
         layer,
         {"type": "polyline", "title": "l", "attr": "", "visible": True,
-         "opts": {"factor": "1e6", "geometrylayout": "XYZ",
+         "opts": {"factor": "1e6", "precision": "6", "geometrylayout": "XYZ",
                   "layout": "XYM"}},
         "", [], [])
     kept = set((layer.customProperty("kasugai_opts") or "").split())
-    for tok in ("factor=1e6", "geometrylayout=XYZ", "layout=XYM"):
+    for tok in ("factor=1e6", "precision=6", "geometrylayout=XYZ", "layout=XYM"):
         assert tok in kept, tok
 
     layer = _FakeMapLayer()
@@ -1045,3 +1045,16 @@ def test_apply_common_attribution_alias_sets_attribution():
         "", [], [])
 
     assert layer.attribution == "出典X"
+
+
+def test_parse_kasc_encodedpolyline_alias_normalizes_to_polyline():
+    """encodedpolyline: は polyline: の明示別名(Canvas shared/kasc.js と同一規則)。
+
+    内部型は正規形 polyline へ揃え、行文字列は line に原文を保持する。
+    """
+    doc = ki.parse_kasc(
+        "encodedpolyline: ライン | encoded.txt\n"
+        "polyline: ライン2 | encoded2.txt\n")
+    types = [l["type"] for l in doc["layers"]]
+    assert types == ["polyline", "polyline"]
+    assert doc["layers"][0]["line"].startswith("encodedpolyline:")
