@@ -782,12 +782,14 @@ def test_apply_common_preserves_query_and_style_keys():
          "opts": {"limit": "100", "columns": "a,b", "cols": "c",
                   "covering": "x1,x2,y1,y2", "gpkgstyle": "s",
                   "proxy": "on", "nocache": "on", "key": "k",
+                  "fgx": "idx.fgx", "sidecar": "idx2.fgx",
                   "render": "primitive"}},
         "", [], [])
     kept = set((layer.customProperty("kasugai_opts") or "").split())
     for tok in ("limit=100", "columns=a,b", "cols=c",
                 "covering=x1,x2,y1,y2", "gpkgstyle=s",
                 "proxy=on", "nocache=on", "key=k",
+                "fgx=idx.fgx", "sidecar=idx2.fgx",
                 "render=primitive"):
         assert tok in kept, tok
 

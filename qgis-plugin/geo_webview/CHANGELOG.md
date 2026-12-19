@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 5.2.6
+
+- **KASC Import の Canvas専用オプション保持へ FlatGeobuf 属性索引 sidecar を追加** — Canvas `shared/vector-load.js` の FlatGeobuf 4.8 sidecar 対応で確定した `fgx=`/`sidecar=` を `_canvas_only_keys` 保持対象へ追加し、import→再エクスポートで欠落しないようにした。QGIS 表示属性へは未適用のまま `kasugai_opts` へ保持する。`fgx=` は `<データURL>.fgx` 既定規約の明示上書きまたは無効化(`off`)に使う Canvas 側オプション
+
 ## 5.2.5
 
 - **KASC Import の `polyline:` 行仕様を Canvas 側エンコードポリライン監査(2026-12-19)へ同期** — Canvas `shared/kasc.js`/`shared/vector-load.js` で確定した2点を取り込み: (1) `encodedpolyline:` を `polyline:` の明示別名として受理し内部型を正規形 `polyline` へ揃える(行文字列は `line` に原文保持、Canvas と同一規則)、(2) エンコード桁数指定 `precision=`(0〜10の整数・`10**precision` が倍率。`factor=` 直接指定が優先)を `_canvas_only_keys` 保持対象へ追加し import→再エクスポートで欠落しないようにした。`geometrylayout=`/`layout=`(XY/XYZ/XYM/XYZM)・`factor=` は 5.2.3 で保持済み。単体テストに `encodedpolyline:` 別名パースと `precision=` 保持の回帰を追加

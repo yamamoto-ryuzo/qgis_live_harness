@@ -1178,7 +1178,7 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         # クエリ系の絞り込み/取得制御
         # (gpkg:/geopackage:/duckdb:/flatgeobuf:/fgb: 行)
         "limit", "columns", "cols", "covering", "gpkgstyle",
-        "proxy", "nocache", "key",
+        "proxy", "nocache", "key", "fgx", "sidecar",
         # 描画方式 (ベクター/duckdb/sql/ogrsql 行の render=primitive|entity)
         "render",
         # mvt:/pmtiles: スタイル (shared/mvt.js mvtStyle)
