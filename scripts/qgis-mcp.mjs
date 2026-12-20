@@ -25,7 +25,9 @@ import { join } from "node:path";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { LivePage, resolveLiveDirs } from "./live-drive.mjs";
+import {
+  LivePage, createLiveDirSelector, pickDispatchDir,
+} from "./live-drive.mjs";
 import { ensureQgis, reloadPlugin, devReload } from "./qgis-session.mjs";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
@@ -35,22 +37,33 @@ const PLUGIN_ID = [].concat(JSON.parse(
   readFileSync(new URL("../plugin.config.json", import.meta.url), "utf8")
 ).id)[0];
 
-// live dirを列挙し、実際に応答するものだけを返す。
-// 死んだQGISプロセスの残骸dirが混ざっていると hub として死んだ方を
-// 選んでしまうため、全dirにプローブを打って応答したものに絞る。
+// live dir選定のキャッシュ付きラッパ。
+// 死んだQGISの残骸dirが多数残っていても dispatchPage が止まらないよう、
+// pid生存確認・positive/negativeキャッシュ・最新qgis-<pid>グループ優先の
+// 早期終了を行う(実装は live-drive.mjs の probeLiveDirs/createLiveDirSelector)。
 // 全滅ならensure(deploy+起動)して再列挙する。
+const selector = createLiveDirSelector({
+  liveDir: LIVE_BASE,
+  probeTimeoutMs: 4000,
+  ensure: () => ensureQgis({ liveBase: LIVE_BASE }),
+  // プローブでは results.jsonl を reset しない:
+  // 同じlive dirを使っている別クライアントの結果を消さないため
+  // (idはsession prefix付きで誤読しないのでresetは不要)
+  probe: async (d, timeoutMs) => {
+    await new LivePage(d.dir).pyeval("1", { timeoutMs });
+  },
+});
+
+// live dirを列挙し、実際に応答するものだけを返す。
 async function liveDirs() {
-  const dirs = await resolveLiveDirs(LIVE_BASE);
-  const live = [];
-  for (const d of dirs) {
-    try {
-      await new LivePage(d.dir).pyeval("1", { timeoutMs: 4000 });
-      live.push(d);
-    } catch {}
-  }
-  if (live.length) return live;
-  return ensureQgis({ liveBase: LIVE_BASE });
+  return selector.dirs();
 }
+
+// キャッシュ済みdirが死んでコマンドがtimeoutした時に呼ぶ。
+// 次回呼出しで即再スキャンさせ、timeout連鎖を防ぐ。
+const invalidateIfTimeout = (e) => {
+  if (/timeout/i.test(String(e && e.message))) selector.invalidate();
+};
 
 // コマンド送信用のLivePageを返す。
 // geo_driver が居ればそれをhubとして返し、pluginIdはplugin_id
@@ -58,21 +71,15 @@ async function liveDirs() {
 // live dirへ直結し、pluginIdはundefinedにする(自身への送信にルーティング不要)。
 async function dispatchPage(pluginId) {
   const dirs = await liveDirs();
-  const ctrl = dirs.find((d) => d.pluginId === "geo_driver");
-  if (ctrl) return { page: new LivePage(ctrl.dir), pluginId };
-  const t = dirs.find((d) => d.pluginId === pluginId)
-    || dirs.find((d) => d.pluginId === PLUGIN_ID)
-    || dirs[0];
-  return { page: new LivePage(t.dir), pluginId: undefined };
+  const pick = pickDispatchDir(dirs, pluginId, PLUGIN_ID);
+  return { page: new LivePage(pick.dir), pluginId: pick.routed ? pluginId : undefined };
 }
 
 // 対象プラグイン自身のlive dirに直結するLivePage(JS評価フォールバック用)。
 async function directPage(pluginId) {
   const dirs = await liveDirs();
-  const t = dirs.find((d) => d.pluginId === pluginId)
-    || dirs.find((d) => d.pluginId === PLUGIN_ID)
-    || dirs[0];
-  return new LivePage(t.dir);
+  const pick = pickDispatchDir(dirs, pluginId, PLUGIN_ID, { hub: null });
+  return new LivePage(pick.dir);
 }
 
 const text = (v) => ({
@@ -103,6 +110,7 @@ server.registerTool(
         }],
       };
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -128,6 +136,7 @@ server.registerTool(
       return text(await page.pyeval(
         code, { pluginId: pid, ...(timeoutMs ? { timeoutMs } : {}) }));
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -153,6 +162,7 @@ server.registerTool(
       return text(await page.evaluate(
         expression, { pluginId: pid, ...(timeoutMs ? { timeoutMs } : {}) }));
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -185,6 +195,7 @@ server.registerTool(
       const expr = `BridgeClient.callJson(${JSON.stringify(method)}${args.length ? "," + args.map((a) => JSON.stringify(a)).join(",") : ""})`;
       return text(await direct.evaluate(expr));
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -216,6 +227,7 @@ server.registerTool(
         ],
       };
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -236,6 +248,7 @@ server.registerTool(
       const { page } = await dispatchPage();
       return text(await page.describePlugins());
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -259,6 +272,7 @@ server.registerTool(
         return text({ note: "status unsupported by this driver", pluginId });
       }
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -280,6 +294,7 @@ server.registerTool(
       const { page } = await dispatchPage(pid);
       return text(await page.openPlugin(pid));
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -305,6 +320,7 @@ server.registerTool(
       await devReload({ liveBase: LIVE_BASE });
       return text("devreload done: repo-side bridge/ui reloaded");
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }
@@ -325,6 +341,7 @@ server.registerTool(
       const res = await reloadPlugin({ liveBase: LIVE_BASE });
       return text(res);
     } catch (e) {
+      invalidateIfTimeout(e);
       return err(e);
     }
   }

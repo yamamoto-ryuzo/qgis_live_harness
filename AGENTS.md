@@ -867,7 +867,14 @@ CDPポートは開くが `connectOverCDP` は Browser context 非対応で失敗
   `evaluate()` / `pyeval()` / `devreload()` / `waitFor()` / `click()` /
   `screenshot()` / `status()` / `openPlugin()` / `reloadPlugin()` /
   `bridgeCall()` を提供。使い勝手はPlaywright相当。`resolveLiveDirs` が
-  live中の全プラグインdirを列挙する
+  live中の全プラグインdirを列挙する。
+  **応答するdirの選定は必ず `probeLiveDirs`(pid生存確認+グループ内
+  並列プローブ+最新qgis-\<pid\>グループ早期終了)か
+  `createLiveDirSelector`(positive/negativeキャッシュ付き。呼出し毎に
+  dispatch先を解決するクライアント向け)を通すこと** — staleな
+  qgis-\* dir が溜まると全件直列プローブは dir数×timeout 停止する
+  (qgis-mcp.mjs のdispatchPageはselector経由。検証は
+  tests/unit/live-dispatch.test.mjs)
 - **ドライバ共通コマンド**(両live_driver.pyに実装。`_handle(cmd, reply)` の
   reply注入で転送にも対応):
   `status`(pid/プラグイン一覧/view有無/http_port) /

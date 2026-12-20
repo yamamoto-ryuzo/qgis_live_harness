@@ -30,6 +30,21 @@
 
 ### Fixed
 
+- **qgis-live MCP の stale live dir 直列プローブ停止を解消**:
+  `qgis-mcp.mjs` の `liveDirs()` が `test-results/live/qgis-*` 全dirを
+  直列に `pyeval("1")`(timeout 4s)でプローブし、122件の残骸dirで
+  1呼出しあたり約8分停止していた問題を修正。`live-drive.mjs` に
+  `pidAlive`/`liveDirPid`/`probeLiveDirs`(pid生存確認による事前除外・
+  qgis-\<pid\>グループ内並列・最新グループ応答での早期終了)と
+  `createLiveDirSelector`(positive/negativeキャッシュ・同時呼出しの
+  走査共有・timeout時のinvalidate)を追加し、`qgis-mcp.mjs` はこれ経由で
+  dispatchPageする構成に変更。MCP側プローブは results.jsonl を
+  resetしない(同じlive dirを使う別クライアントの結果を消さないため)。
+  `qgis-session.mjs` の probeAll も probeLiveDirs へ集約。
+  実環境の122 stale dirで初回走査 ~1.6s・cache hit 0ms を確認、
+  node:test 単体テスト(tests/unit/live-dispatch.test.mjs、
+  pytest経由 test_live_dispatch_node.py)を追加
+
 - **build-plugin-zip: スキャナ設定ファイル(.bandit/.flake8/
   .secrets.baseline)をZIPから除外**(方針転換):
   plugins.qgis.org のスキャナは `bandit -r <dir> -t <全有効テスト>`

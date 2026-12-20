@@ -5,7 +5,7 @@
 
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import { readdir, stat } from "node:fs/promises";
 
@@ -64,6 +64,183 @@ export async function getControlPage(liveDir) {
   const dirs = await resolveLiveDirs(liveDir);
   const c = dirs.find((d) => d.pluginId === "geo_driver");
   return c ? new LivePage(c.dir) : null;
+}
+
+// プロセス生存確認(EPERM=他ユーザーの生存プロセスなので alive 扱い)
+export function pidAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === "EPERM";
+  }
+}
+
+// live dir パス中の最後の qgis-<pid> セグメントからpidを取り出す。
+// qgis-<pid>/<pluginId>/ でも qgis-<pid>(旧レイアウト)でも、そのdirが
+// 属するQGISプロセスのpidになる。見つからなければnull。
+export function liveDirPid(dir) {
+  let pid = null;
+  for (const m of dir.matchAll(/qgis-(\d+)/g)) pid = Number(m[1]);
+  return pid;
+}
+
+/**
+ * 応答するlive plugin dirだけを返す(プローブ付き列挙)。
+ *
+ * 死んだQGISプロセスの残骸dirが大量に残っている環境でも速いのが要件:
+ * - qgis-<pid> のpidが死んでいるdirはプローブ自体を行わずスキップする
+ *   (残骸へのpyevalは必ずタイムアウトまで待つだけなので直列だと
+ *    dir数×timeout 分止まる)
+ * - qgis-<pid> 単位にグループ化し、新しいpidのグループから順に処理。
+ *   グループ内は並列プローブ。allGroups=false(既定)なら応答があった
+ *   最新グループだけを返して早期終了する(旧プロセスのハングした
+ *   ドライバを待たない)。allGroups=trueなら全グループを走査して
+ *   応答したdirを全て返す(ensure/reload等「全インスタンス対象」の用途)
+ *
+ * @param probe 応答確認 (d, timeoutMs) => Promise<void>。
+ *   既定は reset()+pyeval("1")(resetで過去セッションの結果誤読を防ぐ)。
+ * @param skip (d) => bool。trueを返すdirはプローブ前に除外(negative cache等)。
+ * @param onProbeResult (d, ok) => void。プローブしたdirの成否通知。
+ * @param isPidAlive (pid) => bool。テスト用の差し替え口。
+ */
+export async function probeLiveDirs(liveDir, {
+  timeoutMs = 5000,
+  allGroups = false,
+  probe,
+  isPidAlive = pidAlive,
+  skip = null,
+  onProbeResult = null,
+} = {}) {
+  const doProbe = probe || (async (d, ms) => {
+    const page = new LivePage(d.dir);
+    // 過去セッションの古いresultsによる誤検知を防ぐため一度空にする
+    try { await page.reset(); } catch {}
+    await page.pyeval("1", { timeoutMs: ms });
+  });
+  const tryProbe = async (d) => {
+    try {
+      await doProbe(d, timeoutMs);
+      if (onProbeResult) onProbeResult(d, true);
+      return d;
+    } catch {
+      if (onProbeResult) onProbeResult(d, false);
+      return null;
+    }
+  };
+  const dirs = await resolveLiveDirs(liveDir);
+  const candidates = dirs.filter((d) => {
+    const pid = liveDirPid(d.dir);
+    if (pid !== null && !isPidAlive(pid)) return false;
+    return !(skip && skip(d));
+  });
+  if (allGroups) {
+    const results = await Promise.all(candidates.map(tryProbe));
+    return results.filter(Boolean);
+  }
+  // qgis-<pid> 単位にグループ化(resolveLiveDirsは新しいpid順で
+  // 同一pidのdirが連続して並ぶ)。旧レイアウト/単一dirは自分自身をキーにする。
+  const groups = new Map();
+  for (const d of candidates) {
+    const key = d.pluginId === null ? d.dir : dirname(d.dir);
+    let g = groups.get(key);
+    if (!g) groups.set(key, (g = []));
+    g.push(d);
+  }
+  for (const group of groups.values()) {
+    const live = (await Promise.all(group.map(tryProbe))).filter(Boolean);
+    if (live.length) return live;
+  }
+  return [];
+}
+
+/**
+ * コマンド送信先のlive dirを選ぶ(dispatchPageの選択ロジック)。
+ * hubプラグイン(既定geo_driver)が居ればそれを返し routed=true
+ * (呼び出し側のpluginIdは plugin_id ルーティングとしてコマンドに載せる)。
+ * 居なければ 対象pluginId → defaultPluginId → 先頭 の順で選び
+ * routed=false(自身への送信にルーティングは不要)。
+ */
+export function pickDispatchDir(dirs, pluginId, defaultPluginId, { hub = "geo_driver" } = {}) {
+  const ctrl = hub ? dirs.find((d) => d.pluginId === hub) : null;
+  if (ctrl) return { dir: ctrl.dir, routed: true };
+  const t = dirs.find((d) => d.pluginId === pluginId)
+    || dirs.find((d) => d.pluginId === defaultPluginId)
+    || dirs[0];
+  return { dir: t.dir, routed: false };
+}
+
+/**
+ * live dir選定のキャッシュ付きラッパ。
+ * qgis-mcpのように「呼び出し毎にdispatch先を解決する」クライアントが、
+ * staleなlive dirを毎回プローブして止まらないようにするためのもの:
+ * - positive cache: 直近で応答したdir一覧をposCacheMsの間そのまま返す
+ * - negative cache: 直近のプローブに失敗したdirをnegCacheMsの間スキップ
+ *   (pidは生きているがドライバが無応答、の繰り返し待ちを避ける)。
+ *   全滅した時だけnegative cacheを外して再確認してからensureへ落ちる
+ *   (起動直後のドライバを誤って見逃さない)
+ * - 早期終了: probeLiveDirs が最新qgis-<pid>グループで打ち切る
+ * - 同時呼出しは走査を共有する(MCPはツール呼出しを並行処理し得る)
+ *
+ * @param ensure 全滅時のフォールバック(deploy済みQGISの起動等)。
+ *   省略時は空配列を返す。
+ */
+export function createLiveDirSelector({
+  liveDir,
+  ensure,
+  probe,
+  isPidAlive,
+  probeTimeoutMs = 4000,
+  posCacheMs = 15000,
+  negCacheMs = 30000,
+  now = () => Date.now(),
+} = {}) {
+  let positive = null;        // { at:number, dirs:Array }
+  const negative = new Map(); // dir -> 最終失敗時刻
+  let inflight = null;        // 走査中のPromise(同時呼出しの共有)
+  const scan = async (useNegative) => {
+    let negSkipped = false;
+    const live = await probeLiveDirs(liveDir, {
+      timeoutMs: probeTimeoutMs,
+      probe,
+      isPidAlive,
+      skip: useNegative
+        ? (d) => {
+          const ts = negative.get(d.dir);
+          if (ts === undefined || now() - ts >= negCacheMs) return false;
+          negSkipped = true;
+          return true;
+        }
+        : null,
+      onProbeResult: (d, ok) => {
+        if (ok) negative.delete(d.dir);
+        else negative.set(d.dir, now());
+      },
+    });
+    return { live, negSkipped };
+  };
+  const doScan = async () => {
+    let { live, negSkipped } = await scan(true);
+    // negative cacheに頼って全滅した場合だけ、それを外して再確認する
+    // (起動直後のドライバ等を誤って見逃さない。skipが無かったなら
+    //  同じdirを打ち直すだけなので再スキャンしない)
+    if (!live.length && negSkipped) live = (await scan(false)).live;
+    if (!live.length && ensure) live = await ensure();
+    if (live.length) positive = { at: now(), dirs: live };
+    return live;
+  };
+  return {
+    async dirs() {
+      if (positive && now() - positive.at < posCacheMs) return positive.dirs;
+      if (!inflight) inflight = doScan().finally(() => { inflight = null; });
+      return inflight;
+    },
+    // キャッシュ済みのdirが死んだ等でコマンドがtimeoutした時に呼ぶ。
+    // 次回呼出しで即再スキャンさせる。
+    invalidate() {
+      positive = null;
+    },
+  };
 }
 
 export class LivePage {
