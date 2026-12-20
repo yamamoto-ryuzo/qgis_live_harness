@@ -1233,7 +1233,22 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         "updateinterval", "keepbuffer", "zindex", "subdomains",
         "errortileurl", "referrerpolicy", "classname", "crossorigin",
         "interactive", "uppercase", "crs", "fillrule", "smoothfactor",
-        "noclip", "renderer")
+        "noclip", "renderer",
+        # Leaflet markercluster サブオプション
+        # (leaflet/app.js →L.MarkerClusterGroup へ受渡)
+        "clusterradius", "clusterdisableat", "clustercoverage",
+        "clusterzoomonclick", "clusterspiderfy", "clustersingle",
+        "clusterchunked",
+        # Leaflet ヒートマップ サブオプション
+        # (leaflet/app.js →L.heatLayer へ受渡)
+        "heatradius", "heatblur", "heatminopacity", "heatmaxzoom",
+        "heatmax", "heatgradient",
+        # Leaflet マーカー/イメージオーバーレイ/キャンバスレンダラ
+        # (leaflet/app.js。zindexoffset/riseonhover/markeropacity は
+        # L.marker、alt/erroroverlayurl は L.imageOverlay、
+        # rendertolerance は renderer=canvas 時の L.canvas tolerance)
+        "zindexoffset", "riseonhover", "markeropacity",
+        "alt", "erroroverlayurl", "rendertolerance")
     # タイプ別の条件付き保持キー。適用・再送出済みの型では二重送出に
     # なるため対象外とし、未適用の型でのみ kasugai_opts へ保持する。
     # - layers=/srclayers=/sourcelayers= は mvt のみ

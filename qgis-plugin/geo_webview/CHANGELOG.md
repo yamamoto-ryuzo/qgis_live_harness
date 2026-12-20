@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 5.2.9
+
+- **KASC Import の Canvas専用オプション保持へ Leaflet プラグイン系サブオプションを追加** — `leaflet/app.js` が `item.opts`(小文字化)経由で受け付ける正規オプション名の残存未収載分を `_canvas_only_keys` へ追加し、import→再エクスポートで欠落しないようにした。対象: markercluster サブオプション `clusterradius`/`clusterdisableat`/`clustercoverage`/`clusterzoomonclick`/`clusterspiderfy`/`clustersingle`/`clusterchunked`(L.MarkerClusterGroup へ受渡)、ヒートマップ サブオプション `heatradius`/`heatblur`/`heatminopacity`/`heatmaxzoom`/`heatmax`/`heatgradient`(L.heatLayer へ受渡)、マーカー `zindexoffset`/`riseonhover`/`markeropacity`、`image:` 行の `alt`/`erroroverlayurl`(L.imageOverlay options)、ベクター行の `rendertolerance`(renderer=canvas 時の L.canvas tolerance)。QGIS 表示属性へは未適用のまま `kasugai_opts` へ保持し、「Canvas専用(未適用)」警告の対象にもする。単体テストに保持回帰を追加
+
 ## 5.2.8
 
 - **KASC Import で保持するメタ行を再エクスポート/live kasc で再送出** — import 時に `kasc/meta` へ保存していた `plugin:`/`info:`/`legend:`/`default_style:`/`live:`/`background:`/`searchtab:` 等の純メタ行が、再エクスポート(`kasugaiExport`)と `/live/kasc` のどちらでも欠落していた問題を修正。`parse_kasc` がレイヤ行/`base:` 以外の全メタ行の元文字列を `meta_lines` として `kasc/meta` へ保持し、`kasugai_export._preserved_kasc_meta_lines` が QGIS 状態から再導出される行(`terrain:`/`scene3d:`/`light:`/`cam:`/`theme:`/`group:`/`legendnode:`/`bookmark:`/`fly_geojson:`)と出力済み行(同一行・同名 `plugin:` 行)を除いて行単位で再送出する。`/live/kasc` は自前出力の `live:`/`title:` を追加除外。旧形式の `kasc/meta` は `live:`/`plugin:`/`unsupported` 項目の `line` でフォールバック復元する

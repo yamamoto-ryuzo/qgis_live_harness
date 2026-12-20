@@ -936,6 +936,62 @@ def test_apply_common_preserves_leaflet_tile_and_path_keys():
         assert tok in kept, tok
 
 
+def test_apply_common_preserves_leaflet_plugin_suboptions():
+    """Leaflet プラグイン/オーバーレイ系のサブオプションも保持する。
+
+    leaflet/app.js が L.MarkerClusterGroup へ受け渡す clusterradius/
+    clusterdisableat/clustercoverage/clusterzoomonclick/clusterspiderfy/
+    clustersingle/clusterchunked、L.heatLayer へ受け渡す heatradius/
+    heatblur/heatminopacity/heatmaxzoom/heatmax/heatgradient、L.marker の
+    zindexoffset/riseonhover/markeropacity、L.imageOverlay の
+    alt/erroroverlayurl、renderer=canvas 時の L.canvas tolerance である
+    rendertolerance を kasugai_opts へ保持し、import→再エクスポートで
+    欠落しないようにする。
+    """
+    layer = _FakeMapLayer()
+    warnings = []
+    ki._apply_common(
+        layer,
+        {"type": "geojson", "title": "l", "attr": "", "visible": True,
+         "opts": {"cluster": "on", "clusterradius": "80",
+                  "clusterdisableat": "18", "clustercoverage": "off",
+                  "clusterzoomonclick": "off", "clusterspiderfy": "off",
+                  "clustersingle": "on", "clusterchunked": "on",
+                  "heatradius": "30", "heatblur": "20",
+                  "heatminopacity": "0.4", "heatmaxzoom": "15",
+                  "heatmax": "2.5", "heatgradient": "0.4:#00f,1:#f00",
+                  "zindexoffset": "100", "riseonhover": "on",
+                  "markeropacity": "0.7",
+                  "renderer": "canvas", "rendertolerance": "5"}},
+        "", warnings, [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("cluster=on", "clusterradius=80", "clusterdisableat=18",
+                "clustercoverage=off", "clusterzoomonclick=off",
+                "clusterspiderfy=off", "clustersingle=on",
+                "clusterchunked=on", "heatradius=30", "heatblur=20",
+                "heatminopacity=0.4", "heatmaxzoom=15", "heatmax=2.5",
+                "heatgradient=0.4:#00f,1:#f00", "zindexoffset=100",
+                "riseonhover=on", "markeropacity=0.7",
+                "rendertolerance=5"):
+        assert tok in kept, tok
+    # 「Canvas専用(未適用)」警告の対象にもなる
+    warned = " ".join(warnings)
+    for key in ("clusterradius", "heatradius", "zindexoffset",
+                "rendertolerance"):
+        assert "{0}= はCanvas専用".format(key) in warned
+
+    # image: 行の L.imageOverlay オプション alt=/erroroverlayurl=
+    layer = _FakeMapLayer()
+    ki._apply_common(
+        layer,
+        {"type": "image", "title": "l", "attr": "", "visible": True,
+         "opts": {"alt": "写真", "erroroverlayurl": "e.png"}},
+        "", [], [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("alt=写真", "erroroverlayurl=e.png"):
+        assert tok in kept, tok
+
+
 def test_apply_common_conditional_keep_keys():
     """適用済みの型では二重送出防止のため保持しない条件付きキー。"""
     # wmts: tilesize=/layer= は tileDimensions/layers として適用済み
