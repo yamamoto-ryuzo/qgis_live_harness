@@ -49,18 +49,26 @@ python tools/publish_cdn.py --channel stable  --commit --push  # リリース版
      -F "package=@dist/geo_webview-<version>.zip"
    ```
 
-   - 成功時 HTTP 201 `{"success":true,"validation_status":"validating"}`
-   - セキュリティスキャンは非同期（数分〜）。結果メールがユーザーに届く
+   - **完了条件は HTTP 201 + `{"success":true,...}` の受理**。レスポンスから version/version_id と
+     `validation_status` を記録して報告する。`validation_status="validating"` や `approved=false` は
+     正常な非同期処理中の状態であり、アップロード成功を未完了扱いしない
+   - **HTTP 201 受理後の plugins.qgis.org アップロード確認・`verify-completion` は不要**。
+     この時点でアップロード課題を完了とし、専用 verify task/session を追加・維持しない。
+     この例外はアップロード後の確認に限り、ZIP作成前の必須セキュリティ検査は省略しない
+   - HTTP 201 受理後のセキュリティスキャン・承認状況の追跡はユーザー判断。セッションを開いたまま待機せず、
+     自動再送・承認操作も行わない。必要なら結果メールまたはバージョンページを後から確認するよう案内する
    - **version JSON API (`/plugins/api/<pkg>/version/<ver>/json`) は実際には 404 を返す**。
-     スキャン結果はブラウザで `https://plugins.qgis.org/plugins/geo_webview/version/<ver>/` の
-     Security Scan タブを開いて目視確認するしかない（要ログイン）
+     ユーザーがスキャン結果の確認を希望した場合は、ログインしたブラウザで
+     `https://plugins.qgis.org/plugins/geo_webview/version/<ver>/` の Security Scan タブを確認する
 
-## 4. 承認フロー（重要・作者は承認不可）
+## 4. 承認フロー（アップロード完了後・ユーザー判断）
 
-- スキャン合格（Security Scan ✓・"All security checks passed!"）後も **Approved=no** のまま
+- HTTP 201 でアップロードを受理した時点でリリース作業は完了し、アップロードの verify/completion-check は不要。
+  以下はユーザーが希望した場合のみ追跡し、リリース課題を未完了のまま保持しない
+- スキャン合格（Security Scan ✓・"All security checks passed!"）後も **Approved=no** のままの場合がある
 - 承認エンドポイント `POST /plugins/<pkg>/version/<ver>/approve/` は存在するが、
   **plugin owner には権限がない**（"You do not have approval rights for this plugin"）。
-  スタッフ/承認者のレビュー待ちで、作者・自動化では完了できない。過去バージョンも同じ流れ
+  スタッフ/承認者のレビュー待ちで、作者・自動化では承認できない。承認待ちはリリース作業のブロッカーにしない
 - 承認後も XML 反映に最大15分程度の遅延あり
 - ユーザーのブラウザでの確認手順: Devin browser_tab で開き、ユーザーにログインしてもらい
   Versions タブで緑✓になるのを確認する
