@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 5.2.11
+
+- **KASC Import の日本語ローカル相対パスを修正** — `.kasc` が UTF-8 percent-encode した相対パスをローカルファイル解決時に decode し、Canvas から取り込んだ日本語名の GeoPackage 等が見つからずスキップされる問題を修正。HTTP(S) 配信では URL エンコードを維持
+
 ## 5.2.10
 
 - **KASC Import の Canvas専用オプション保持へ MapLibre/Navara 固有サブオプションを追加** — `maplibre/app.js`・`navara/app.js` が `item.opts`(小文字化)経由で受け付ける正規オプション名の残存未収載分を `_canvas_only_keys` へ追加し、import→再エクスポートで欠落しないようにした。対象: ラスタ系行(xyz:/wms:/wmts:/image:)の色調整 `brightness`/`brightness-min`(`bmin`)/`brightness-max`(`bmax`)/`contrast`/`hue-rotate`(`hue`)/`saturation`/`fade-duration`/`resampling`(rasterPaintOpts → raster-* paint)、ベクターの `mlfilter`(MapLibre expression JSON 配列)/`mlround`(fill 角丸距離[m])、fill-extrusion の `roofcolor`/`roofheight`/`aoground`/`aogroundradius`/`aowall`/`aowallradius`(extrude= 時の屋根と ambient occlusion)、navara/app.js ベクターの `fill_opacity`/`stroke_opacity`/`marker_color`。QGIS 表示属性へは未適用のまま `kasugai_opts` へ保持し、「Canvas専用(未適用)」警告の対象にもする。単体テストに保持回帰を追加

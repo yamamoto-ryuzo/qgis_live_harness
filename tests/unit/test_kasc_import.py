@@ -113,8 +113,15 @@ def test_parse_meta_lines():
 def test_resolve_ref(tmp_path):
     assert ki.resolve_ref("canvas_data/x.gpkg", "/out") == \
         os.path.normpath("/out/canvas_data/x.gpkg")
+    assert ki.resolve_ref(
+        "data/OpenData/%E8%A1%8C%E6%94%BF%E5%8C%BA%E5%9F%9F.gpkg",
+        "/out") == os.path.normpath(
+            os.path.join("/out", "data", "OpenData", "行政区域.gpkg"))
     assert ki.resolve_ref("canvas_data/x.gpkg", "https://h/p/") == \
         "https://h/p/canvas_data/x.gpkg"
+    assert ki.resolve_ref(
+        "data/%E8%A1%8C.gpkg", "https://h/p/") == \
+        "https://h/p/data/%E8%A1%8C.gpkg"
     assert ki.resolve_ref("https://a/b.geojson", "/out") == \
         "https://a/b.geojson"
     assert ki.resolve_ref("file:///c:/d/x.geojson", "/out") == \

@@ -333,6 +333,9 @@ def resolve_ref(ref, base):
         return r
     if base and re.match(r"^https?://", base):
         return urllib.parse.urljoin(base, r)
+    # Exported .kasc paths percent-encode UTF-8 characters; decode only local
+    # relative refs so remote URLs keep their URL-encoded path semantics.
+    r = urllib.parse.unquote(r)
     return os.path.normpath(os.path.join(base or "", r))
 
 
