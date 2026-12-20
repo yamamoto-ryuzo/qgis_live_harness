@@ -133,18 +133,21 @@ def parse_kasc(text):
 
     戻り値: ``{layers, bases, cams, bookmarks, themes, groups,
     title, background, info, legends, live, terrain, scene3d, lights,
-    default_styles, legendnodes, plugins, unsupported}``。
+    default_styles, legendnodes, plugins, unsupported, meta_lines}``。
 
     - ``layers``/``bases`` は出現順(order)を保持
     - レイヤ行は ``{type,title,url,visible,opts,attr,line}``
     - 未対応・メタ行は ``unsupported`` へ種別付きで記録
+    - ``meta_lines`` はレイヤ行/base: 以外の全行の元文字列を出現順に
+      保持(再エクスポート往復用。``_store_kasc_metadata`` が
+      kasc/meta へ保存する)
     """
     doc = {"layers": [], "bases": [], "cams": [], "bookmarks": [],
            "themes": [], "groups": [], "title": None,
            "background": None, "info": None, "legends": [],
            "live": None, "terrain": None, "scene3d": None,
            "lights": [], "default_styles": {}, "legendnodes": [],
-           "plugins": [], "unsupported": []}
+           "plugins": [], "unsupported": [], "meta_lines": []}
     order = 0
     for raw in str(text or "").splitlines():
         line = raw.strip()
@@ -158,6 +161,12 @@ def parse_kasc(text):
         # 内部型は正規形へ揃え、元の行文字列は item["line"] が保持する
         if ltype == "encodedpolyline":
             ltype = "polyline"
+        # レイヤ行/base: 以外は純メタ行として元行をそのまま保持する。
+        # import 時に kasc/meta へ保存し、再エクスポートで往復させる
+        # (plugin:/info:/legend:/default_style:/live:/background:/
+        #  searchtab: 等の QGIS 属性へ対応しない行)
+        if ltype != "base" and ltype not in _LAYER_TYPES:
+            doc["meta_lines"].append(line)
         parts = _split_kasc_tail(line[sep + 1:])
 
         if ltype == "cam":
@@ -2539,11 +2548,15 @@ def _store_kasc_metadata(doc, proj, report):
     UI・配布メタであり QGIS のレイヤ属性ではない。破棄すると再エクスポートや
     外部連携で情報が失われるため、JSON としてプロジェクト customProperty
     ``kasc/meta`` へ保存する。terrain/scene3d/light は適用済みでも参照用に
-    併せて保持する。
+    併せて保持する。``meta_lines`` はメタ行の元文字列を丸ごと保持し、
+    kasugai_export._preserved_kasc_meta_lines が再送出に使う。
     """
     keys = ("background", "info", "legends", "live", "terrain",
             "scene3d", "lights", "default_styles", "plugins")
     meta = {k: doc.get(k) for k in keys if doc.get(k)}
+    if doc.get("meta_lines"):
+        meta["meta_lines"] = [str(ln) for ln in doc["meta_lines"]
+                              if str(ln).strip()]
     if doc.get("unsupported"):
         meta["unsupported"] = [
             {"type": it.get("type"), "line": it.get("line"),

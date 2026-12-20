@@ -5030,6 +5030,100 @@ def _ensure_engine_launchers(out_dir, kasc_name='kasugai_canvas.kasc'):
     return _write_engine_launchers(out_dir, kasc_name)
 
 
+# QGIS 状態(cam/theme/group/legendnode/bookmark/3Dビュー/アトラス)から
+# 再導出できるメタ行タイプ。kasc/meta 保持分の再送出では除外する
+_REDERIVED_META_TYPES = frozenset([
+    'cam', 'bookmark', 'theme', 'group', 'legendnode', 'terrain',
+    'scene3d', 'light', 'base', 'fly_geojson',
+])
+
+
+def _kasc_line_type(line):
+    """``type:`` 部分を小文字で返す(行種別の判定用)。"""
+    sep = str(line or '').find(':')
+    if sep < 0:
+        return ''
+    return str(line)[:sep].strip().lower()
+
+
+def _kasc_plugin_id(line):
+    """``plugin: <id> | ...`` 行のプラグインid(先頭トークン)を返す。"""
+    if _kasc_line_type(line) != 'plugin':
+        return None
+    tail = str(line).split(':', 1)[1]
+    return (tail.split('|')[0] or '').strip() or None
+
+
+def _preserved_kasc_meta_lines(project, skip_types=(), emitted=()):
+    """kasc/meta(customProperty)へ保持した純メタ行を再送出用に返す。
+
+    kasc_import._store_kasc_metadata は plugin:/info:/legend:/
+    default_style:/live:/background:/searchtab: 等の QGIS 属性へ対応
+    しない行の元文字列をプロジェクト ``kasc/meta`` へ JSON 保存する。
+    本関数はそれを読み戻し、terrain/scene3d/light/cam/theme/group/
+    legendnode/bookmark/fly_geojson 等の QGIS 状態から再導出済みの
+    行と、既に出力済みの行(同一行文字列・同名 plugin: 行)を除いた
+    分を出現順に返す。
+
+    skip_types: 呼出側が自前で出力するため追加で除外する行タイプ
+        (live kasc は 'live'/'title' を自前出力するため除外する)。
+    emitted: 既に .kasc へ出力済みの行の iterable。
+    """
+    raw = ''
+    try:
+        raw = str(project.readEntry('kasc', 'meta', '')[0] or '')
+    except Exception:  # nosec B110  # readEntry 未対応環境の許容
+        raw = ''
+    if not raw:
+        try:
+            raw = str(project.customProperty('kasc/meta') or '')
+        except Exception:  # nosec B110  # 設計上の許容
+            raw = ''
+    if not raw:
+        return []
+    try:
+        meta = json.loads(raw)
+    except Exception:
+        return []
+    if not isinstance(meta, dict):
+        return []
+    lines = [ln for ln in meta.get('meta_lines') or []
+             if isinstance(ln, str) and ln.strip()]
+    if not lines:
+        # 旧形式(meta_lines 未保持)のフォールバック: 元の行文字列を
+        # 持つ live:/plugin:/unsupported 項目だけ復元できる
+        live = meta.get('live')
+        if isinstance(live, dict) and live.get('line'):
+            lines.append(live['line'])
+        for it in meta.get('plugins') or []:
+            if isinstance(it, dict) and it.get('line'):
+                lines.append(it['line'])
+        for it in meta.get('unsupported') or []:
+            if isinstance(it, dict) and it.get('line'):
+                lines.append(it['line'])
+    if not lines:
+        return []
+    skip = _REDERIVED_META_TYPES | {str(t).lower() for t in skip_types}
+    emitted_set = {str(ln) for ln in emitted or ()}
+    emitted_plugins = {
+        pid for pid in (_kasc_plugin_id(ln) for ln in emitted or ())
+        if pid}
+    seen = set()
+    out = []
+    for line in lines:
+        lt = _kasc_line_type(line)
+        if lt in skip or line in emitted_set or line in seen:
+            continue
+        pid = _kasc_plugin_id(line)
+        if pid and pid in emitted_plugins:
+            # site= 連動の plugin: custom-layer 等はエクスポート側で
+            # 最新の filter_* 状態付きで出力済み。重複送出しない
+            continue
+        seen.add(line)
+        out.append(line)
+    return out
+
+
 class ExportCancelled(Exception):
     """progress_cb からの中断要求。
 
@@ -5645,9 +5739,9 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                 line += _export_any_style_opt(
                     layer, slug, data_dir, used_names, copied, warnings)
                 if vt_src['zmin'] is not None:
-                    line += ' | minzoom={0}'.format(vt_src['zmin'])
+                    line += ' | minZoom={0}'.format(vt_src['zmin'])
                 if vt_src['zmax'] is not None:
-                    line += ' | maxzoom={0}'.format(vt_src['zmax'])
+                    line += ' | maxZoom={0}'.format(vt_src['zmax'])
                 line += _scale_vis_opt(layer)
                 attr = _attribution(layer)
                 if attr:
@@ -6072,6 +6166,18 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
         except Exception as e:
             warnings.append('atlas 行出力失敗: {0}'.format(e))
 
+    # import で kasc/meta へ保持した純メタ行(plugin:/info:/legend:/
+    # default_style:/live:/background:/searchtab: 等)を再送出する。
+    # terrain/scene3d/light/cam/theme 等の再導出済み行と
+    # 出力済み行(同名 plugin: 含む)は関数内で除かれる
+    try:
+        preserved_meta = _preserved_kasc_meta_lines(
+            project, emitted=header + kasc_lines)
+        kasc_lines.extend(preserved_meta)
+    except Exception as e:
+        preserved_meta = []
+        warnings.append('kasc メタ行の再送出失敗: {0}'.format(e))
+
     kasc_path = os.path.join(out_dir, 'kasugai_canvas.kasc')
     with open(kasc_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(header + kasc_lines) + '\n')
@@ -6102,6 +6208,7 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
         'bookmarks': bookmark_count, 'launchers': launchers,
         'zip': zip_path, 'atlases': atlases,
         'vector_format': vector_format,
+        'preserved_meta': preserved_meta,
     }
 
 

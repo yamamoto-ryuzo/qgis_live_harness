@@ -1060,3 +1060,158 @@ def test_parse_kasc_encodedpolyline_alias_normalizes_to_polyline():
     types = [l["type"] for l in doc["layers"]]
     assert types == ["polyline", "polyline"]
     assert doc["layers"][0]["line"].startswith("encodedpolyline:")
+
+
+def test_parse_kasc_meta_lines_collects_raw_meta():
+    """meta_lines はレイヤ行/base: 以外の全行の元文字列を出現順に保持。"""
+    doc = ki.parse_kasc(SAMPLE)
+    meta = doc["meta_lines"]
+    # base: /レイヤ行は含まない
+    assert not any(l.startswith("base:") for l in meta)
+    assert not any(l.startswith("xyz:") for l in meta)
+    # 純メタ行と未対応行が元文字列のまま並ぶ
+    for expected in ("theme: 概況図 | 道路 | 筆",
+                     "cam:QGIS|35.685278|139.778045|h=3010|p=-90",
+                     "title: サンプルプロジェクト",
+                     "live: http://localhost:8089 | follow",
+                     "plugin: custom-layer | name=レイヤ | "
+                     "url=canvas_data/custom-layer.js",
+                     "terrain: 地形 | exaggeration=1.5",
+                     "unknown_type: x | y"):
+        assert expected in meta
+    # 出現順を保持
+    assert meta.index("title: サンプルプロジェクト") < \
+        meta.index("live: http://localhost:8089 | follow")
+
+
+class _FakeProjectEntry:
+    """readEntry/customProperty のスタブ(QGIS 非依存)。"""
+
+    def __init__(self, payload):
+        self._payload = payload
+
+    def readEntry(self, scope, key, default=""):
+        if (scope, key) == ("kasc", "meta"):
+            return self._payload, bool(self._payload)
+        return default, False
+
+    def customProperty(self, name, default=None):
+        return default
+
+
+def test_preserved_kasc_meta_lines_filters_and_dedupes():
+    """再送出は再導出済み行を除き、純メタ行だけを出す。"""
+    import json
+
+    from geo_webview import kasugai_export
+
+    payload = json.dumps({"meta_lines": [
+        "background: #112233",
+        "info: タイトル | 説明文",
+        "legend: 凡例 | canvas_data/legend.png",
+        "live: http://localhost:8089 | follow",
+        "default_style: point | fillColor=#ff0000 | radius=6",
+        "plugin: custom-layer | name=レイヤ | "
+        "url=canvas_data/custom-layer.js",
+        "plugin: notice | url=https://example.com/n.js",
+        "searchtab: 地番 | layers=筆 | fields=地番",
+        "terrain: qgis | generator=quantizedmesh",
+        "scene3d: 3D | skybox=on",
+        "light: 光 | az=180 | el=45",
+        "cam:QGIS|35.0|139.0|h=100|p=-90",
+        "theme: 概況図 | 道路",
+        "group: grp | collapsed",
+        "bookmark: bookmarks.xml",
+        "fly_geojson: A | canvas_data/a.geojson",
+        "title: サンプル",
+    ]})
+    proj = _FakeProjectEntry(payload)
+
+    out = kasugai_export._preserved_kasc_meta_lines(proj)
+
+    # 再導出済みの行は出ない
+    for t in ("terrain:", "scene3d:", "light:", "cam:", "theme:",
+              "group:", "bookmark:", "fly_geojson:"):
+        assert not any(l.startswith(t) for l in out)
+    # 純メタ行は元文字列のまま出る
+    for expected in ("background: #112233",
+                     "info: タイトル | 説明文",
+                     "legend: 凡例 | canvas_data/legend.png",
+                     "live: http://localhost:8089 | follow",
+                     "default_style: point | fillColor=#ff0000 "
+                     "| radius=6",
+                     "plugin: notice | url=https://example.com/n.js",
+                     "searchtab: 地番 | layers=筆 | fields=地番",
+                     "title: サンプル"):
+        assert expected in out
+
+    # 既に出力済みの行(同一文字列・同名 plugin:)は重複送出しない
+    emitted = [
+        "plugin: custom-layer | name=レイヤ | "
+        "url=canvas_data/custom-layer.js | before=layers-panel | "
+        "filter_field=地番",
+        "info: タイトル | 説明文",
+    ]
+    out2 = kasugai_export._preserved_kasc_meta_lines(
+        proj, emitted=emitted)
+    assert not any(
+        l.startswith("plugin: custom-layer") for l in out2)
+    assert "info: タイトル | 説明文" not in out2
+    # 同名でない plugin: は残る
+    assert "plugin: notice | url=https://example.com/n.js" in out2
+
+    # skip_types で呼出側出力分を除外できる(live kasc 用)
+    out3 = kasugai_export._preserved_kasc_meta_lines(
+        proj, skip_types=("live", "title"))
+    assert not any(l.startswith("live:") for l in out3)
+    assert not any(l.startswith("title:") for l in out3)
+
+
+def test_preserved_kasc_meta_lines_legacy_fallback():
+    """meta_lines 未保持の旧形式は live/plugin/unsupported の行で復元。"""
+    import json
+
+    from geo_webview import kasugai_export
+
+    payload = json.dumps({
+        "live": {"url": "http://x:1", "follow": True,
+                 "line": "live: http://x:1 | follow"},
+        "plugins": [{"type": "plugin", "title": "custom-layer",
+                     "line": "plugin: custom-layer | name=レイヤ"}],
+        "unsupported": [
+            {"type": "searchtab", "reason": "未知",
+             "line": "searchtab: 地番 | layers=筆"},
+            {"type": "terrain", "reason": "メタ",
+             "line": "terrain: qgis | generator=quantizedmesh"}],
+    })
+    proj = _FakeProjectEntry(payload)
+
+    out = kasugai_export._preserved_kasc_meta_lines(proj)
+    assert "live: http://x:1 | follow" in out
+    assert "plugin: custom-layer | name=レイヤ" in out
+    assert "searchtab: 地番 | layers=筆" in out
+    # 再導出済みは旧形式でも除外
+    assert not any(l.startswith("terrain:") for l in out)
+
+
+def test_store_kasc_metadata_saves_meta_lines():
+    """_store_kasc_metadata が meta_lines を kasc/meta へ保存する。"""
+    import json
+
+    class _P(_FakeProjectEntry):
+        def __init__(self):
+            self.saved = None
+
+        def writeEntry(self, scope, key, value):
+            if (scope, key) == ("kasc", "meta"):
+                self.saved = value
+            return True
+
+    doc = ki.parse_kasc(SAMPLE)
+    proj = _P()
+    report = {"warnings": []}
+    ki._store_kasc_metadata(doc, proj, report)
+    meta = json.loads(proj.saved)
+    assert "plugin: custom-layer | name=レイヤ | " \
+        "url=canvas_data/custom-layer.js" in meta["meta_lines"]
+    assert "searchtab" not in " ".join(meta["meta_lines"])

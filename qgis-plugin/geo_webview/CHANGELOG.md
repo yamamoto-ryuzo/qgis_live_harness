@@ -1,5 +1,13 @@
 # 変更履歴(Changelog)
 
+## 5.2.8
+
+- **KASC Import で保持するメタ行を再エクスポート/live kasc で再送出** — import 時に `kasc/meta` へ保存していた `plugin:`/`info:`/`legend:`/`default_style:`/`live:`/`background:`/`searchtab:` 等の純メタ行が、再エクスポート(`kasugaiExport`)と `/live/kasc` のどちらでも欠落していた問題を修正。`parse_kasc` がレイヤ行/`base:` 以外の全メタ行の元文字列を `meta_lines` として `kasc/meta` へ保持し、`kasugai_export._preserved_kasc_meta_lines` が QGIS 状態から再導出される行(`terrain:`/`scene3d:`/`light:`/`cam:`/`theme:`/`group:`/`legendnode:`/`bookmark:`/`fly_geojson:`)と出力済み行(同一行・同名 `plugin:` 行)を除いて行単位で再送出する。`/live/kasc` は自前出力の `live:`/`title:` を追加除外。旧形式の `kasc/meta` は `live:`/`plugin:`/`unsupported` 項目の `line` でフォールバック復元する
+
+## 5.2.7
+
+- **Open Canvas Main View の初期表示を高速化** — 別プロセス Qt WebEngine の起動経路を実測し、(1) QGIS 側から継承した `QTWEBENGINE_REMOTE_DEBUGGING=9222` が子プロセスの DevTools ポート競合を起こしていたため子プロセス側で除去、(2) off-the-record 起動で毎回 CDN モジュールを全件再取得していた問題へ named `QWebEngineProfile` + Disk HTTP cache を導入(複数 viewer 同時起動時は Win32 mutex で base+numbered profile(最大4枠)を占有させて競合回避)、(3) 起動 status report の一時ファイル名衝突による更新欠落を一意化+retry で解消、(4) 初回埋め込みで稀に出る一過性 `SetParent error 87` を成功後に error 表示へ残さないよう修正。(5) `/live/file` の許可判定をリクエスト毎に GUI スレッドへ直列化していたボトルネックを、レイヤソース/シンボル資産パス規則の短 TTL(2秒)キャッシュ化で除去し、GPKG/Shapefile 原本の並行配信を可能にした。実 QGIS(geo_custom・Cesium・dock モード)では active+WebGL+panel collapsed まで約2.5〜2.9秒、close 約0.2秒を確認
+
 ## 5.2.6
 
 - **KASC Import の Canvas専用オプション保持へ FlatGeobuf 属性索引 sidecar を追加** — Canvas `shared/vector-load.js` の FlatGeobuf 4.8 sidecar 対応で確定した `fgx=`/`sidecar=` を `_canvas_only_keys` 保持対象へ追加し、import→再エクスポートで欠落しないようにした。QGIS 表示属性へは未適用のまま `kasugai_opts` へ保持する。`fgx=` は `<データURL>.fgx` 既定規約の明示上書きまたは無効化(`off`)に使う Canvas 側オプション

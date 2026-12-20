@@ -1,8 +1,14 @@
 import ast
+import json
+import os
 import urllib.parse
 from pathlib import Path
 
-from geo_webview.canvas_embed_host import _wants_collapsed_panel
+from geo_webview.canvas_embed_host import (
+    _sanitize_chromium_flags,
+    _wants_collapsed_panel,
+    _write_json,
+)
 
 
 def _load_url_helper():
@@ -90,3 +96,83 @@ def test_embedded_controller_close_does_not_use_command_file_polling():
     assert "--command-file" not in embedded
     assert "command_file" not in host
     assert "process.kill()" in embedded
+
+
+def test_embed_host_sanitizes_inherited_remote_debugging_and_gpu_blocks(monkeypatch):
+    monkeypatch.setenv("QTWEBENGINE_REMOTE_DEBUGGING", "9222")
+    monkeypatch.setenv(
+        "QTWEBENGINE_CHROMIUM_FLAGS",
+        "--disable-gpu --no-sandbox --disable-gpu-compositing --use-gl=disabled --safe-flag")
+    _sanitize_chromium_flags()
+    assert "QTWEBENGINE_REMOTE_DEBUGGING" not in os.environ
+    assert os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] == "--no-sandbox --safe-flag"
+
+
+def test_embed_host_report_write_uses_unique_tmp_and_cleans_up(tmp_path):
+    report = tmp_path / "report.json"
+    _write_json(str(report), {"state": "loaded", "pid": 123})
+    assert json.loads(report.read_text(encoding="utf-8"))["state"] == "loaded"
+    leftovers = list(tmp_path.glob("*.tmp"))
+    assert leftovers == []
+
+
+def test_embed_host_persistent_profile_uses_numbered_mutexes_after_show():
+    path = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview" / "canvas_embed_host.py"
+    source = path.read_text(encoding="utf-8")
+    assert ('"Local' + chr(92) * 2 + '" + name') in source
+    assert "for index in range(4)" in source
+    assert source.index("win.show()") < source.index("profile = install_persistent_profile()") < source.index("win.view.load(QUrl(args.url))")
+    assert "HttpCacheType.DiskHttpCache" in source or "QWebEngineProfile" in source
+
+
+def test_embedded_controller_clears_transient_embed_error_after_success():
+    path = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview" / "canvas_embedded.py"
+    source = path.read_text(encoding="utf-8")
+    reparent = source.index("self._win32_reparent(int(win_id), host_hwnd)")
+    assigned = source.index("self.child_hwnd = int(win_id)")
+    cleared = source.index('self.last_error = ""', assigned)
+    assert reparent < assigned < cleared
+
+
+def _load_live_file_allowed_with_rules():
+    path = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview" / "server_manager.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "GeoWebViewServerManager")
+    node = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "_live_file_allowed_with_rules")
+    module = ast.Module(body=[node], type_ignores=[])
+    ns = {"os": os}
+    exec(compile(module, str(path), "exec"), ns)
+    return ns["_live_file_allowed_with_rules"]
+
+
+def test_live_file_allowed_with_rules_accepts_sources_sidecars_and_assets(tmp_path):
+    func = _load_live_file_allowed_with_rules()
+
+    class Dummy:
+        _SHP_SIDECAR_EXTS = {
+            ".shp", ".dbf", ".shx", ".prj", ".cpg", ".qix", ".sbn", ".sbx",
+            ".fix", ".aih", ".ain", ".qpj", ".lyr", ".avl",
+        }
+
+    source = tmp_path / "layer.shp"
+    gpkg = tmp_path / "data.gpkg"
+    asset_dir = tmp_path / "assets"
+    norm = lambda p: os.path.normcase(os.path.abspath(str(p)))
+    rules = (frozenset({norm(source), norm(gpkg)}), (norm(asset_dir),))
+    dummy = Dummy()
+
+    assert func(dummy, str(source), rules)
+    assert func(dummy, str(tmp_path / "layer.shx"), rules)
+    assert func(dummy, str(tmp_path / "layer.shp.xml"), rules)
+    assert func(dummy, str(tmp_path / "data.gpkg-wal"), rules)
+    assert func(dummy, str(asset_dir / "symbol.svg"), rules)
+    assert not func(dummy, str(tmp_path / "outside.txt"), rules)
+
+
+def test_live_file_handler_uses_cached_rules_not_per_request_gui_call():
+    path = Path(__file__).resolve().parents[2] / "qgis-plugin" / "geo_webview" / "server_manager.py"
+    source = path.read_text(encoding="utf-8")
+    handler = source[source.index("    def _handle_live_file"):source.index("    def _handle_live_file") + 2200]
+    assert "_live_file_rules_cached()" in handler
+    assert "_main_invoker.call" not in handler
+    assert "_LIVE_FILE_RULES_TTL = 2.0" in source
