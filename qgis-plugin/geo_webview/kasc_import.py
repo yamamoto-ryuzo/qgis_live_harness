@@ -1248,7 +1248,23 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         # L.marker、alt/erroroverlayurl は L.imageOverlay、
         # rendertolerance は renderer=canvas 時の L.canvas tolerance)
         "zindexoffset", "riseonhover", "markeropacity",
-        "alt", "erroroverlayurl", "rendertolerance")
+        "alt", "erroroverlayurl", "rendertolerance",
+        # MapLibre ラスタ色調整 (maplibre/app.js rasterPaintOpts。
+        # xyz:/wms:/wmts:/image: 行の raster-* paint へ写像。
+        # bmin/bmax は brightness-min/max の別名、hue は hue-rotate の別名)
+        "brightness", "brightness-min", "bmin",
+        "brightness-max", "bmax", "contrast", "hue-rotate", "hue",
+        "saturation", "fade-duration", "resampling",
+        # MapLibre ベクター (maplibre/app.js。mlfilter= は MapLibre
+        # expression の JSON 配列、mlround= は fill の角丸距離[m])
+        "mlfilter", "mlround",
+        # MapLibre fill-extrusion (maplibre/app.js。extrude= 時の
+        # 屋根色/高さと ambient occlusion 強度・半径)
+        "roofcolor", "roofheight",
+        "aoground", "aogroundradius", "aowall", "aowallradius",
+        # Navara ベクター (navara/app.js。fill/stroke/color 個別の
+        # 不透明度とマーカー色)
+        "fill_opacity", "stroke_opacity", "marker_color")
     # タイプ別の条件付き保持キー。適用・再送出済みの型では二重送出に
     # なるため対象外とし、未適用の型でのみ kasugai_opts へ保持する。
     # - layers=/srclayers=/sourcelayers= は mvt のみ

@@ -992,6 +992,69 @@ def test_apply_common_preserves_leaflet_plugin_suboptions():
         assert tok in kept, tok
 
 
+def test_apply_common_preserves_maplibre_navara_suboptions():
+    """MapLibre/Navara 固有サブオプションも保持する。
+
+    maplibre/app.js rasterPaintOpts が raster-* paint へ写像する
+    brightness/brightness-min(bmin)/brightness-max(bmax)/contrast/
+    hue-rotate(hue)/saturation/fade-duration/resampling、ベクターの
+    mlfilter(MapLibre expression JSON)/mlround(fill 角丸距離)、
+    fill-extrusion の roofcolor/roofheight と ambient occlusion の
+    aoground/aogroundradius/aowall/aowallradius、navara/app.js の
+    ベクター不透明度 fill_opacity/stroke_opacity と marker_color を
+    kasugai_opts へ保持し、import→再エクスポートで欠落しないようにする。
+    """
+    # xyz: ラスタ色調整オプション
+    layer = _FakeMapLayer()
+    warnings = []
+    ki._apply_common(
+        layer,
+        {"type": "xyz", "title": "l", "attr": "", "visible": True,
+         "opts": {"brightness": "0.2", "brightness-min": "-0.1",
+                  "brightness-max": "0.9", "bmin": "-0.2", "bmax": "0.8",
+                  "contrast": "0.3", "hue-rotate": "90", "hue": "45",
+                  "saturation": "-0.5", "fade-duration": "300",
+                  "resampling": "nearest"}},
+        "", warnings, [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ("brightness=0.2", "brightness-min=-0.1",
+                "brightness-max=0.9", "bmin=-0.2", "bmax=0.8",
+                "contrast=0.3", "hue-rotate=90", "hue=45",
+                "saturation=-0.5", "fade-duration=300",
+                "resampling=nearest"):
+        assert tok in kept, tok
+    warned = " ".join(warnings)
+    for key in ("brightness", "contrast", "resampling"):
+        assert "{0}= はCanvas専用".format(key) in warned
+
+    # geojson: mlfilter/mlround + fill-extrusion + Navara 不透明度
+    layer = _FakeMapLayer()
+    warnings = []
+    ki._apply_common(
+        layer,
+        {"type": "geojson", "title": "l", "attr": "", "visible": True,
+         "opts": {"mlfilter": "[\"==\",[\"get\",\"a\"],1]",
+                  "mlround": "2.5", "extrude": "30",
+                  "roofcolor": "#884411", "roofheight": "5",
+                  "aoground": "0.6", "aogroundradius": "12",
+                  "aowall": "0.4", "aowallradius": "8",
+                  "fill_opacity": "0.5", "stroke_opacity": "0.8",
+                  "marker_color": "#ff6600"}},
+        "", warnings, [])
+    kept = set((layer.customProperty("kasugai_opts") or "").split())
+    for tok in ('mlfilter=["==",["get","a"],1]', "mlround=2.5",
+                "roofcolor=#884411", "roofheight=5",
+                "aoground=0.6", "aogroundradius=12",
+                "aowall=0.4", "aowallradius=8",
+                "fill_opacity=0.5", "stroke_opacity=0.8",
+                "marker_color=#ff6600"):
+        assert tok in kept, tok
+    warned = " ".join(warnings)
+    for key in ("mlfilter", "mlround", "roofcolor", "aowall",
+                "fill_opacity", "marker_color"):
+        assert "{0}= はCanvas専用".format(key) in warned
+
+
 def test_apply_common_conditional_keep_keys():
     """適用済みの型では二重送出防止のため保持しない条件付きキー。"""
     # wmts: tilesize=/layer= は tileDimensions/layers として適用済み
