@@ -1,6 +1,6 @@
 # RESULTS — 修正課題の引き継ぎ
 
-最終更新: 2026-12-22 00:07 +0900 / 更新者: geo_webview qgis-native + Canvas 7.4.0 release verify-completion セッション
+最終更新: 2026-12-22 00:12 +0900 / 更新者: geo_webview qgis-native + Canvas 7.4.0 release verify-completion セッション
 
 ## 未完了の課題
 
@@ -18,7 +18,9 @@
 8. 停止前に verify-completion による完了確認を実行する — 完了。`e41aef09` として RESULTS 監査更新を `origin/master` へ push 済み
 9. リリースビルドして — 完了。KASUGAI Canvas 7.4.0 を `python run.py -B` で release build し、`84361720` を `origin/main` へ push 済み
 10. CDN publish もして — 完了。`kasugai-canvas-web` unstable `9ad916a` / stable `acc7471` を push し、GitHub Pages 配信が両チャンネル 7.4.0 であることを確認
-11. 停止前に verify-completion による完了確認を再実行する — 完了。本ファイルと `kasugai_canvas/.devin/RESULTS.md` へ列挙し、実ファイル・テスト・配信結果・git 状態を照合
+11. 停止前に verify-completion による完了確認を再実行する — 完了。`50be69fa` として RESULTS 監査更新を `origin/master` へ push 済み
+12. 検証生成は削除 — 完了。`kasugai_canvas/test-results/import_pipeline/` と `test-results/import_pipeline_min/` を削除し、両方とも存在しないことを確認
+13. 停止前に verify-completion による完了確認を再実行する — 完了。本ファイルと `kasugai_canvas/.devin/RESULTS.md` へ列挙し、実ファイル・テスト・配信結果・git 状態を照合
 
 ## 検証証跡（最終監査時点）
 
@@ -47,10 +49,15 @@
 - unstable: commit `9ad916a`、Pages `version.json` = 7.4.0、`shared/kasc.js` に qgis-native resolver あり
 - stable: commit `acc7471`、Pages `version.json` = 7.4.0、`shared/kasc.js` に qgis-native resolver あり
 
+### 検証生成物削除
+
+- 削除対象: `kasugai_canvas/test-results/import_pipeline/`・`kasugai_canvas/test-results/import_pipeline_min/`
+- 最終確認: 両パスとも存在しない。`git status --short --branch` は `## main...origin/main` のみで untracked/modified なし
+
 ### git / 台帳状態
 
 - `qgis_live_harness`: 本 RESULTS 更新を commit/push し、`master...origin/master` 同期を確認
-- `kasugai_canvas`: `main...origin/main` 同期。untracked は検証生成物 `test-results/import_pipeline/`・`test-results/import_pipeline_min/` のみで、コミット対象外
+- `kasugai_canvas`: `main...origin/main` 同期。`test-results/import_pipeline/`・`test-results/import_pipeline_min/` は削除済みで、untracked/modified なしのクリーンな状態
 - `kasugai-canvas-web`: `main...origin/main` 同期、working tree clean
 - `kasugai_canvas/.devin/RESULTS.md` の unchecked `- [ ]` = 0 件
 - todo: 全件 completed。pending/in_progress なし
