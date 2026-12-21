@@ -130,7 +130,8 @@
     "When enabled, map view can be updated by external URLs": "有効にすると外部URLから地図ビューを更新できます",
     "color: green; font-weight: bold;": "color: green; font-weight: bold;",
     "▶ Canvas": "▶ Canvas",
-    "📁": "📁"
+    "📁": "📁",
+    "Vector export format — 'qgis-native' references original local files in place by relative paths without copying; 'native' references readable sources as-is; 'recommended' converts all vectors to FlatGeobuf and places them in canvas_data/ (flatgeobuf: lines, bbox=auto range reads in Canvas); 'geojson' converts ALL vectors to GeoJSON for other WebGIS interop": "ベクター出力形式 — 'qgis-native' 複写せず原本のローカルファイルを .kasc からの相対パスでその場所のまま参照; 'native' は読めるソースをそのまま参照。'recommended' は全ベクターを FlatGeobuf へ変換して canvas_data/ へ配置（flatgeobuf: 行・Canvas で bbox=auto 範囲読み）。'geojson' は全ベクターを GeoJSON へ変換（他 WebGIS との連携用）"
   },
   "geo_webview": {
     "\n⚠️ The firewall may be blocking port {0}": "\n⚠️ ファイアウォールがポート {0} をブロックしている可能性があります",
@@ -338,6 +339,10 @@
     "bake decision — xyz = always tile / vector = never tile / auto = automatic (saved to the layer as kasugai_render; also used by .kasc export)": "焼き付け判定 — xyz = 常にタイル化 / vector = タイル化しない / auto = 自動(kasugai_render としてレイヤへ保存。.kasc 出力でも使用)",
     "bake this layer to XYZ tiles (checked = export target)": "このレイヤを XYZ タイルへ焼き付ける(チェック = 出力対象)",
     "carry to Canvas (uncheck = not written to .kasc)": "Canvas へ引き継ぐ(外すと .kasc に出力しない)",
+    "qgis-native (relative refs, no copy)": "qgis-native（相対パス参照・複写なし）",
+    "native (copy files as-is)": "native（ファイルをそのまま複製）",
+    "recommended (convert to FlatGeobuf)": "recommended（FlatGeobufに変換）",
+    "geojson (convert for WebGIS interop)": "geojson（WebGIS相互運用に変換）",
     "geojson (WEB interop → GeoJSON)": "geojson（WEB連携 → GeoJSON）",
     "initially visible in Canvas (uncheck = exported with | off, hidden until toggled on)": "Canvas で初期表示(外すと | off で出力・表示まで非表示)",
     "native (reference as-is)": "ネイティブ（そのまま参照）",
@@ -409,7 +414,12 @@
     "Embedded Canvas view failed: {0}": "埋め込み Canvas ビューの起動に失敗: {0}",
     "Open Canvas Main View": "Canvas メインビューを開く",
     "Select the local web/ folder": "ローカルの web/ フォルダを選択",
-    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "ローカルの web/ フォルダを参照（フォルダパスで custom モードに設定。このサーバが /<engine>/ で配信）"
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "ローカルの web/ フォルダを参照（フォルダパスで custom モードに設定。このサーバが /<engine>/ で配信）",
+    "Vector export format — 'qgis-native' references original files in place without copying; 'native' copies readable files as-is into canvas_data/; 'recommended' converts vectors to FlatGeobuf; 'geojson' converts all vectors to GeoJSON for WebGIS interoperability": "ベクター出力形式 — 'qgis-native' は複写せず原本をその場で参照。'native' は読めるファイルをそのまま canvas_data/ へ複製。'recommended' はベクターを FlatGeobuf へ変換。'geojson' は全ベクターを WebGIS 相互運用向け GeoJSON へ変換",
+    "<b>qgis-native:</b> reference original local files by relative paths without copying (local Canvas app required). Raster, 3D Tiles and XYZ trees use the same reference mode; cross-drive sources use file: URLs. Not portable as a static package.<br><b>native:</b> copy readable source files as-is into canvas_data/ and convert only unsupported sources.<br><b>recommended:</b> convert vectors to FlatGeobuf in canvas_data/ for fast portable web distribution.<br><b>geojson:</b> convert all vectors to GeoJSON for interoperability with other WebGIS/GIS tools.": "<b>qgis-native:</b> ローカル原本ファイルを .kasc からの相対パスで複写せず参照します（ローカル Canvas アプリが必要）。ラスタ・3D Tiles・XYZ ツリーも同じ参照モードです。別ドライブのソースは file: URL を使います。静的パッケージとしては移植できません。<br><b>native:</b> 読めるソースファイルをそのまま canvas_data/ へ複製し、未対応のソースのみ変換します。<br><b>recommended:</b> ベクターを FlatGeobuf へ変換し、高速で移植しやすい canvas_data/ へ配置します。<br><b>geojson:</b> 全ベクターを GeoJSON へ変換し、他の WebGIS/GIS ツールとの相互運用にします。",
+    "qgis-native (reference original files)": "qgis-native（原本ファイルを参照）",
+    "Vector export format — 'qgis-native' references original local files in place by relative paths without copying; 'native' references readable sources as-is; 'recommended' converts all vectors to FlatGeobuf and places them in canvas_data/ (flatgeobuf: lines, bbox=auto range reads in Canvas); 'geojson' converts ALL vectors to GeoJSON for other WebGIS interop": "ベクター出力形式 — 'qgis-native' 複写せず原本のローカルファイルを .kasc からの相対パスでその場所のまま参照; 'native' は読めるソースをそのまま参照。'recommended' は全ベクターを FlatGeobuf へ変換して canvas_data/ へ配置（flatgeobuf: 行・Canvas で bbox=auto 範囲読み）。'geojson' は全ベクターを GeoJSON へ変換（他 WebGIS との連携用）",
+    "<b>qgis-native:</b> local files are referenced in place by relative paths from the .kasc without copying (requires the local Canvas app; cross-drive sources use file: URLs). Raster, 3D Tiles and XYZ trees follow the same reference mode. Not portable as a static package.<br><b>recommended:</b> gpkg / geojson / shp / csv / kml / wfs and other sources are converted to FlatGeobuf and written into canvas_data/ as flatgeobuf: lines (spatial index + bbox=auto range reads in Canvas). Sources already in FlatGeobuf/GeoParquet keep native references (flatgeobuf: / geoparquet: / duckdb:+format=parquet).<br><b>native (default):</b> readable sources are referenced as-is (gpkg: / geojson: / shp: / wfs: / duckdb: lines); only non-native sources are converted. Layer filters (subset) and fields/where/limit are baked into the converted FlatGeobuf either way.<br><b>geojson (WEB interop):</b> ALL vectors (including FlatGeobuf/GeoParquet sources) are converted to GeoJSON and written into canvas_data/ as geojson: lines, so other WebGIS and GIS tools can read canvas_data/ as-is.": "<b>qgis-native:</b> ローカルファイルは複写せず、.kasc からの相対パスで原本をその場所のまま参照します（ローカル Canvas アプリが必要。別ドライブのソースは file: URL を使用）。ラスタ・3D Tiles・XYZ ツリーも同じ参照モードに従います。静的パッケージとしては移植できません。<br><b>recommended:</b> gpkg / geojson / shp / csv / kml / wfs 等のソースを FlatGeobuf へ変換し canvas_data/ へ flatgeobuf: 行として書き込みます（空間インデックス + Canvas での bbox=auto 範囲読み）。既に FlatGeobuf/GeoParquet のソースはネイティブ参照を維持します（flatgeobuf: / geoparquet: / duckdb:+format=parquet）。<br><b>native（既定）:</b> 読めるソースはそのまま参照します（gpkg: / geojson: / shp: / wfs: / duckdb: 行）。ネイティブでないソースのみ変換されます。レイヤフィルタ（subset）と fields/where/limit はいずれの場合も変換後の FlatGeobuf へ焼き込まれます。<br><b>geojson（WEB連携）:</b> 全ベクター（FlatGeobuf/GeoParquet ソース含む）を GeoJSON へ変換し canvas_data/ へ geojson: 行として書き込むため、他の WebGIS や GIS ツールでも canvas_data/ をそのまま読み込めます。"
   },
   "geo_webview.page": {
     "  rotation: ": "  回転: ",

@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 5.3.0
+
+- **qgis-native 完全参照エクスポートを追加し Format 表示を機能順へ整理** — ベクター出力形式に内部値 `qgis` の qgis-native を追加。保存済み `.qgs` プロジェクトと同じ階層へ `.kasc` を出力し、参照可能なローカルベクター/GeoTIFF/3D Tiles/ローカル XYZ タイルを `canvas_data/` へ複写せず、深さ制限なしのプロジェクト相対パスで参照する（別ドライブ/UNC は `file:` URL フォールバック）。`.qml` サイドカーも原本参照できる場合は複写しない。ローカル Canvas アプリ側は外部プロジェクトの `dir` メタと `/api/local-file` 解決で `.kasc` 外の原本を読む。native/recommended/geojson の既定出力先は Canvas 連携の `QGIS_projects/<project>`（またはカスタム保存先）へ統一し、プロジェクト隣への既定出力は qgis-native と明示 `link_files=True` の後方互換経路に限定。Format コンボは機能順に `qgis-native (relative refs, no copy)` / `native (copy files as-is)` / `recommended (convert to FlatGeobuf)` / `geojson (convert for WebGIS interop)` へ整理し、9言語カタログ・SPEC/docs/skills を同期。単体テスト252件と実 QGIS→Cesium Canvas での相対パス原本参照を検証
+
 ## 5.2.11
 
 - **KASC Import の日本語ローカル相対パスを修正** — `.kasc` が UTF-8 percent-encode した相対パスをローカルファイル解決時に decode し、Canvas から取り込んだ日本語名の GeoPackage 等が見つからずスキップされる問題を修正。HTTP(S) 配信では URL エンコードを維持
