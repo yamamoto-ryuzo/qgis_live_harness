@@ -69,6 +69,15 @@ KASUGAI_EXE_NAME = 'kasugai_canvas.exe'
 _KASUGAI_UNINSTALL_KEY = (
     r'Software\Microsoft\Windows\CurrentVersion\Uninstall\KASUGAI Canvas')
 
+# サーバレス export に添付する byte Range 対応ミニ静的サーバー。
+# 製造元は kasugai_canvas リポジトリ(server/src/bin/canvas-server.rs)で、
+# プラグイン同梱 bin/ → インストール済み Canvas → GitHub raw 取得キャッシュ
+# の順に探索して export フォルダへコピーする
+CANVAS_SERVER_EXE_NAME = 'canvas-server.exe'
+CANVAS_SERVER_DOWNLOAD_URL = (
+    'https://raw.githubusercontent.com/yamamoto-ryuzo/kasugai_canvas'
+    '/main/download/canvas-server.exe')
+
 # ベースマップ候補群を表すレイヤツリーのグループ名(大小文字不問)。
 # この名前のグループに入っている XYZ レイヤは base: 行として
 # ベースマップ一覧へ登録する(グループ名自体はタイトルに含めず、
@@ -198,7 +207,11 @@ _PAGE_STRINGS = {
     '__T_ROUTE2_NOTE__':
         "The QGIS plugin's HTTP server serves the installed Canvas "
         '<code>web/</code> and <code>canvas_data/</code> (requires Canvas '
-        'installed + server running).',
+        'installed + server running).<br />'
+        'Or double-click the attached <code>canvas-server.exe</code> in '
+        'this folder: a minimal static server with <b>byte Range support</b> '
+        'that serves this folder and opens this page (the engine is '
+        'loaded from the hosted CDN when not found locally).',
     '__T_LOCALNOTE__':
         'Open this page via <code>http://localhost:8089/export-data/</code> '
         'to enable the links.',
@@ -209,7 +222,12 @@ _PAGE_STRINGS = {
         'while the plugin server is running.<br />'
         'For permanent hosting, <b>upload this whole folder plus the '
         'engine (contents of web/) to the same static host</b> and use the '
-        'launcher HTMLs below (the engine is auto-detected).',
+        'launcher HTMLs below (the engine is auto-detected).<br />'
+        'The host <b>must support HTTP byte Range requests</b> '
+        '(<code>206 Partial Content</code>) for FlatGeobuf / GeoParquet / '
+        'PMTiles / COG data. Most production servers and CDNs (nginx, '
+        'Apache, GitHub Pages, Cloudflare) support it; simple dev servers '
+        'often do not.',
     '__T_LAUNCHER_LIST__':
         'Launcher pages after deployment:',
     '__T_CANVASBASE2__':
@@ -5084,6 +5102,92 @@ def _write_engine_launchers(out_dir, kasc_name):
     return written
 
 
+def _canvas_server_plugin_bin():
+    """プラグイン同梱/キャッシュ用の bin/ ディレリを返す。"""
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin')
+
+
+def find_canvas_server_exe():
+    """添付用 canvas-server.exe の実パスを返す(見つからなければ None)。
+
+    探索順: プラグイン bin/ → インストール済み Canvas の web/download/
+    → インストール先 download/。ダウンロードキャッシュは行わず、
+    取得が必要な場合は ensure_canvas_server_exe() を使う。
+    """
+    cands = [os.path.join(_canvas_server_plugin_bin(), CANVAS_SERVER_EXE_NAME)]
+    try:
+        web = find_kasugai_web_dir()
+    except Exception:  # nosec B110  # 探索失敗時は次候補へ
+        web = None
+    if web:
+        cands.append(os.path.join(web, 'download', CANVAS_SERVER_EXE_NAME))
+    try:
+        install = detect_kasugai_install_dir()
+    except Exception:  # nosec B110  # 探索失敗時は次候補へ
+        install = None
+    if install:
+        cands.append(os.path.join(install, 'download', CANVAS_SERVER_EXE_NAME))
+    for cand in cands:
+        if os.path.isfile(cand):
+            return cand
+    return None
+
+
+def ensure_canvas_server_exe():
+    """canvas-server.exe を確保してパスを返す。取得できなければ None。
+
+    ローカルに無い場合は GitHub raw(kasugai_canvas リポジトリ download/)
+    からプラグイン bin/ へダウンロードしてキャッシュする。bin/ が
+    書き込めない場合は QGIS プロファイル内のプラグインディレクトリ
+    (=bin の親。通常ユーザー書き込み可)ではなく temp へ退避する。
+    """
+    found = find_canvas_server_exe()
+    if found:
+        return found
+    bin_dir = _canvas_server_plugin_bin()
+    try:
+        os.makedirs(bin_dir, exist_ok=True)
+        cache = os.path.join(bin_dir, CANVAS_SERVER_EXE_NAME)
+    except OSError:
+        import tempfile
+        cache = os.path.join(tempfile.gettempdir(), CANVAS_SERVER_EXE_NAME)
+    if os.path.isfile(cache):
+        return cache
+    try:
+        req = urllib.request.Request(
+            CANVAS_SERVER_DOWNLOAD_URL,
+            headers={'User-Agent': 'geo_webview'})
+        with urllib.request.urlopen(req, timeout=60) as res:  # nosec B310  # 固定のhttps URL
+            data = res.read()
+        # 取得失敗時の半端ファイルを残さないよう一時名で書いて差し替える
+        tmp = cache + '.part'
+        with open(tmp, 'wb') as f:
+            f.write(data)
+        os.replace(tmp, cache)
+        return cache
+    except Exception:  # nosec B110  # オフライン等では添付なしで継続
+        return None
+
+
+def copy_canvas_server_exe(out_dir):
+    """export フォルダへ canvas-server.exe をコピーする。
+
+    戻り値はコピー先パス。ソース無し/失敗時は None(呼び出し側で
+    warning 化する)。既に同内容があればスキップせず上書きする
+    (サーバー更新の反映を優先)。
+    """
+    src = ensure_canvas_server_exe()
+    if not src:
+        return None
+    dst = os.path.join(out_dir, CANVAS_SERVER_EXE_NAME)
+    try:
+        if os.path.abspath(src) != os.path.abspath(dst):
+            shutil.copyfile(src, dst)
+        return dst
+    except OSError:
+        return None
+
+
 def _ensure_engine_launchers(out_dir, kasc_name='kasugai_canvas.kasc'):
     """ZIP化前にルートのランチャーHTML群が揃っていることを確認する。"""
     expected = ['{0}.html'.format(e) for e in _LAUNCHER_ENGINES]
@@ -6264,6 +6368,17 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                 out_dir, os.path.basename(kasc_path))
         except Exception as e:
             warnings.append('engine launcher html 生成失敗: {0}'.format(e))
+
+    # byte Range 対応ミニサーバー canvas-server.exe を export 物へ添付する。
+    # FlatGeobuf/GeoParquet/PMTiles/COG のローカル確認用。オフライン等で
+    # 取得できない場合はエクスポート自体は成功扱いのまま warning のみ残す
+    try:
+        if not copy_canvas_server_exe(out_dir):
+            warnings.append(
+                'canvas-server.exe を添付できませんでした'
+                '(プラグイン bin/・Canvas インストール・GitHub のいずれからも取得不可)')
+    except Exception as e:
+        warnings.append('canvas-server.exe 添付失敗: {0}'.format(e))
 
     zip_path = None
     if emit_zip:

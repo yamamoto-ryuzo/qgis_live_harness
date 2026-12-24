@@ -206,6 +206,27 @@
 <code>?kasc=&lt;.kasc URL&gt;</code> 付きで対応エンジンへ転送し、エンジン本体を
 <code>./ ../ ../../ /</code> の順に自動探索（<code>CANVAS_BASE</code> で差し替え可。
 エンジン未検出時は <code>HOSTED_BASE</code> のホスト版エンジンへ誘導）。</p>
+<h3 id="配信サーバ要件">配信サーバーの要件（byte Range 対応）と添付 canvas-server.exe</h3>
+<p>エクスポート物を公開 Web サーバー・ローカルのどちらで配信する場合も、配信サーバーには
+<strong>HTTP byte Range リクエスト対応（<code>206 Partial Content</code>）が必須</strong>です。
+FlatGeobuf / GeoParquet / PMTiles / COG(GeoTIFF) は Range リクエストで必要部分だけを読む設計で、
+Range 非対応サーバーでは全件ダウンロードへフォールバックするため大きいデータでは著しく遅くなり、
+ブラウザメモリを圧迫します。nginx・Apache・IIS・GitHub Pages・Cloudflare Pages など一般的な
+本番サーバー/CDNは対応していますが、<code>python -m http.server</code> 等の簡易開発サーバーは
+非対応のことが多いです。対応確認は <code>curl -r 0-99 -D - -o /dev/null &lt;URL&gt;</code> で
+<code>206 Partial Content</code> と <code>Content-Range</code> が返るかで判定できます
+（<code>200 OK</code> で全件返る場合は非対応）。</p>
+<p>エクスポート時には、byte Range 対応のミニ静的サーバー <strong><code>canvas-server.exe</code></strong>
+（約2.3MB・単体動作）が出力フォルダへ自動で添付されます。EXE と同じフォルダを document root として
+<code>index.html</code> を既定表示し、byte Range / HEAD / OPTIONS / CORS / Private Network Access
+に対応します。ダブルクリックで起動するとブラウザが自動で開き、ローカルでサーバレス配信の
+動作確認ができます（エンジン本体がフォルダに無い場合はホスト版 CDN のエンジンへ誘導され、
+データはこのローカルサーバーから配信されます）。既定ポートは 8090 で、占有時は自動で連番を
+探します。オプション: <code>--port N</code> / <code>--root &lt;dir&gt;</code> / <code>--no-browser</code>。
+この EXE は KASUGAI Canvas 本体（kasugai_canvas.exe）とは別の最小構成で、Canvas の
+インストールなしに配布物へ同梱できます。添付はプラグイン同梱バイナリ・インストール済み
+Canvas・GitHub からの取得キャッシュの順に探索され、いずれも無い場合は警告のみで
+エクスポート自体は成功します。</p>
 <h3 id="kasc-行の生成規則">.kasc 行の生成規則</h3>
 <p>| QGIS 側 | .kasc 行 | 備考 |
 |---|---|---|
