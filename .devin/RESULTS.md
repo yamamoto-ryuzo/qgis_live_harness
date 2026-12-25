@@ -1,6 +1,6 @@
 # RESULTS — 修正課題の引き継ぎ
 
-最終更新: 2026-12-25 21:50 / 更新者: Devin CLI(verify-completion + 軽微な後処理)
+最終更新: 2026-12-25 21:52 / 更新者: Devin CLI(verify-completion + 軽微な後処理)
 
 ## 未完了の課題
 
@@ -25,7 +25,7 @@
 - `C:\devin\kasugai_qgis` は `Cargo.toml`/`update.json` とも 2.9.16、working tree clean
 - queue 残留8件の証跡: LNA 対応は geo_webview 6.0.0 の CDN WebView2 内遷移、緑一色/タイトルバーは canvas 7.4.6、ピン背景は qml-2d.js markerOnly、タブ順は plugin-panels.js の `-panel` 正規化、ランチャー改修は kasugai_export.py と実機表示、ui.config は Node 単体確認 PASS、起動時ダイアログは geo_webview 5.4.3 の `setDirty(False)` 修正、7.4.5 リリースは各 release commit/version で確認
 - `events-projection --repo C:/devin/qgis_live_harness` は `events 1, tasks 0`、active queue なし
-- todo は本確認用の3件のみで、2件完了・最後の git 確認/コミットを実行中。完了後に pending/in_progress なしとする
+- todo は本確認用の3件のみで、すべて completed。pending/in_progress なし
 
 ## 完了した課題
 
