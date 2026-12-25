@@ -1,6 +1,6 @@
 # RESULTS — 修正課題の引き継ぎ
 
-最終更新: 2026-12-25 / 更新者: Devin CLI(ui.config 検証中。残り: ui.config 検証/QGIS 保存ダイアログ/リリース 7.4.5)
+最終更新: 2026-12-25 / 更新者: Devin CLI(全課題完了・実機総合確認まで実施)
 
 ## 未完了の課題
 
@@ -11,5 +11,16 @@
 - [x] リリース 7.4.5 完了 — kasugai_canvas 7.4.5 push+CDN stable/unstable 配信、geo_webview 5.4.2 harness push+ZIP、kasugai_qgis 2.9.13 タグ公開(update.json 確認済)
   - 状況: 未着手・上記課題群の完了後に実施
   - メモ: 手順は確立済み(前回7.4.4実績): kasugai_canvas bump+build+push → CDN stable/unstable 同期(push 競合時は pull --rebase) → geo_webview 5.4.2 セキュリティスキャン+ZIP ビルド → kasugai_qgis --sync-plugins+full-update+tag+publish。geo_webview ZIP は plugins.qgis.org アップロード判断が必要(前回 5.4.1 もユーザー判断待ちで留保中)
+
+## 実機総合確認(2026-12-25 完了)
+
+実機フォルダ `C:\kasugai\kasugai_canvas\QGIS_projects\ProjectFile` を最新コード(geo_webview 5.4.3 + canvas-server 7.4.5)で再エクスポートし総合検証:
+
+- **エクスポート**: ユーザーの稼働 QGIS から `GET :8089/kasugai` で再生成成功(layers:6, tiles:33)。canvas-server.exe 6606336 bytes(7.4.5)同梱・ui.config.sample.json 同梱確認
+- **内包エンジン 7.4.5 化**: 新版 canvas-server(8091)起動 + `POST /api/setup-engine` → `done:5400749`(7.4.5 zip サイズ一致)で CDN から正規ダウンロード+展開。ui-config.js/qml-2d.js/plugin-panels.js に 7.4.5 修正反映確認
+- **タブ順**: OpenLayers(内包7.4.5)でプラグインタブ pugp-* が先頭挿入されることを確認(-panel 正規化が実機で動作)
+- **凡例ピン**: OpenLayers で 316 スウォッチ 54x54 hidpi 描画確認(背景矩形除去はピクセル検証済み)
+- **カスタムタイトルバー**: WebView2 実機で ◀▶⟳ + タイトル + 最小化/最大化/閉じるが表示されることを画面確認
+- **ランチャー**: 管理者向け注記(黄色)・準備できていますボックス・エンジンカード(紹介文付き)・「このフォルダのエンジンで開く/ホスト版CDNで開く」分離ボタン・「このフォルダにエンジンあり」バッジすべて実機表示確認
 
 ## 完了した課題
