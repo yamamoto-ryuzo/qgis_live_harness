@@ -12,6 +12,21 @@
   - 状況: 未着手・上記課題群の完了後に実施
   - メモ: 手順は確立済み(前回7.4.4実績): kasugai_canvas bump+build+push → CDN stable/unstable 同期(push 競合時は pull --rebase) → geo_webview 5.4.2 セキュリティスキャン+ZIP ビルド → kasugai_qgis --sync-plugins+full-update+tag+publish。geo_webview ZIP は plugins.qgis.org アップロード判断が必要(前回 5.4.1 もユーザー判断待ちで留保中)
 
+## index.html 表示問題の調査(2026-12-25 完了)
+
+ユーザー報告「index.htmlが表示されていないのでは」への調査:
+
+- **結論: index.html 自体に異常なし**。file:// 直開きでも canvas-server 経由でも6エンジンカード・管理者注記・分離ボタンが完全レンダリング(JS エラーゼロ)を検証
+- 実態: canvas-server ウィンドウが他アプリ(PDF/フォト)の背面に埋もれていた。フレームレス化でタイトルバーが細く見失いやすい。ウィンドウ位置(100,80/1100x750)・visible 正常、topmost 指定で前面表示を確認後に解除
+- 停止原因: ユーザーがウィンドウを閉じるとプロセス終了する設計通りの挙動で、再起動で復旧(8091 で稼働確認)
+- **恒久対策の提案をユーザーへ提示(判断待ち)**: (1)多重起動防止+既存ウィンドウ前面化(AGENTS.md 第2部 §2.2 パターン、canvas-server 未実装) (2)起動時の前面化保証+アイコン埋め込み。実施可否はユーザー回答待ち
+
+## ユーザー判断待ち(ブロッカー)
+
+- plugins.qgis.org への geo_webview ZIP アップロード(トークン必要)
+- canvas-server 多重起動防止+ウィンドウ前面化の実装(7.4.6 相当・上記提案)
+
+
 ## 実機総合確認(2026-12-25 完了)
 
 実機フォルダ `C:\kasugai\kasugai_canvas\QGIS_projects\ProjectFile` を最新コード(geo_webview 5.4.3 + canvas-server 7.4.5)で再エクスポートし総合検証:
