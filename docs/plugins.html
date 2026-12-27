@@ -15,6 +15,12 @@
 <h1>プラグイン一覧</h1>
 <p class="lead">このリポジトリで開発・管理している QGIS プラグインの概要とトップページへのリンク集です。</p>
 </header>
+<section class="core-policy">
+<p><strong>プラグイン共通の設計条件 — 自己記述性</strong>: ここに並ぶ全プラグインは、標準スキーマの <code>pluginInfo()</code> と bridge を持ち、
+<code>describe_plugins</code> カタログを通じて AI が自ら機能を発見・呼出・検証できることを設計条件とする(bridge を持たないサードパーティ製にはドライバ側の汎用フォールバックが付く)。
+QGIS↔Web 連携思想(正本: ワークスペース整備指針の「コア方針」)では、QGIS プロジェクトを唯一の正本とし Web 側はその写像とする役割分割のもと、
+これらプラグインが正本の編集・生成・写像出力を担う。</p>
+</section>
 <figure class="media">
 <img src="images/geosuite-workflow.jpg" alt="GeoSuite: AIが駆動するQGIS統合ワークフロー — AI制御ハブgeo_driverを軸にデータ収集・検索・Web公開・報告書作成を自律実行" style="max-width:100%;height:auto">
 <figcaption>GeoSuite 統合ワークフロー: AI制御ハブ geo_driver が QGIS 本体を自律操作し、コード基盤(geo_userfunc)→ データ自動導入(geo_import)→ 高度地図検索(geo_search)→ Webマップ配信(geo_webview)→ 報告書帳票出力(geo_report / geo_excel)の全工程を実行</figcaption>

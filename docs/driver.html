@@ -15,6 +15,13 @@
 <h1>QGIS Live Driver</h1>
 <p class="lead">Harnessから独立した汎用制御プラグイン — QGIS側の「手」。</p>
 </header>
+<section class="core-policy">
+<p><strong>設計コア — 自己記述性</strong>: <code>pyeval</code>(QGIS内任意Python)は万能鍵だが、それだけでは AI は動かない。
+AI 操作を成立させる本質は、各管理プラグインが標準スキーマの <code>pluginInfo()</code> を実装し <code>describe_plugins</code> カタログと
+bridge(<code>bridge_call</code>)で自らの機能を機械可読に公開する<strong>自己記述性</strong>にある — AI は人間の仲介なしに機能を発見・呼出・検証できる。
+これはワークスペース連携思想「コア方針 — QGIS↔Web 連携思想」(正本: <code>C:\devin\AGENTS.md</code>)の第4条であり、
+制御の到達度(AI 検証カバレッジ)は連携完成度の2指標の1つである。</p>
+</section>
 <figure class="media">
 <video src="images/AIがQGISを自動操縦する技術の全体像.mp4" controls muted playsinline style="max-width:100%"></video>
 <figcaption>解説動画: QGIS Live Driver — MCPからQGISを操作するドライバ</figcaption>

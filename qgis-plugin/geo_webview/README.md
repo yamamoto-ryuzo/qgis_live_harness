@@ -5,6 +5,28 @@
 **📖 日本語ドキュメント: <https://github.com/yamamoto-ryuzo/qgis_live_harness/tree/master/qgis-plugin/geo_webview/docs>**
 （インストール・使い方・仕様の詳細はこちら。パネルの `?` ボタンからも開けます）
 
+## Core policy (QGIS↔Web collaboration)
+
+**The QGIS project is the single source of truth; the web side is a
+mapping (projection) of it and never re-implements editing.** This
+plugin is the QGIS-side embodiment of that policy:
+
+- Editing/authoring = QGIS, viewing/distribution = KASUGAI Canvas
+- `.kasc`+`canvas_data/` is the engine-independent mapping format — the
+  reason engines (Cesium/MapLibre/OpenLayers/Leaflet/GSI Maps/Navara) and
+  distribution forms (local app / export with bundled `canvas-server.exe` /
+  static hosting / CDN) are interchangeable
+- The reverse direction is a round-trip, not re-editing: Canvas→QGIS is
+  limited to `.kasc` write-back (KASC Import), so the source never forks.
+  Even in live mode the truth stays in QGIS (`GET /live/kasc` is generated
+  on demand — no export artifacts)
+- Completeness of the collaboration is measured by **mapping fidelity**
+  (QML/project reproduction rate) × **control reach** (AI verification
+  coverage), prioritized over outer UI additions
+
+The canonical statement of this policy lives in the workspace charter
+(`C:\devin\AGENTS.md`, "コア方針 — QGIS↔Web 連携思想").
+
 ## Overview
 
 Makes KASUGAI Canvas the **persistent live viewer of the open QGIS

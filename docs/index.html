@@ -25,6 +25,14 @@
 <a href="images/QGISの作業を全自動化するプラグイン群GeoSuite.mp4">GeoSuite(QGISの作業を全自動化するプラグイン群)</a></p>
 <p>このリポジトリは単体のプラグイン製品ではなく、QGISに「取り付けて操縦する外側の装具」そのもの。
 (リポジトリ/ディレクトリ名: <code>qgis_live_harness</code>)</p>
+<section class="core-policy">
+<h2>コア方針 — QGIS↔Web 連携思想</h2>
+<p><strong>QGIS プロジェクトを唯一の正本とし、Web 側(KASUGAI Canvas)はその写像(mapping)とする。Web 側に編集機能を再実装しない</strong>。
+この Harness が育てるプラグイン群は正本の編集・生成・写像出力を担い、<code>geo_webview</code> の <code>.kasc</code> 出力は正本の写像、
+<code>geo_driver</code> の <code>pluginInfo()</code>/<code>describe_plugins</code> カタログは AI が自ら機能を発見・呼出・検証するための自己記述面である。
+連携の完成度は<strong>写像の忠実度(QML 再現率) × 制御の到達度(AI 検証カバレッジ)</strong>で測る。
+正本はワークスペース整備指針(C:\devin\AGENTS.md)の「コア方針 — QGIS↔Web 連携思想」。</p>
+</section>
 <ul class="cards">
 <li><a class="card" href="usage.html"><b>使い方・セットアップ</b><span>まずここ。Driver単体利用 / Harnessでのプラグイン開発の手順</span></a></li>
 <li><a class="card" href="security.html"><b>セキュリティ</b><span>脅威モデル・認証方式・防御の限界。有効化前に読む</span></a></li>
