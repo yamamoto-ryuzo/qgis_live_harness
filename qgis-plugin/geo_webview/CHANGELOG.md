@@ -8,6 +8,7 @@ QGIS プロジェクトのエクスポート物が、インストール不要・
 
 - canvas-server: フレームレス+カスタムタイトルバー(ナビ・最小化/最大化/閉じる・ドラッグ移動)。ページ全体がバーの下に収まる完全分離構造(Canvas 7.4.6)
 - 「ホスト版CDNで開く」は WebView2 内で直接遷移し、ブラウザの Local Network Access 制限を受けず CDN エンジン+ローカルデータが動作
+  - 追記(開発ツリーの同梱バイナリ更新): 新しい WebView2 ランタイム(Edge 159 系)では LNA 制限が適用され PermissionRequested 未ハンドルでサイレント拒否されることが判明したため、`bin/canvas-server.exe` を権限ハンドラ付き(Other=LocalNetworkAccess を許可)へ差し替え。通常ブラウザ経由では Chrome の許可プロンプト承認が必要な点は変わらない
 - 内包エンジンなら外部通信なしの完全ローカル動作。ランチャーから1クリックで CDN から自動配置可能
 - Cesium(3D)・MapLibre・OpenLayers・Leaflet・GSI Maps・Navara のマルチエンジンをブラウザ/WebView2 同一表示で提供
 
