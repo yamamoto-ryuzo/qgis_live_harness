@@ -325,6 +325,25 @@ def test_kasugai_qgis_launch_detection():
     assert not ki.is_kasugai_qgis_launch({"PORTAL_USERROLE": ""})
 
 
+def test_dem_auto_backfill_skips_empty_untitled_startup_project():
+    class _Project:
+        def __init__(self, file_name="", layers=None):
+            self._file_name = file_name
+            self._layers = layers or {}
+
+        def fileName(self):
+            return self._file_name
+
+        def mapLayers(self):
+            return self._layers
+
+    assert not ki.should_auto_backfill_dem_presets(_Project())
+    assert ki.should_auto_backfill_dem_presets(
+        _Project(layers={"layer-id": object()}))
+    assert ki.should_auto_backfill_dem_presets(
+        _Project(file_name=r"C:\work\project.qgz"))
+
+
 def test_canvas_dem_preset_catalog():
     specs = ki._DEM_PRESET_SPECS
     keys = [s["key"] for s in specs]
