@@ -7,6 +7,7 @@ QGIS依存の import_kasc(レイヤ構築)は対象外。
 import os
 
 from geo_webview import kasc_import as ki
+from geo_webview import kasugai_export as ke
 
 
 SAMPLE = """\
@@ -780,6 +781,45 @@ def test_apply_common_preserves_canvas_only_canonical_keys():
         assert "{0}= はCanvas専用".format(key) in " ".join(warnings)
 
 
+def test_apply_common_preserves_wms_option_keys():
+    """WMS 任意パラメータと dim_* 次元も kasugai_opts へ保持する。
+
+    QGIS の WMS プロバイダURIへは適用しないが、Canvas 側の
+    GetMap/GetFeatureInfo/GetLegendGraphic パススルーオプションを
+    import→再エクスポートで欠落させない。
+    """
+    layer = _FakeMapLayer()
+    warnings = []
+    opts = {
+        "querylayers": "osm",
+        "featurecount": "4",
+        "legendformat": "image/png",
+        "bgcolor": "0x112233",
+        "elevation": "5",
+        "exceptions": "XML",
+        "sld": "https://example.com/style.sld",
+        "sld_body": "<StyledLayerDescriptor/>",
+        "dim_depth": "12",
+    }
+    ki._apply_common(
+        layer,
+        {"type": "wms", "title": "wms", "attr": "", "visible": True,
+         "opts": opts},
+        "", warnings, [])
+
+    kept_raw = layer.customProperty("kasugai_opts") or ""
+    kept = set(kept_raw.split())
+    for key in ("querylayers", "featurecount", "legendformat", "bgcolor",
+                "elevation", "exceptions", "sld", "dim_depth"):
+        assert "{0}={1}".format(key, opts[key]) in kept, key
+    assert "sld_body=<StyledLayerDescriptor/>" in kept
+    assert "dim_depth=12" in kept
+    warned = " ".join(warnings)
+    for key in ("querylayers", "featurecount", "legendformat", "bgcolor",
+                "elevation", "exceptions", "sld", "sld_body", "dim_depth"):
+        assert "{0}= はCanvas専用".format(key) in warned
+
+
 def test_apply_common_preserves_query_and_style_keys():
     """gpkg/fgb/duckdb/mvt 系の未適用オプションも kasugai_opts へ保持する。"""
     layer = _FakeMapLayer()
@@ -1188,6 +1228,30 @@ def test_parse_kasc_encodedpolyline_alias_normalizes_to_polyline():
     assert doc["layers"][0]["line"].startswith("encodedpolyline:")
 
 
+def test_parse_kasc_project_variables_preserve_pipe_in_value():
+    """var:/projectvar: は最初の | だけを区切り、値中の | を保持する。"""
+    doc = ki.parse_kasc(
+        "var: alpha | 42\n"
+        "projectvar: note | left | right\n"
+        "var: empty |\n")
+    assert doc["project_variables"] == {
+        "alpha": "42", "note": "left | right", "empty": ""}
+
+
+def test_project_variable_lines_roundtrip_shape():
+    """export 側の var: 生成は import 側パースで値の | を保ったまま戻る。"""
+    class FakeProject:
+        def customVariables(self):
+            return {"z": "last", "a": "x | y",
+                    "multi": "line1\nline2", "": "skip"}
+
+    lines = ke._project_variable_lines(FakeProject())
+    assert lines == ["var: a | x | y", "var: multi | line1 line2",
+                     "var: z | last"]
+    parsed = ki.parse_kasc("\n".join(lines))["project_variables"]
+    assert parsed == {"a": "x | y", "multi": "line1 line2", "z": "last"}
+
+
 def test_parse_kasc_meta_lines_collects_raw_meta():
     """meta_lines はレイヤ行/base: 以外の全行の元文字列を出現順に保持。"""
     doc = ki.parse_kasc(SAMPLE)
@@ -1341,3 +1405,27 @@ def test_store_kasc_metadata_saves_meta_lines():
     assert "plugin: custom-layer | name=レイヤ | " \
         "url=canvas_data/custom-layer.js" in meta["meta_lines"]
     assert "searchtab" not in " ".join(meta["meta_lines"])
+
+
+def test_wms_proxy_opt_preserved_for_reexport():
+    """wms:/wmts: の proxy=on は QGIS 描画へは適用せず kasugai_opts で往復する。"""
+    for typ in ("wms", "wmts"):
+        layer = _FakeMapLayer()
+        ki._apply_common(
+            layer,
+            {"type": typ, "title": "l", "attr": "", "visible": True,
+             "opts": {"proxy": "on"}},
+            "", [], [])
+        kept = set((layer.customProperty("kasugai_opts") or "").split())
+        assert "proxy=on" in kept
+
+
+def test_lizmap_tile_proxy_opt_default_and_override():
+    """Lizmap WMS/WMTS 送出は既定 proxy=on、明示 proxy= がある行は尊重する。"""
+    layer = _FakeMapLayer()
+    url = "https://example.com/lizmap/index.php/lizmap/service/?repository=r&project=p"
+    assert ke._lizmap_tile_proxy_opt(layer, url) == " | proxy=on"
+    assert ke._lizmap_tile_proxy_opt(layer, "https://example.com/ows") == ""
+
+    layer.setCustomProperty("kasugai_opts", "opacity=0.8 proxy=off")
+    assert ke._lizmap_tile_proxy_opt(layer, url) == ""

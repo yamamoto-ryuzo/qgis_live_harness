@@ -55,6 +55,12 @@ View.
   in an external browser (full WebGL/Cesium)
 - Layer-tree export to `.kasc`+`canvas_data/` (GeoJSON / native GPKG・GeoJSON・
   GeoParquet・FlatGeobuf references, `.qml` styles, XYZ tiles)
+- Serverless export packages include `canvas-server.exe`; exports immediately
+  place the AI development workspace, UI-config sample, and engine runtime
+  when available, while launcher pages keep fallback download buttons.
+  Web-tab checkboxes control immediate acquisition and ZIP inclusion for
+  the AI workspace and engine distribution (both default on); index.html
+  keeps batch fallback download buttons even when they are off
 - Register & switch projects on a running KASUGAI Canvas (port 8510)
 - Embedded HTTP server (default 8089): `/kasugai` export entry,
   `/export-data/` static delivery, `/present`・`/screenshot` sharing,

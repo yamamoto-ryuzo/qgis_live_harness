@@ -142,5 +142,8 @@ def test_link_files_default_is_copy_mode():
         ke.export_kasugai_project).parameters['link_files'].default is False
 
     from geo_webview.bridge import GeoWebViewBridge
-    assert inspect.signature(
-        GeoWebViewBridge.kasugaiExport).parameters['link_files'].default is False
+    bridge_params = inspect.signature(GeoWebViewBridge.kasugaiExport).parameters
+    assert bridge_params['link_files'].default is False
+    assert bridge_params['emit_developer_workspace'].default is None
+    assert 'emit_developer_workspace' in inspect.signature(
+        ke.export_kasugai_project).parameters
