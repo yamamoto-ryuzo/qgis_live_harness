@@ -315,6 +315,16 @@ def test_terrain_generator_alias():
     assert isinstance(ts, Q3D.QgsQuantizedMeshTerrainSettings)
 
 
+def test_kasugai_qgis_launch_detection():
+    assert ki.is_kasugai_qgis_launch({"KASUGAI_QGIS_LAUNCH": "1"})
+    assert ki.is_kasugai_qgis_launch({"PORTAL_USERROLE": "Viewer"})
+    assert not ki.is_kasugai_qgis_launch({})
+    assert not ki.is_kasugai_qgis_launch({"KASUGAI_QGIS_LAUNCH": "0"})
+    assert not ki.is_kasugai_qgis_launch({
+        "KASUGAI_QGIS_LAUNCH": "0", "PORTAL_USERROLE": "Viewer"})
+    assert not ki.is_kasugai_qgis_launch({"PORTAL_USERROLE": ""})
+
+
 def test_canvas_dem_preset_catalog():
     specs = ki._DEM_PRESET_SPECS
     keys = [s["key"] for s in specs]
