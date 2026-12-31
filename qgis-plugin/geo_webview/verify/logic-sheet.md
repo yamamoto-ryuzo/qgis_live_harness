@@ -1,7 +1,7 @@
 # geo_webview — 完全ロジックシート
 
 - 種別: qgis_plugin / バージョン: 6.3.0
-- 生成: 2026-12-31T12:37:02+09:00 / 機能数: 274
+- 生成: 2026-12-31T12:51:44+09:00 / 機能数: 265
 
 ## トポロジ
 
@@ -19,7 +19,6 @@ flowchart LR
     action_GeoWebView_unload["unload<br/><i>action</i>"]
     dialog_GeoWebViewPanel["GeoWebViewPanel<br/><i>dialog</i>"]
     dialog_SettingsDialog["SettingsDialog<br/><i>dialog</i>"]
-    ui_GeoWebView__on_dem_project_event["_on_dem_project_event<br/><i>ui_control</i>"]
     ui_GeoWebView__on_hosted_browse_clicked["_on_hosted_browse_clicked<br/><i>ui_control</i>"]
     ui_GeoWebView__on_live_add_to_canvas["_on_live_add_to_canvas<br/><i>ui_control</i>"]
     ui_GeoWebView__on_live_control_changed["_on_live_control_changed<br/><i>ui_control</i>"]
@@ -147,20 +146,12 @@ flowchart LR
     integration_kasugai_export_py_8217["subprocess.Popen<br/><i>integration</i>"]
     integration_plugin_py_1213["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_plugin_py_1240["subprocess.Popen<br/><i>integration</i>"]
-    integration_plugin_py_1287["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_1314["subprocess.Popen<br/><i>integration</i>"]
     integration_plugin_py_2207["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2241["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_plugin_py_2379["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_plugin_py_2394["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2413["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2428["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_plugin_py_2439["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2473["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_plugin_py_2811["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2845["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_plugin_py_3180["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_3214["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_server_manager_py_1293["subprocess.check_output<br/><i>integration</i>"]
     integration_server_manager_py_1322["subprocess.check_output<br/><i>integration</i>"]
     integration_server_manager_py_1326["subprocess.check_output<br/><i>integration</i>"]
@@ -288,7 +279,7 @@ flowchart LR
     logic_fn_scale_zoom_py_estimate_zoom_from_scale_maplibre["estimate_zoom_from_scale_maplibre<br/><i>logic_fn</i>"]
   end
   AI --> bridge_addFirewallRule & bridge_applyTheme & bridge_canvasMainView & bridge_checkAccess & bridge_closePanel & bridge_cmsRegisterLayer & bridge_cmsSchema & bridge_cmsSettings …
-  UI --> action_GeoWebView_initGui & action_GeoWebView_open_dialog & action_GeoWebView_run & action_GeoWebView_unload & dialog_GeoWebViewPanel & dialog_SettingsDialog & ui_GeoWebView__on_dem_project_event & ui_GeoWebView__on_hosted_browse_clicked …
+  UI --> action_GeoWebView_initGui & action_GeoWebView_open_dialog & action_GeoWebView_run & action_GeoWebView_unload & dialog_GeoWebViewPanel & dialog_SettingsDialog & ui_GeoWebView__on_hosted_browse_clicked & ui_GeoWebView__on_live_add_to_canvas …
   LOGIC --> QGIS["QGIS API / iface / QgsProject"]
   LOGIC --> EXT["外部連携(HTTP/subprocess/ファイル)"]
 ```
@@ -412,23 +403,6 @@ flowchart LR
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
-
-### ui.GeoWebView._on_dem_project_event — _on_dem_project_event
-
-- kind: `ui_control` / source: `plugin.py:451`
-- signature: `_on_dem_project_event(*args)`
-- 要約: プロジェクト読込/新規作成後に DEM 補完を予約する。
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_ui_GeoWebView__on_dem_project_event["UIシグナル"] --> H_ui_GeoWebView__on_dem_project_event["_on_dem_project_event"]
-  H_ui_GeoWebView__on_dem_project_event --> R_ui_GeoWebView__on_dem_project_event["QGIS/ランタイムAPI"]
-  R_ui_GeoWebView__on_dem_project_event --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **removed** 2026-12-12T21:11:02+09:00 — live QGIS起動時にDEMグループ自動生成を確認。QSettings無効化時0回/有効時1回呼出を確認
 
 ### ui.GeoWebView._on_hosted_browse_clicked — _on_hosted_browse_clicked
 
@@ -1129,7 +1103,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_copy_permalink_to_clipboard — _on_copy_permalink_to_clipboard
 
-- kind: `ui_control` / source: `panel.py:2393`
+- kind: `ui_control` / source: `panel.py:2414`
 - signature: `_on_copy_permalink_to_clipboard()`
 - 要約: lineEdit_permalink の内容をシステムクリップボードにコピーする
 - needs_runtime=True / standalone_ok=False
@@ -1180,7 +1154,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_live_add_clicked — _on_live_add_clicked
 
-- kind: `ui_control` / source: `panel.py:2645`
+- kind: `ui_control` / source: `panel.py:2688`
 - signature: `_on_live_add_clicked()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1197,7 +1171,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_live_cdn_browse — _on_live_cdn_browse
 
-- kind: `ui_control` / source: `panel.py:2601`
+- kind: `ui_control` / source: `panel.py:2644`
 - signature: `_on_live_cdn_browse()`
 - 要約: CDN 値欄の参照ボタン: ローカル web/ フォルダを選び custom モードへ。
 - needs_runtime=True / standalone_ok=False
@@ -1214,7 +1188,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_live_open_clicked — _on_live_open_clicked
 
-- kind: `ui_control` / source: `panel.py:2635`
+- kind: `ui_control` / source: `panel.py:2678`
 - signature: `_on_live_open_clicked()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1231,7 +1205,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_main_tab_changed — _on_main_tab_changed
 
-- kind: `ui_control` / source: `panel.py:2655`
+- kind: `ui_control` / source: `panel.py:2698`
 - signature: `_on_main_tab_changed(index)`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1248,7 +1222,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_paste_from_clipboard — _on_paste_from_clipboard
 
-- kind: `ui_control` / source: `panel.py:2403`
+- kind: `ui_control` / source: `panel.py:2424`
 - signature: `_on_paste_from_clipboard()`
 - 要約: クリップボードからテキストを取得して lineEdit_navigate に貼り付ける
 - needs_runtime=True / standalone_ok=False
@@ -1299,7 +1273,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_external_control_handler — set_external_control_handler
 
-- kind: `ui_control` / source: `panel.py:2368`
+- kind: `ui_control` / source: `panel.py:2389`
 - signature: `set_external_control_handler(handler)`
 - 要約: 外部制御トグルのハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -1316,7 +1290,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_add_handler — set_live_add_handler
 
-- kind: `ui_control` / source: `panel.py:2673`
+- kind: `ui_control` / source: `panel.py:2716`
 - signature: `set_live_add_handler(handler)`
 - 要約: レイヤ追加ハンドラ: handler(title: str)
 - needs_runtime=True / standalone_ok=False
@@ -1333,7 +1307,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_control_handler — set_live_control_handler
 
-- kind: `ui_control` / source: `panel.py:2665`
+- kind: `ui_control` / source: `panel.py:2708`
 - signature: `set_live_control_handler(handler)`
 - 要約: 制御フラグ変更ハンドラ: handler(name: str, on: bool)
 - needs_runtime=True / standalone_ok=False
@@ -1350,7 +1324,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_view_handler — set_live_view_handler
 
-- kind: `ui_control` / source: `panel.py:2669`
+- kind: `ui_control` / source: `panel.py:2712`
 - signature: `set_live_view_handler(handler)`
 - 要約: Live View 起動ハンドラ: handler(engine: str)
 - needs_runtime=True / standalone_ok=False
@@ -1367,7 +1341,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_port_change_handler — set_port_change_handler
 
-- kind: `ui_control` / source: `panel.py:2380`
+- kind: `ui_control` / source: `panel.py:2401`
 - signature: `set_port_change_handler(handler)`
 - 要約: ポート番号変更のハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -1384,7 +1358,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_server_toggle_handler — set_server_toggle_handler
 
-- kind: `ui_control` / source: `panel.py:2355`
+- kind: `ui_control` / source: `panel.py:2376`
 - signature: `set_server_toggle_handler(handler)`
 - 要約: 外部からトグルのハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -2589,40 +2563,6 @@ flowchart LR
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:1287 — QDesktopServices.openUrl
-
-- kind: `integration` / source: `plugin.py:1287`
-- signature: `QDesktopServices.openUrl(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_plugin_py_1287["呼出元"] --> H_integration_plugin_py_1287["QDesktopServices.openUrl"]
-  H_integration_plugin_py_1287 --> R_integration_plugin_py_1287["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1287 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **removed**  — auto-added
-
-### integration.plugin.py:1314 — subprocess.Popen
-
-- kind: `integration` / source: `plugin.py:1314`
-- signature: `subprocess.Popen(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_plugin_py_1314["呼出元"] --> H_integration_plugin_py_1314["subprocess.Popen"]
-  H_integration_plugin_py_1314 --> R_integration_plugin_py_1314["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1314 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **removed**  — auto-added
-
 ### integration.plugin.py:2207 — QDesktopServices.openUrl
 
 - kind: `integration` / source: `plugin.py:2207`
@@ -2639,23 +2579,6 @@ flowchart LR
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
-
-### integration.plugin.py:2241 — QDesktopServices.openUrl
-
-- kind: `integration` / source: `plugin.py:2241`
-- signature: `QDesktopServices.openUrl(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_plugin_py_2241["呼出元"] --> H_integration_plugin_py_2241["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2241 --> R_integration_plugin_py_2241["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2241 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **removed**  — auto-added
 
 ### integration.plugin.py:2379 — QDesktopServices.openUrl
 
@@ -2691,40 +2614,6 @@ flowchart LR
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2413 — QDesktopServices.openUrl
-
-- kind: `integration` / source: `plugin.py:2413`
-- signature: `QDesktopServices.openUrl(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_plugin_py_2413["呼出元"] --> H_integration_plugin_py_2413["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2413 --> R_integration_plugin_py_2413["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2413 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **removed**  — auto-added
-
-### integration.plugin.py:2428 — QDesktopServices.openUrl
-
-- kind: `integration` / source: `plugin.py:2428`
-- signature: `QDesktopServices.openUrl(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_plugin_py_2428["呼出元"] --> H_integration_plugin_py_2428["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2428 --> R_integration_plugin_py_2428["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2428 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **removed**  — auto-added
-
 ### integration.plugin.py:2439 — QDesktopServices.openUrl
 
 - kind: `integration` / source: `plugin.py:2439`
@@ -2741,23 +2630,6 @@ flowchart LR
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
-
-### integration.plugin.py:2473 — QDesktopServices.openUrl
-
-- kind: `integration` / source: `plugin.py:2473`
-- signature: `QDesktopServices.openUrl(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_plugin_py_2473["呼出元"] --> H_integration_plugin_py_2473["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2473 --> R_integration_plugin_py_2473["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2473 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **removed**  — auto-added
 
 ### integration.plugin.py:2811 — QDesktopServices.openUrl
 
@@ -2776,23 +2648,6 @@ flowchart LR
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2845 — QDesktopServices.openUrl
-
-- kind: `integration` / source: `plugin.py:2845`
-- signature: `QDesktopServices.openUrl(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_plugin_py_2845["呼出元"] --> H_integration_plugin_py_2845["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2845 --> R_integration_plugin_py_2845["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2845 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **removed**  — auto-added
-
 ### integration.plugin.py:3180 — QDesktopServices.openUrl
 
 - kind: `integration` / source: `plugin.py:3180`
@@ -2809,23 +2664,6 @@ flowchart LR
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
-
-### integration.plugin.py:3214 — QDesktopServices.openUrl
-
-- kind: `integration` / source: `plugin.py:3214`
-- signature: `QDesktopServices.openUrl(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_plugin_py_3214["呼出元"] --> H_integration_plugin_py_3214["QDesktopServices.openUrl"]
-  H_integration_plugin_py_3214 --> R_integration_plugin_py_3214["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_3214 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **removed**  — auto-added
 
 ### integration.server_manager.py:1293 — subprocess.check_output
 
@@ -4946,7 +4784,6 @@ flowchart LR
 | action.GeoWebView.unload | action | - | ○ | pass |
 | dialog.GeoWebViewPanel | dialog | - | ○ | pass |
 | dialog.SettingsDialog | dialog | - | ○ | pass |
-| ui.GeoWebView._on_dem_project_event | ui_control | - | ○ | removed |
 | ui.GeoWebView._on_hosted_browse_clicked | ui_control | - | ○ | untested |
 | ui.GeoWebView._on_live_add_to_canvas | ui_control | - | ○ | pass |
 | ui.GeoWebView._on_live_control_changed | ui_control | - | ○ | pass |
@@ -5074,20 +4911,12 @@ flowchart LR
 | integration.kasugai_export.py:8217 | integration | - | ○ | untested |
 | integration.plugin.py:1213 | integration | - | ○ | untested |
 | integration.plugin.py:1240 | integration | - | ○ | untested |
-| integration.plugin.py:1287 | integration | - | ○ | removed |
-| integration.plugin.py:1314 | integration | - | ○ | removed |
 | integration.plugin.py:2207 | integration | - | ○ | untested |
-| integration.plugin.py:2241 | integration | - | ○ | removed |
 | integration.plugin.py:2379 | integration | - | ○ | untested |
 | integration.plugin.py:2394 | integration | - | ○ | untested |
-| integration.plugin.py:2413 | integration | - | ○ | removed |
-| integration.plugin.py:2428 | integration | - | ○ | removed |
 | integration.plugin.py:2439 | integration | - | ○ | untested |
-| integration.plugin.py:2473 | integration | - | ○ | removed |
 | integration.plugin.py:2811 | integration | - | ○ | untested |
-| integration.plugin.py:2845 | integration | - | ○ | removed |
 | integration.plugin.py:3180 | integration | - | ○ | untested |
-| integration.plugin.py:3214 | integration | - | ○ | removed |
 | integration.server_manager.py:1293 | integration | - | ○ | untested |
 | integration.server_manager.py:1322 | integration | - | ○ | untested |
 | integration.server_manager.py:1326 | integration | - | ○ | untested |

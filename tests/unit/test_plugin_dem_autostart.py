@@ -34,3 +34,23 @@ def test_panel_builds_manual_dem_group_before_kasc_import():
     assert source.index("self._build_dem_group()") < source.index(
         "self._build_kasc_import_group()")
     assert "def set_dem_status" in source
+
+
+def test_canvas_tab_checkbox_options_use_two_column_grids():
+    source = _source("panel.py")
+    assert "checks = QGridLayout()" in source
+    assert "checks.addWidget(self.checkBox_live_follow, 0, 0)" in source
+    assert "checks.addWidget(self.checkBox_live_selection, 0, 1)" in source
+    assert "checks.addWidget(self.checkBox_live_qgis_follow, 1, 0)" in source
+    assert "opts = QGridLayout()" in source
+    assert "opts.addWidget(self.checkBox_kasc_import_replace, 0, 0)" in source
+    assert "opts.addWidget(self.checkBox_kasc_import_only_visible, 0, 1)" in source
+    assert "opts.addWidget(self.checkBox_kasc_import_camera, 1, 0)" in source
+
+
+def test_canvas_tab_empty_status_rows_are_hidden_until_needed():
+    source = _source("panel.py")
+    assert "self.label_live_status.setVisible(False)" in source
+    assert "self.label_dem_status.setVisible(False)" in source
+    assert "self.label_kasc_import_status.setVisible(False)" in source
+    assert source.count("setVisible(bool(text))") >= 3

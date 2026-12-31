@@ -10,7 +10,7 @@
     "control": "POST /api/cmd Bearer <live_dir token>",
     "detected_from": "scripts/qgis-session.mjs, live_driver.py"
   },
-  "updated": "2026-12-31T12:37:02+09:00",
+  "updated": "2026-12-31T12:51:44+09:00",
   "features": [
     {
       "id": "entry_point.__init__.py:classFactory",
@@ -137,24 +137,6 @@
       "last_result": "pass",
       "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
-    },
-    {
-      "id": "ui.GeoWebView._on_dem_project_event",
-      "kind": "ui_control",
-      "name": "_on_dem_project_event",
-      "source": "plugin.py:451",
-      "signature": "_on_dem_project_event(*args)",
-      "summary": "プロジェクト読込/新規作成後に DEM 補完を予約する。",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "親dialog経由で操作・状態assert"
-      },
-      "last_result": "removed",
-      "last_verified": "2026-12-12T21:11:02+09:00",
-      "note": "live QGIS起動時にDEMグループ自動生成を確認。QSettings無効化時0回/有効時1回呼出を確認"
     },
     {
       "id": "ui.GeoWebView._on_hosted_browse_clicked",
@@ -898,7 +880,7 @@
       "id": "ui.GeoWebViewPanel._on_copy_permalink_to_clipboard",
       "kind": "ui_control",
       "name": "_on_copy_permalink_to_clipboard",
-      "source": "panel.py:2393",
+      "source": "panel.py:2414",
       "signature": "_on_copy_permalink_to_clipboard()",
       "summary": "lineEdit_permalink の内容をシステムクリップボードにコピーする",
       "needs_runtime": true,
@@ -952,7 +934,7 @@
       "id": "ui.GeoWebViewPanel._on_live_add_clicked",
       "kind": "ui_control",
       "name": "_on_live_add_clicked",
-      "source": "panel.py:2645",
+      "source": "panel.py:2688",
       "signature": "_on_live_add_clicked()",
       "summary": "",
       "needs_runtime": true,
@@ -970,7 +952,7 @@
       "id": "ui.GeoWebViewPanel._on_live_cdn_browse",
       "kind": "ui_control",
       "name": "_on_live_cdn_browse",
-      "source": "panel.py:2601",
+      "source": "panel.py:2644",
       "signature": "_on_live_cdn_browse()",
       "summary": "CDN 値欄の参照ボタン: ローカル web/ フォルダを選び custom モードへ。",
       "needs_runtime": true,
@@ -988,7 +970,7 @@
       "id": "ui.GeoWebViewPanel._on_live_open_clicked",
       "kind": "ui_control",
       "name": "_on_live_open_clicked",
-      "source": "panel.py:2635",
+      "source": "panel.py:2678",
       "signature": "_on_live_open_clicked()",
       "summary": "",
       "needs_runtime": true,
@@ -1006,7 +988,7 @@
       "id": "ui.GeoWebViewPanel._on_main_tab_changed",
       "kind": "ui_control",
       "name": "_on_main_tab_changed",
-      "source": "panel.py:2655",
+      "source": "panel.py:2698",
       "signature": "_on_main_tab_changed(index)",
       "summary": "",
       "needs_runtime": true,
@@ -1024,7 +1006,7 @@
       "id": "ui.GeoWebViewPanel._on_paste_from_clipboard",
       "kind": "ui_control",
       "name": "_on_paste_from_clipboard",
-      "source": "panel.py:2403",
+      "source": "panel.py:2424",
       "signature": "_on_paste_from_clipboard()",
       "summary": "クリップボードからテキストを取得して lineEdit_navigate に貼り付ける",
       "needs_runtime": true,
@@ -1078,7 +1060,7 @@
       "id": "ui.GeoWebViewPanel.set_external_control_handler",
       "kind": "ui_control",
       "name": "set_external_control_handler",
-      "source": "panel.py:2368",
+      "source": "panel.py:2389",
       "signature": "set_external_control_handler(handler)",
       "summary": "外部制御トグルのハンドラを設定する",
       "needs_runtime": true,
@@ -1096,7 +1078,7 @@
       "id": "ui.GeoWebViewPanel.set_live_add_handler",
       "kind": "ui_control",
       "name": "set_live_add_handler",
-      "source": "panel.py:2673",
+      "source": "panel.py:2716",
       "signature": "set_live_add_handler(handler)",
       "summary": "レイヤ追加ハンドラ: handler(title: str)",
       "needs_runtime": true,
@@ -1114,7 +1096,7 @@
       "id": "ui.GeoWebViewPanel.set_live_control_handler",
       "kind": "ui_control",
       "name": "set_live_control_handler",
-      "source": "panel.py:2665",
+      "source": "panel.py:2708",
       "signature": "set_live_control_handler(handler)",
       "summary": "制御フラグ変更ハンドラ: handler(name: str, on: bool)",
       "needs_runtime": true,
@@ -1132,7 +1114,7 @@
       "id": "ui.GeoWebViewPanel.set_live_view_handler",
       "kind": "ui_control",
       "name": "set_live_view_handler",
-      "source": "panel.py:2669",
+      "source": "panel.py:2712",
       "signature": "set_live_view_handler(handler)",
       "summary": "Live View 起動ハンドラ: handler(engine: str)",
       "needs_runtime": true,
@@ -1150,7 +1132,7 @@
       "id": "ui.GeoWebViewPanel.set_port_change_handler",
       "kind": "ui_control",
       "name": "set_port_change_handler",
-      "source": "panel.py:2380",
+      "source": "panel.py:2401",
       "signature": "set_port_change_handler(handler)",
       "summary": "ポート番号変更のハンドラを設定する",
       "needs_runtime": true,
@@ -1168,7 +1150,7 @@
       "id": "ui.GeoWebViewPanel.set_server_toggle_handler",
       "kind": "ui_control",
       "name": "set_server_toggle_handler",
-      "source": "panel.py:2355",
+      "source": "panel.py:2376",
       "signature": "set_server_toggle_handler(handler)",
       "summary": "外部からトグルのハンドラを設定する",
       "needs_runtime": true,
@@ -2593,42 +2575,6 @@
       "note": "auto-added"
     },
     {
-      "id": "integration.plugin.py:1287",
-      "kind": "integration",
-      "name": "QDesktopServices.openUrl",
-      "source": "plugin.py:1287",
-      "signature": "QDesktopServices.openUrl(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "",
-      "note": "auto-added"
-    },
-    {
-      "id": "integration.plugin.py:1314",
-      "kind": "integration",
-      "name": "subprocess.Popen",
-      "source": "plugin.py:1314",
-      "signature": "subprocess.Popen(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "",
-      "note": "auto-added"
-    },
-    {
       "id": "integration.plugin.py:2207",
       "kind": "integration",
       "name": "QDesktopServices.openUrl",
@@ -2643,24 +2589,6 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "untested",
-      "last_verified": "",
-      "note": "auto-added"
-    },
-    {
-      "id": "integration.plugin.py:2241",
-      "kind": "integration",
-      "name": "QDesktopServices.openUrl",
-      "source": "plugin.py:2241",
-      "signature": "QDesktopServices.openUrl(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
       "last_verified": "",
       "note": "auto-added"
     },
@@ -2701,42 +2629,6 @@
       "note": "auto-added"
     },
     {
-      "id": "integration.plugin.py:2413",
-      "kind": "integration",
-      "name": "QDesktopServices.openUrl",
-      "source": "plugin.py:2413",
-      "signature": "QDesktopServices.openUrl(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "",
-      "note": "auto-added"
-    },
-    {
-      "id": "integration.plugin.py:2428",
-      "kind": "integration",
-      "name": "QDesktopServices.openUrl",
-      "source": "plugin.py:2428",
-      "signature": "QDesktopServices.openUrl(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "",
-      "note": "auto-added"
-    },
-    {
       "id": "integration.plugin.py:2439",
       "kind": "integration",
       "name": "QDesktopServices.openUrl",
@@ -2751,24 +2643,6 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "untested",
-      "last_verified": "",
-      "note": "auto-added"
-    },
-    {
-      "id": "integration.plugin.py:2473",
-      "kind": "integration",
-      "name": "QDesktopServices.openUrl",
-      "source": "plugin.py:2473",
-      "signature": "QDesktopServices.openUrl(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
       "last_verified": "",
       "note": "auto-added"
     },
@@ -2791,24 +2665,6 @@
       "note": "auto-added"
     },
     {
-      "id": "integration.plugin.py:2845",
-      "kind": "integration",
-      "name": "QDesktopServices.openUrl",
-      "source": "plugin.py:2845",
-      "signature": "QDesktopServices.openUrl(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "",
-      "note": "auto-added"
-    },
-    {
       "id": "integration.plugin.py:3180",
       "kind": "integration",
       "name": "QDesktopServices.openUrl",
@@ -2823,24 +2679,6 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "untested",
-      "last_verified": "",
-      "note": "auto-added"
-    },
-    {
-      "id": "integration.plugin.py:3214",
-      "kind": "integration",
-      "name": "QDesktopServices.openUrl",
-      "source": "plugin.py:3214",
-      "signature": "QDesktopServices.openUrl(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
       "last_verified": "",
       "note": "auto-added"
     },
