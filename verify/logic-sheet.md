@@ -1,6 +1,6 @@
 # qgis_live_harness — リポジトリ横断ロジックシート
 
-- 生成: 2026-12-30T13:30:05+09:00
+- 生成: 2026-12-31T12:38:03+09:00
 - コンポーネント: geo_driver, geo_excel, geo_import, geo_launcher, geo_legend, geo_report, geo_search, geo_userfunc, geo_webview
 
 ## プラグイン間連携

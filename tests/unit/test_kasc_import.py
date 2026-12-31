@@ -315,34 +315,6 @@ def test_terrain_generator_alias():
     assert isinstance(ts, Q3D.QgsQuantizedMeshTerrainSettings)
 
 
-def test_kasugai_qgis_launch_detection():
-    assert ki.is_kasugai_qgis_launch({"KASUGAI_QGIS_LAUNCH": "1"})
-    assert ki.is_kasugai_qgis_launch({"PORTAL_USERROLE": "Viewer"})
-    assert not ki.is_kasugai_qgis_launch({})
-    assert not ki.is_kasugai_qgis_launch({"KASUGAI_QGIS_LAUNCH": "0"})
-    assert not ki.is_kasugai_qgis_launch({
-        "KASUGAI_QGIS_LAUNCH": "0", "PORTAL_USERROLE": "Viewer"})
-    assert not ki.is_kasugai_qgis_launch({"PORTAL_USERROLE": ""})
-
-
-def test_dem_auto_backfill_skips_empty_untitled_startup_project():
-    class _Project:
-        def __init__(self, file_name="", layers=None):
-            self._file_name = file_name
-            self._layers = layers or {}
-
-        def fileName(self):
-            return self._file_name
-
-        def mapLayers(self):
-            return self._layers
-
-    assert not ki.should_auto_backfill_dem_presets(_Project())
-    assert ki.should_auto_backfill_dem_presets(
-        _Project(layers={"layer-id": object()}))
-    assert ki.should_auto_backfill_dem_presets(
-        _Project(file_name=r"C:\work\project.qgz"))
-
 
 def test_canvas_dem_preset_catalog():
     specs = ki._DEM_PRESET_SPECS
@@ -543,6 +515,34 @@ def test_existing_dem_skip_still_normalizes_bottom_order(monkeypatch):
     assert rep["reason"] == "dem_exists"
     assert rep["added"] == 0
     assert _fake_tree_names(root) == ["A", "背景図", "DEM"]
+
+
+def test_force_dem_completion_registers_missing_presets(monkeypatch):
+    monkeypatch.setattr(
+        ki, "_is_group_node", lambda node: isinstance(node, _FakeTreeGroup))
+    root = _FakeTreeGroup("root")
+    root.addGroup("DEM")
+
+    class _Project:
+        def layerTreeRoot(self):
+            return root
+
+    monkeypatch.setattr(
+        ki, "dem_preset_state",
+        lambda project: {"has_dem": True, "layer_count": 1})
+    calls = []
+
+    def _capture_register(*args):
+        calls.append(args)
+        args[6]["added"].append({"title": "DEM5A"})
+
+    monkeypatch.setattr(ki, "_register_canvas_dem_layers", _capture_register)
+
+    rep = ki.ensure_dem_preset_layers(project=_Project(), force=True)
+
+    assert rep["skipped"] is False
+    assert rep["added"] == 1
+    assert len(calls) == 1
 
 
 def test_ensure_group_separates_same_named_regular_and_exclusive(monkeypatch):

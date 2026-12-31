@@ -212,6 +212,11 @@ class GeoWebViewPanel(QDockWidget):
         self.checkBox_kasc_import_only_visible = None
         self.checkBox_kasc_import_camera = None
         self.label_kasc_import_status = None
+        # DEM プリセット手動登録UI(動的生成)
+        self.groupBox_dem = None
+        self.label_dem_info = None
+        self.pushButton_dem_add = None
+        self.label_dem_status = None
         # 共有/プレゼンテーション/MAC認証の追加UI(動的生成)
         self.groupBox_sharing = None
         self.pushButton_present = None
@@ -247,6 +252,10 @@ class GeoWebViewPanel(QDockWidget):
         self._live_catalog_provider = None
         try:
             self._build_live_tab()
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+        try:
+            self._build_dem_group()
         except Exception:  # nosec B110  # 設計上の許容
             pass
         # Live と KASC Import を1つの「連携」タブへ集約するため、
@@ -424,6 +433,22 @@ class GeoWebViewPanel(QDockWidget):
                 'geo_webview',
                 "Browse for a local web/ folder (sets 'custom' mode with a "
                 'folder path — served at /<engine>/ by this server)'))
+
+        # DEM プリセット手動登録UI(動的生成)の文字列
+        if getattr(self, 'groupBox_dem', None) is not None:
+            self.groupBox_dem.setTitle(tr('geo_webview', 'DEM / 3D Terrain'))
+        if getattr(self, 'label_dem_info', None) is not None:
+            self.label_dem_info.setText(tr(
+                'geo_webview',
+                'Register hidden DEM preset layers used as terrain sources '
+                'in QGIS 3D and Canvas.'))
+        if getattr(self, 'pushButton_dem_add', None) is not None:
+            self.pushButton_dem_add.setText(tr(
+                'geo_webview', 'Add DEM Presets'))
+            self.pushButton_dem_add.setToolTip(tr(
+                'geo_webview',
+                'Add Re:Earth Terrain and GSI reference DEM tiles as hidden '
+                'layers under the DEM group. Existing layers are reused.'))
 
         # .kasc 逆取り込みUI(動的生成)の文字列
         if getattr(self, 'groupBox_kasc_import', None) is not None:
@@ -2029,6 +2054,76 @@ class GeoWebViewPanel(QDockWidget):
                 self.checkBox_external_control.blockSignals(True)
                 self.checkBox_external_control.setChecked(bool(getattr(self.checkBox_external_control, 'isChecked', lambda: False)()))
                 self.checkBox_external_control.blockSignals(False)
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
+    def _build_dem_group(self):
+        """DEM プリセットの手動登録UIを連携タブへ追加する。"""
+        from qgis.PyQt.QtWidgets import (
+            QWidget, QGroupBox, QVBoxLayout, QHBoxLayout, QPushButton,
+            QLabel)
+        tabw = getattr(self.ui, 'tabWidget_main', None)
+        if tabw is None:
+            return
+        tr = QCoreApplication.translate
+
+        group = QGroupBox(tr('geo_webview', 'DEM / 3D Terrain'))
+        group.setObjectName('groupBox_dem')
+        vbox = QVBoxLayout(group)
+
+        self.label_dem_info = QLabel(tr(
+            'geo_webview',
+            'Register hidden DEM preset layers used as terrain sources '
+            'in QGIS 3D and Canvas.'))
+        self.label_dem_info.setObjectName('label_dem_info')
+        self.label_dem_info.setWordWrap(True)
+        self.label_dem_info.setStyleSheet('color:#666;')
+        vbox.addWidget(self.label_dem_info)
+
+        row = QHBoxLayout()
+        self.pushButton_dem_add = QPushButton(
+            tr('geo_webview', 'Add DEM Presets'))
+        self.pushButton_dem_add.setObjectName('pushButton_dem_add')
+        self.pushButton_dem_add.setToolTip(tr(
+            'geo_webview',
+            'Add Re:Earth Terrain and GSI reference DEM tiles as hidden '
+            'layers under the DEM group. Existing layers are reused.'))
+        row.addWidget(self.pushButton_dem_add)
+        row.addStretch(1)
+        vbox.addLayout(row)
+
+        self.label_dem_status = QLabel('')
+        self.label_dem_status.setObjectName('label_dem_status')
+        self.label_dem_status.setWordWrap(True)
+        self.label_dem_status.setStyleSheet('color:#777;font-size:0.85em;')
+        vbox.addWidget(self.label_dem_status)
+
+        self.groupBox_dem = group
+        tab = (getattr(self, '_integration_tab', None) or
+               getattr(self, '_live_tab', None))
+        if tab is not None:
+            try:
+                tab_layout = tab.layout()
+                tab_layout.insertWidget(max(0, tab_layout.count() - 1), group)
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+        else:
+            tab = QWidget()
+            tab.setObjectName('tab_integration')
+            tab_layout = QVBoxLayout(tab)
+            tab_layout.addWidget(group)
+            tab_layout.addStretch(1)
+            self._integration_tab = tab
+            try:
+                tabw.insertTab(1, tab, tr('geo_webview', 'Canvas'))
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+
+    def set_dem_status(self, msg):
+        """DEM 登録UIのステータス行を更新する。"""
+        try:
+            if self.label_dem_status is not None:
+                self.label_dem_status.setText(str(msg or ''))
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
